@@ -19,7 +19,9 @@ module TD::Types
       game
       invoice
       poll
+      stake_dice
       story
+      checklist
       forwarded
     ].each do |type|
       autoload TD::Types.camelize(type), "tdlib/types/input_message_content/#{type}"
