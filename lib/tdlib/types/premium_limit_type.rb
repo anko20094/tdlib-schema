@@ -11,6 +11,7 @@ module TD::Types
       chat_folder_chosen_chat_count
       pinned_archived_chat_count
       pinned_saved_messages_topic_count
+      message_text_length
       caption_length
       bio_length
       chat_folder_invite_link_count

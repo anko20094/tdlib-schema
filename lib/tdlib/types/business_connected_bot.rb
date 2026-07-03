@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes a bot connected to a business account.
+  # Describes a business bot connected to an account.
   #
   # @attr bot_user_id [Integer] User identifier of the bot.
   # @attr recipients [TD::Types::BusinessRecipients] Private chats that will be accessible to the bot.

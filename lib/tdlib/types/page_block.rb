@@ -7,11 +7,14 @@ module TD::Types
       author_date
       header
       subheader
+      section_heading
       kicker
       paragraph
       preformatted
       footer
+      thinking
       divider
+      mathematical_expression
       anchor
       list
       block_quote

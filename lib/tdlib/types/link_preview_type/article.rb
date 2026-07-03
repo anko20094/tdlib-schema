@@ -1,5 +1,5 @@
 module TD::Types
-  # The link is a link to a web site.
+  # The link is a link to a website.
   #
   # @attr photo [TD::Types::Photo, nil] Article's main photo; may be null.
   class LinkPreviewType::Article < LinkPreviewType

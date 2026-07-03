@@ -3,7 +3,7 @@ module TD::Types
   #
   # @attr url [TD::Types::String] Original URL of the link.
   # @attr display_url [TD::Types::String] URL to display.
-  # @attr site_name [TD::Types::String] Short name of the site (e.g., Google Docs, App Store).
+  # @attr site_name [TD::Types::String] Short name of the website (e.g., Google Docs, App Store).
   # @attr title [TD::Types::String] Title of the content.
   # @attr description [TD::Types::FormattedText] Description of the content.
   # @attr author [TD::Types::String] Author of the content.
