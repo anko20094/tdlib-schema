@@ -16,6 +16,7 @@ module TD::Types
   # @attr inline_query_placeholder [TD::Types::String] Placeholder for inline queries (displayed on the application
   #   input field).
   # @attr supports_guest_queries [Boolean] True, if the bot can be queried by username from any non-secret chat.
+  # @attr is_guard [Boolean] True, if the bot can be set as a guard bot in supergroup chats.
   # @attr need_location [Boolean] True, if the location of the user is expected to be sent with every inline query to
   #   this bot.
   # @attr can_connect_to_business [Boolean] True, if the bot supports connection to user accounts for chat automation.
@@ -32,6 +33,7 @@ module TD::Types
     attribute :is_inline, TD::Types::Bool
     attribute :inline_query_placeholder, TD::Types::String
     attribute :supports_guest_queries, TD::Types::Bool
+    attribute :is_guard, TD::Types::Bool
     attribute :need_location, TD::Types::Bool
     attribute :can_connect_to_business, TD::Types::Bool
     attribute :can_be_added_to_attachment_menu, TD::Types::Bool

@@ -63,6 +63,7 @@ module TD::Types
   # @attr location [TD::Types::ChatLocation, nil] Location to which the supergroup is connected; may be null if none.
   # @attr invite_link [TD::Types::ChatInviteLink, nil] Primary invite link for the chat; may be null.
   #   For chat administrators with can_invite_users right only.
+  # @attr guard_bot_user_id [Integer] User identifier of the guard bot in the group; for chat administrators only.
   # @attr bot_commands [Array<TD::Types::BotCommands>] List of commands of bots in the group.
   # @attr bot_verification [TD::Types::BotVerification, nil] Information about verification status of the supergroup or
   #   the channel provided by a bot; may be null if none or unknown.
@@ -108,6 +109,7 @@ module TD::Types
     attribute :custom_emoji_sticker_set_id, TD::Types::Coercible::Integer
     attribute :location, TD::Types::ChatLocation.optional.default(nil)
     attribute :invite_link, TD::Types::ChatInviteLink.optional.default(nil)
+    attribute :guard_bot_user_id, TD::Types::Coercible::Integer
     attribute :bot_commands, TD::Types::Array.of(TD::Types::BotCommands)
     attribute :bot_verification, TD::Types::BotVerification.optional.default(nil)
     attribute :main_profile_tab, TD::Types::ProfileTab.optional.default(nil)

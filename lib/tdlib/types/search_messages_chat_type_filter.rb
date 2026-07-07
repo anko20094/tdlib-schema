@@ -1,5 +1,5 @@
 module TD::Types
-  # Represents a filter for type of the chats in which to search messages.
+  # Represents a filter for type of the chats in which to search for messages.
   class SearchMessagesChatTypeFilter < Base
     %w[
       private

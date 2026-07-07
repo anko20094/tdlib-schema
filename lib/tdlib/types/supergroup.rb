@@ -30,7 +30,6 @@ module TD::Types
   #   May be false only for discussion supergroups and channel direct messages groups.
   # @attr join_by_request [Boolean] True, if all users directly joining the supergroup need to be approved by
   #   supergroup administrators.
-  #   May be true only for non-broadcast supergroups with username, location, or a linked chat.
   # @attr is_slow_mode_enabled [Boolean] True, if the slow mode is enabled in the supergroup.
   # @attr is_channel [Boolean] True, if the supergroup is a channel.
   # @attr is_broadcast_group [Boolean] True, if the supergroup is a broadcast group, i.e.

@@ -73,7 +73,7 @@ module TD::Types
       have_pending_notifications
       delete_messages
       chat_action
-      pending_text_message
+      pending_message
       user_status
       user
       basic_group
@@ -109,6 +109,7 @@ module TD::Types
       user_privacy_setting_rules
       unread_message_count
       unread_chat_count
+      chat_join_result
       story
       story_deleted
       story_post_succeeded
@@ -129,6 +130,7 @@ module TD::Types
       emoji_chat_themes
       accent_colors
       profile_accent_colors
+      web_browser_settings
       language_pack_strings
       connection_state
       freeze_state

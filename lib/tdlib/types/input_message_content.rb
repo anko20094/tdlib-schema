@@ -3,6 +3,7 @@ module TD::Types
   class InputMessageContent < Base
     %w[
       text
+      rich_message
       animation
       audio
       document
@@ -12,6 +13,7 @@ module TD::Types
       video
       video_note
       voice_note
+      live_location
       location
       venue
       contact

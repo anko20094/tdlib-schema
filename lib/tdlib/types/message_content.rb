@@ -3,6 +3,7 @@ module TD::Types
   class MessageContent < Base
     %w[
       text
+      rich_message
       animation
       audio
       document
@@ -16,6 +17,7 @@ module TD::Types
       expired_video
       expired_video_note
       expired_voice_note
+      live_location
       location
       venue
       contact

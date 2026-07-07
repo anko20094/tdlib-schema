@@ -6,7 +6,7 @@ module TD::Types
   #   PreCode, TextUrl, MentionName, and DateTime entities are allowed to be specified manually.
   # @attr link_preview_options [TD::Types::LinkPreviewOptions, nil] Options to be used for generation of a link
   #   preview; may be null if none; pass null to use default link preview options.
-  # @attr clear_draft [Boolean] True, if the chat message draft must be deleted.
+  # @attr clear_draft [Boolean] Pass true to delete message draft in the chat.
   class InputMessageContent::Text < InputMessageContent
     attribute :text, TD::Types::FormattedText
     attribute :link_preview_options, TD::Types::LinkPreviewOptions.optional.default(nil)

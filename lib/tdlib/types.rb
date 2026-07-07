@@ -30,6 +30,11 @@ module TD::Types
       'textEntity'                                              => 'TextEntity',
       'textEntities'                                            => 'TextEntities',
       'formattedText'                                           => 'FormattedText',
+      'richMessage'                                             => 'RichMessage',
+      'RichMessageSource'                                       => 'RichMessageSource',
+      'richMessageSourceMarkdown'                               => 'RichMessageSource::Markdown',
+      'richMessageSourceHtml'                                   => 'RichMessageSource::Html',
+      'inputRichMessage'                                        => 'InputRichMessage',
       'diffEntity'                                              => 'DiffEntity',
       'diffText'                                                => 'DiffText',
       'fixedText'                                               => 'FixedText',
@@ -128,6 +133,7 @@ module TD::Types
       'animatedEmoji'                                           => 'AnimatedEmoji',
       'contact'                                                 => 'Contact',
       'location'                                                => 'Location',
+      'liveLocation'                                            => 'LiveLocation',
       'venue'                                                   => 'Venue',
       'game'                                                    => 'Game',
       'stakeDiceState'                                          => 'StakeDiceState',
@@ -174,6 +180,7 @@ module TD::Types
       'businessGreetingMessageSettings'                         => 'BusinessGreetingMessageSettings',
       'businessBotRights'                                       => 'BusinessBotRights',
       'businessConnectedBot'                                    => 'BusinessConnectedBot',
+      'businessConnectedBotInfo'                                => 'BusinessConnectedBotInfo',
       'businessStartPage'                                       => 'BusinessStartPage',
       'inputBusinessStartPage'                                  => 'InputBusinessStartPage',
       'businessOpeningHoursInterval'                            => 'BusinessOpeningHoursInterval',
@@ -197,6 +204,16 @@ module TD::Types
       'inputChatPhotoSticker'                                   => 'InputChatPhoto::Sticker',
       'chatPermissions'                                         => 'ChatPermissions',
       'chatAdministratorRights'                                 => 'ChatAdministratorRights',
+      'themeParameters'                                         => 'ThemeParameters',
+      'WebAppOpenMode'                                          => 'WebAppOpenMode',
+      'webAppOpenModeCompact'                                   => 'WebAppOpenMode::Compact',
+      'webAppOpenModeFullSize'                                  => 'WebAppOpenMode::FullSize',
+      'webAppOpenModeFullScreen'                                => 'WebAppOpenMode::FullScreen',
+      'foundWebApp'                                             => 'FoundWebApp',
+      'webAppUrl'                                               => 'WebAppUrl',
+      'webAppInfo'                                              => 'WebAppInfo',
+      'mainWebApp'                                              => 'MainWebApp',
+      'webAppOpenParameters'                                    => 'WebAppOpenParameters',
       'GiftResalePrice'                                         => 'GiftResalePrice',
       'giftResalePriceStar'                                     => 'GiftResalePrice::Star',
       'giftResalePriceTon'                                      => 'GiftResalePrice::Ton',
@@ -407,6 +424,7 @@ module TD::Types
       'GiveawayPrize'                                           => 'GiveawayPrize',
       'giveawayPrizePremium'                                    => 'GiveawayPrize::Premium',
       'giveawayPrizeStars'                                      => 'GiveawayPrize::Stars',
+      'linkPreviewOptions'                                      => 'LinkPreviewOptions',
       'accentColor'                                             => 'AccentColor',
       'profileAccentColors'                                     => 'ProfileAccentColors',
       'profileAccentColor'                                      => 'ProfileAccentColor',
@@ -452,6 +470,15 @@ module TD::Types
       'supergroupMembersFilterBanned'                           => 'SupergroupMembersFilter::Banned',
       'supergroupMembersFilterMention'                          => 'SupergroupMembersFilter::Mention',
       'supergroupMembersFilterBots'                             => 'SupergroupMembersFilter::Bots',
+      'ChatJoinResult'                                          => 'ChatJoinResult',
+      'chatJoinResultSuccess'                                   => 'ChatJoinResult::Success',
+      'chatJoinResultRequestSent'                               => 'ChatJoinResult::RequestSent',
+      'chatJoinResultGuardBotApprovalRequired'                  => 'ChatJoinResult::GuardBotApprovalRequired',
+      'chatJoinResultDeclined'                                  => 'ChatJoinResult::Declined',
+      'ChatJoinRequestResult'                                   => 'ChatJoinRequestResult',
+      'chatJoinRequestResultApproved'                           => 'ChatJoinRequestResult::Approved',
+      'chatJoinRequestResultDeclined'                           => 'ChatJoinRequestResult::Declined',
+      'chatJoinRequestResultQueued'                             => 'ChatJoinRequestResult::Queued',
       'chatInviteLink'                                          => 'ChatInviteLink',
       'chatInviteLinks'                                         => 'ChatInviteLinks',
       'chatInviteLinkCount'                                     => 'ChatInviteLinkCount',
@@ -589,6 +616,11 @@ module TD::Types
       'reactionNotificationSourceContacts'                      => 'ReactionNotificationSource::Contacts',
       'reactionNotificationSourceAll'                           => 'ReactionNotificationSource::All',
       'reactionNotificationSettings'                            => 'ReactionNotificationSettings',
+      'DraftMessageContent'                                     => 'DraftMessageContent',
+      'draftMessageContentText'                                 => 'DraftMessageContent::Text',
+      'draftMessageContentRichMessage'                          => 'DraftMessageContent::RichMessage',
+      'draftMessageContentVideoNote'                            => 'DraftMessageContent::VideoNote',
+      'draftMessageContentVoiceNote'                            => 'DraftMessageContent::VoiceNote',
       'draftMessage'                                            => 'DraftMessage',
       'ChatType'                                                => 'ChatType',
       'chatTypePrivate'                                         => 'ChatType::Private',
@@ -676,15 +708,6 @@ module TD::Types
       'loginUrlInfoOpen'                                        => 'LoginUrlInfo::Open',
       'loginUrlInfoRequestConfirmation'                         => 'LoginUrlInfo::RequestConfirmation',
       'oauthLinkInfo'                                           => 'OauthLinkInfo',
-      'themeParameters'                                         => 'ThemeParameters',
-      'WebAppOpenMode'                                          => 'WebAppOpenMode',
-      'webAppOpenModeCompact'                                   => 'WebAppOpenMode::Compact',
-      'webAppOpenModeFullSize'                                  => 'WebAppOpenMode::FullSize',
-      'webAppOpenModeFullScreen'                                => 'WebAppOpenMode::FullScreen',
-      'foundWebApp'                                             => 'FoundWebApp',
-      'webAppInfo'                                              => 'WebAppInfo',
-      'mainWebApp'                                              => 'MainWebApp',
-      'webAppOpenParameters'                                    => 'WebAppOpenParameters',
       'messageThreadInfo'                                       => 'MessageThreadInfo',
       'SavedMessagesTopicType'                                  => 'SavedMessagesTopicType',
       'savedMessagesTopicTypeMyNotes'                           => 'SavedMessagesTopicType::MyNotes',
@@ -696,7 +719,6 @@ module TD::Types
       'forumTopicInfo'                                          => 'ForumTopicInfo',
       'forumTopic'                                              => 'ForumTopic',
       'forumTopics'                                             => 'ForumTopics',
-      'linkPreviewOptions'                                      => 'LinkPreviewOptions',
       'sharedUser'                                              => 'SharedUser',
       'sharedChat'                                              => 'SharedChat',
       'BuiltInTheme'                                            => 'BuiltInTheme',
@@ -712,18 +734,29 @@ module TD::Types
       'richTextItalic'                                          => 'RichText::Italic',
       'richTextUnderline'                                       => 'RichText::Underline',
       'richTextStrikethrough'                                   => 'RichText::Strikethrough',
+      'richTextSpoiler'                                         => 'RichText::Spoiler',
+      'richTextDateTime'                                        => 'RichText::DateTime',
+      'richTextMention'                                         => 'RichText::Mention',
+      'richTextHashtag'                                         => 'RichText::Hashtag',
+      'richTextCashtag'                                         => 'RichText::Cashtag',
+      'richTextBotCommand'                                      => 'RichText::BotCommand',
       'richTextFixed'                                           => 'RichText::Fixed',
+      'richTextMentionName'                                     => 'RichText::MentionName',
       'richTextUrl'                                             => 'RichText::Url',
       'richTextEmailAddress'                                    => 'RichText::EmailAddress',
+      'richTextBankCardNumber'                                  => 'RichText::BankCardNumber',
       'richTextSubscript'                                       => 'RichText::Subscript',
       'richTextSuperscript'                                     => 'RichText::Superscript',
       'richTextMarked'                                          => 'RichText::Marked',
       'richTextPhoneNumber'                                     => 'RichText::PhoneNumber',
+      'richTextCustomEmoji'                                     => 'RichText::CustomEmoji',
       'richTextIcon'                                            => 'RichText::Icon',
+      'richTextMathematicalExpression'                          => 'RichText::MathematicalExpression',
       'richTextReference'                                       => 'RichText::Reference',
+      'richTextReferenceLink'                                   => 'RichText::ReferenceLink',
       'richTextAnchor'                                          => 'RichText::Anchor',
       'richTextAnchorLink'                                      => 'RichText::AnchorLink',
-      'richTexts'                                               => 'RichText::s',
+      'richTexts'                                               => 'RichText::S',
       'pageBlockCaption'                                        => 'PageBlockCaption',
       'pageBlockListItem'                                       => 'PageBlockListItem',
       'PageBlockHorizontalAlignment'                            => 'PageBlockHorizontalAlignment',
@@ -742,11 +775,14 @@ module TD::Types
       'pageBlockAuthorDate'                                     => 'PageBlock::AuthorDate',
       'pageBlockHeader'                                         => 'PageBlock::Header',
       'pageBlockSubheader'                                      => 'PageBlock::Subheader',
+      'pageBlockSectionHeading'                                 => 'PageBlock::SectionHeading',
       'pageBlockKicker'                                         => 'PageBlock::Kicker',
       'pageBlockParagraph'                                      => 'PageBlock::Paragraph',
       'pageBlockPreformatted'                                   => 'PageBlock::Preformatted',
       'pageBlockFooter'                                         => 'PageBlock::Footer',
+      'pageBlockThinking'                                       => 'PageBlock::Thinking',
       'pageBlockDivider'                                        => 'PageBlock::Divider',
+      'pageBlockMathematicalExpression'                         => 'PageBlock::MathematicalExpression',
       'pageBlockAnchor'                                         => 'PageBlock::Anchor',
       'pageBlockList'                                           => 'PageBlock::List',
       'pageBlockBlockQuote'                                     => 'PageBlock::BlockQuote',
@@ -937,8 +973,19 @@ module TD::Types
       'inputPassportElementErrorSourceFile'                     => 'InputPassportElementErrorSource::File',
       'inputPassportElementErrorSourceFiles'                    => 'InputPassportElementErrorSource::Files',
       'inputPassportElementError'                               => 'InputPassportElementError',
+      'PollMedia'                                               => 'PollMedia',
+      'pollMediaAnimation'                                      => 'PollMedia::Animation',
+      'pollMediaAudio'                                          => 'PollMedia::Audio',
+      'pollMediaDocument'                                       => 'PollMedia::Document',
+      'pollMediaLink'                                           => 'PollMedia::Link',
+      'pollMediaLocation'                                       => 'PollMedia::Location',
+      'pollMediaPhoto'                                          => 'PollMedia::Photo',
+      'pollMediaSticker'                                        => 'PollMedia::Sticker',
+      'pollMediaVenue'                                          => 'PollMedia::Venue',
+      'pollMediaVideo'                                          => 'PollMedia::Video',
       'MessageContent'                                          => 'MessageContent',
       'messageText'                                             => 'MessageContent::Text',
+      'messageRichMessage'                                      => 'MessageContent::RichMessage',
       'messageAnimation'                                        => 'MessageContent::Animation',
       'messageAudio'                                            => 'MessageContent::Audio',
       'messageDocument'                                         => 'MessageContent::Document',
@@ -952,6 +999,7 @@ module TD::Types
       'messageExpiredVideo'                                     => 'MessageContent::ExpiredVideo',
       'messageExpiredVideoNote'                                 => 'MessageContent::ExpiredVideoNote',
       'messageExpiredVoiceNote'                                 => 'MessageContent::ExpiredVoiceNote',
+      'messageLiveLocation'                                     => 'MessageContent::LiveLocation',
       'messageLocation'                                         => 'MessageContent::Location',
       'messageVenue'                                            => 'MessageContent::Venue',
       'messageContact'                                          => 'MessageContent::Contact',
@@ -1074,6 +1122,11 @@ module TD::Types
       'diffEntityTypeReplace'                                   => 'DiffEntityType::Replace',
       'diffEntityTypeDelete'                                    => 'DiffEntityType::Delete',
       'inputThumbnail'                                          => 'InputThumbnail',
+      'inputAnimation'                                          => 'InputAnimation',
+      'inputAudio'                                              => 'InputAudio',
+      'inputDocument'                                           => 'InputDocument',
+      'inputPhoto'                                              => 'InputPhoto',
+      'inputVideo'                                              => 'InputVideo',
       'InputPaidMediaType'                                      => 'InputPaidMediaType',
       'inputPaidMediaTypePhoto'                                 => 'InputPaidMediaType::Photo',
       'inputPaidMediaTypeVideo'                                 => 'InputPaidMediaType::Video',
@@ -1087,8 +1140,19 @@ module TD::Types
       'messageSelfDestructTypeImmediately'                      => 'MessageSelfDestructType::Immediately',
       'messageSendOptions'                                      => 'MessageSendOptions',
       'messageCopyOptions'                                      => 'MessageCopyOptions',
+      'InputPollMedia'                                          => 'InputPollMedia',
+      'inputPollMediaAnimation'                                 => 'InputPollMedia::Animation',
+      'inputPollMediaAudio'                                     => 'InputPollMedia::Audio',
+      'inputPollMediaDocument'                                  => 'InputPollMedia::Document',
+      'inputPollMediaLink'                                      => 'InputPollMedia::Link',
+      'inputPollMediaLocation'                                  => 'InputPollMedia::Location',
+      'inputPollMediaPhoto'                                     => 'InputPollMedia::Photo',
+      'inputPollMediaSticker'                                   => 'InputPollMedia::Sticker',
+      'inputPollMediaVenue'                                     => 'InputPollMedia::Venue',
+      'inputPollMediaVideo'                                     => 'InputPollMedia::Video',
       'InputMessageContent'                                     => 'InputMessageContent',
       'inputMessageText'                                        => 'InputMessageContent::Text',
+      'inputMessageRichMessage'                                 => 'InputMessageContent::RichMessage',
       'inputMessageAnimation'                                   => 'InputMessageContent::Animation',
       'inputMessageAudio'                                       => 'InputMessageContent::Audio',
       'inputMessageDocument'                                    => 'InputMessageContent::Document',
@@ -1098,6 +1162,7 @@ module TD::Types
       'inputMessageVideo'                                       => 'InputMessageContent::Video',
       'inputMessageVideoNote'                                   => 'InputMessageContent::VideoNote',
       'inputMessageVoiceNote'                                   => 'InputMessageContent::VoiceNote',
+      'inputMessageLiveLocation'                                => 'InputMessageContent::LiveLocation',
       'inputMessageLocation'                                    => 'InputMessageContent::Location',
       'inputMessageVenue'                                       => 'InputMessageContent::Venue',
       'inputMessageContact'                                     => 'InputMessageContent::Contact',
@@ -1135,6 +1200,9 @@ module TD::Types
       'searchMessagesChatTypeFilterPrivate'                     => 'SearchMessagesChatTypeFilter::Private',
       'searchMessagesChatTypeFilterGroup'                       => 'SearchMessagesChatTypeFilter::Group',
       'searchMessagesChatTypeFilterChannel'                     => 'SearchMessagesChatTypeFilter::Channel',
+      'SearchChatTypeFilter'                                    => 'SearchChatTypeFilter',
+      'searchChatTypeFilterBot'                                 => 'SearchChatTypeFilter::Bot',
+      'searchChatTypeFilterChannel'                             => 'SearchChatTypeFilter::Channel',
       'ChatAction'                                              => 'ChatAction',
       'chatActionTyping'                                        => 'ChatAction::Typing',
       'chatActionRecordingVideo'                                => 'ChatAction::RecordingVideo',
@@ -1477,6 +1545,7 @@ module TD::Types
       'premiumLimitTypeChatFolderChosenChatCount'               => 'PremiumLimitType::ChatFolderChosenChatCount',
       'premiumLimitTypePinnedArchivedChatCount'                 => 'PremiumLimitType::PinnedArchivedChatCount',
       'premiumLimitTypePinnedSavedMessagesTopicCount'           => 'PremiumLimitType::PinnedSavedMessagesTopicCount',
+      'premiumLimitTypeMessageTextLength'                       => 'PremiumLimitType::MessageTextLength',
       'premiumLimitTypeCaptionLength'                           => 'PremiumLimitType::CaptionLength',
       'premiumLimitTypeBioLength'                               => 'PremiumLimitType::BioLength',
       'premiumLimitTypeChatFolderInviteLinkCount'               => 'PremiumLimitType::ChatFolderInviteLinkCount',
@@ -1762,23 +1831,26 @@ module TD::Types
       'accountTtl'                                              => 'AccountTtl',
       'messageAutoDeleteTime'                                   => 'MessageAutoDeleteTime',
       'SessionType'                                             => 'SessionType',
-      'sessionTypeAndroid'                                      => 'SessionType::Android',
-      'sessionTypeApple'                                        => 'SessionType::Apple',
-      'sessionTypeBrave'                                        => 'SessionType::Brave',
-      'sessionTypeChrome'                                       => 'SessionType::Chrome',
-      'sessionTypeEdge'                                         => 'SessionType::Edge',
-      'sessionTypeFirefox'                                      => 'SessionType::Firefox',
-      'sessionTypeIpad'                                         => 'SessionType::Ipad',
-      'sessionTypeIphone'                                       => 'SessionType::Iphone',
-      'sessionTypeLinux'                                        => 'SessionType::Linux',
-      'sessionTypeMac'                                          => 'SessionType::Mac',
-      'sessionTypeOpera'                                        => 'SessionType::Opera',
-      'sessionTypeSafari'                                       => 'SessionType::Safari',
-      'sessionTypeUbuntu'                                       => 'SessionType::Ubuntu',
-      'sessionTypeUnknown'                                      => 'SessionType::Unknown',
-      'sessionTypeVivaldi'                                      => 'SessionType::Vivaldi',
-      'sessionTypeWindows'                                      => 'SessionType::Windows',
-      'sessionTypeXbox'                                         => 'SessionType::Xbox',
+      'sessionTypeDevice'                                       => 'SessionType::Device',
+      'sessionTypeConnectedBot'                                 => 'SessionType::ConnectedBot',
+      'SessionDeviceType'                                       => 'SessionDeviceType',
+      'sessionDeviceTypeAndroid'                                => 'SessionDeviceType::Android',
+      'sessionDeviceTypeApple'                                  => 'SessionDeviceType::Apple',
+      'sessionDeviceTypeBrave'                                  => 'SessionDeviceType::Brave',
+      'sessionDeviceTypeChrome'                                 => 'SessionDeviceType::Chrome',
+      'sessionDeviceTypeEdge'                                   => 'SessionDeviceType::Edge',
+      'sessionDeviceTypeFirefox'                                => 'SessionDeviceType::Firefox',
+      'sessionDeviceTypeIpad'                                   => 'SessionDeviceType::Ipad',
+      'sessionDeviceTypeIphone'                                 => 'SessionDeviceType::Iphone',
+      'sessionDeviceTypeLinux'                                  => 'SessionDeviceType::Linux',
+      'sessionDeviceTypeMac'                                    => 'SessionDeviceType::Mac',
+      'sessionDeviceTypeOpera'                                  => 'SessionDeviceType::Opera',
+      'sessionDeviceTypeSafari'                                 => 'SessionDeviceType::Safari',
+      'sessionDeviceTypeUbuntu'                                 => 'SessionDeviceType::Ubuntu',
+      'sessionDeviceTypeUnknown'                                => 'SessionDeviceType::Unknown',
+      'sessionDeviceTypeVivaldi'                                => 'SessionDeviceType::Vivaldi',
+      'sessionDeviceTypeWindows'                                => 'SessionDeviceType::Windows',
+      'sessionDeviceTypeXbox'                                   => 'SessionDeviceType::Xbox',
       'session'                                                 => 'Session',
       'sessions'                                                => 'Sessions',
       'unconfirmedSession'                                      => 'UnconfirmedSession',
@@ -1942,6 +2014,11 @@ module TD::Types
       'scopeAutosaveSettings'                                   => 'ScopeAutosaveSettings',
       'autosaveSettingsException'                               => 'AutosaveSettingsException',
       'autosaveSettings'                                        => 'AutosaveSettings',
+      'webDomainException'                                      => 'WebDomainException',
+      'webBrowserSettings'                                      => 'WebBrowserSettings',
+      'WebBrowserType'                                          => 'WebBrowserType',
+      'webBrowserTypeExternal'                                  => 'WebBrowserType::External',
+      'webBrowserTypeInApp'                                     => 'WebBrowserType::InApp',
       'ConnectionState'                                         => 'ConnectionState',
       'connectionStateWaitingForNetwork'                        => 'ConnectionState::WaitingForNetwork',
       'connectionStateConnectingToProxy'                        => 'ConnectionState::ConnectingToProxy',
@@ -2128,7 +2205,7 @@ module TD::Types
       'updateHavePendingNotifications'                          => 'Update::HavePendingNotifications',
       'updateDeleteMessages'                                    => 'Update::DeleteMessages',
       'updateChatAction'                                        => 'Update::ChatAction',
-      'updatePendingTextMessage'                                => 'Update::PendingTextMessage',
+      'updatePendingMessage'                                    => 'Update::PendingMessage',
       'updateUserStatus'                                        => 'Update::UserStatus',
       'updateUser'                                              => 'Update::User',
       'updateBasicGroup'                                        => 'Update::BasicGroup',
@@ -2164,6 +2241,7 @@ module TD::Types
       'updateUserPrivacySettingRules'                           => 'Update::UserPrivacySettingRules',
       'updateUnreadMessageCount'                                => 'Update::UnreadMessageCount',
       'updateUnreadChatCount'                                   => 'Update::UnreadChatCount',
+      'updateChatJoinResult'                                    => 'Update::ChatJoinResult',
       'updateStory'                                             => 'Update::Story',
       'updateStoryDeleted'                                      => 'Update::StoryDeleted',
       'updateStoryPostSucceeded'                                => 'Update::StoryPostSucceeded',
@@ -2184,6 +2262,7 @@ module TD::Types
       'updateEmojiChatThemes'                                   => 'Update::EmojiChatThemes',
       'updateAccentColors'                                      => 'Update::AccentColors',
       'updateProfileAccentColors'                               => 'Update::ProfileAccentColors',
+      'updateWebBrowserSettings'                                => 'Update::WebBrowserSettings',
       'updateLanguagePackStrings'                               => 'Update::LanguagePackStrings',
       'updateConnectionState'                                   => 'Update::ConnectionState',
       'updateFreezeState'                                       => 'Update::FreezeState',
@@ -2358,6 +2437,7 @@ module TD::Types
     business_chat_link_info
     business_chat_links
     business_connected_bot
+    business_connected_bot_info
     business_connection
     business_feature
     business_feature_promotion_animation
@@ -2424,8 +2504,10 @@ module TD::Types
     chat_invite_link_subscription_info
     chat_invite_links
     chat_join_request
+    chat_join_request_result
     chat_join_requests
     chat_join_requests_info
+    chat_join_result
     chat_list
     chat_lists
     chat_location
@@ -2496,6 +2578,7 @@ module TD::Types
     document
     downloaded_file_counts
     draft_message
+    draft_message_content
     email_address_authentication
     email_address_authentication_code_info
     email_address_reset_state
@@ -2600,6 +2683,8 @@ module TD::Types
     inline_query_results
     inline_query_results_button
     inline_query_results_button_type
+    input_animation
+    input_audio
     input_background
     input_business_chat_link
     input_business_start_page
@@ -2609,6 +2694,7 @@ module TD::Types
     input_checklist
     input_checklist_task
     input_credentials
+    input_document
     input_file
     input_group_call
     input_identity_document
@@ -2622,8 +2708,11 @@ module TD::Types
     input_passport_element_error
     input_passport_element_error_source
     input_personal_document
+    input_photo
+    input_poll_media
     input_poll_option
     input_poll_type
+    input_rich_message
     input_sticker
     input_story_area
     input_story_area_type
@@ -2632,6 +2721,7 @@ module TD::Types
     input_suggested_post_info
     input_text_quote
     input_thumbnail
+    input_video
     internal_link_type
     invite_group_call_participant_result
     invite_link_chat_type
@@ -2650,6 +2740,7 @@ module TD::Types
     link_preview_album_media
     link_preview_options
     link_preview_type
+    live_location
     live_story_donors
     local_file
     localization_target_info
@@ -2753,6 +2844,7 @@ module TD::Types
     photo_size
     point
     poll
+    poll_media
     poll_option
     poll_option_properties
     poll_type
@@ -2815,6 +2907,8 @@ module TD::Types
     reset_password_result
     restriction_info
     revenue_withdrawal_state
+    rich_message
+    rich_message_source
     rich_text
     rtmp_url
     saved_credentials
@@ -2824,6 +2918,7 @@ module TD::Types
     saved_messages_topic_type
     scope_autosave_settings
     scope_notification_settings
+    search_chat_type_filter
     search_messages_chat_type_filter
     search_messages_filter
     seconds
@@ -2831,6 +2926,7 @@ module TD::Types
     secret_chat_state
     sent_gift
     session
+    session_device_type
     session_type
     sessions
     settings_section
@@ -2982,6 +3078,10 @@ module TD::Types
     web_app_info
     web_app_open_mode
     web_app_open_parameters
+    web_app_url
+    web_browser_settings
+    web_browser_type
+    web_domain_exception
     web_page_instant_view
   ].each do |type|
     autoload camelize(type), "tdlib/types/#{type}"

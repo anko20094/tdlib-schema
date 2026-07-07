@@ -9,9 +9,10 @@ module TD::Types
   #   options.
   # @attr description [TD::Types::FormattedText] Poll description; pass null to use an empty description;
   #   0-getOption("message_caption_length_max") characters.
-  # @attr media [TD::Types::InputMessageContent] Media attached to the poll; pass null if none.
-  #   Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageDocument, non-live
-  #   inputMessageLocation, inputMessagePhoto, inputMessageVenue, or {TD::Types::InputMessageContent::Video} without caption.
+  # @attr media [TD::Types::InputPollMedia] Media attached to the poll; pass null if none.
+  #   Must be one of the following types: inputPollMediaAnimation, inputPollMediaAudio, inputPollMediaDocument,
+  #   inputPollMediaLocation, inputPollMediaPhoto, inputPollMediaVenue, or {TD::Types::InputPollMedia::Video} without
+  #   caption.
   # @attr is_anonymous [Boolean] True, if the poll voters are anonymous.
   #   Non-anonymous polls can't be sent or forwarded to channels.
   # @attr allows_multiple_answers [Boolean] True, if multiple answer options can be chosen simultaneously.
@@ -34,7 +35,7 @@ module TD::Types
     attribute :question, TD::Types::FormattedText
     attribute :options, TD::Types::Array.of(TD::Types::InputPollOption)
     attribute :description, TD::Types::FormattedText
-    attribute :media, TD::Types::InputMessageContent
+    attribute :media, TD::Types::InputPollMedia
     attribute :is_anonymous, TD::Types::Bool
     attribute :allows_multiple_answers, TD::Types::Bool
     attribute :allows_revoting, TD::Types::Bool

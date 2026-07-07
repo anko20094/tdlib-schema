@@ -2,7 +2,7 @@
 
 Gem::Specification.new do |spec|
   spec.name          = "tdlib-schema"
-  spec.version       = "1.8.64.0"
+  spec.version       = "1.8.65.0"
   spec.authors       = ["Southbridge"]
   spec.email         = ["ask@southbridge.io"]
 

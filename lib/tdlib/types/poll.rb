@@ -8,6 +8,7 @@ module TD::Types
   # @attr recent_voter_ids [Array<TD::Types::MessageSender>] Identifiers of recent voters, if the poll is non-anonymous
   #   and poll results are available.
   # @attr can_get_voters [Boolean] True, if the current user can get voters in the poll using getPollVoters.
+  # @attr can_see_results [Boolean] True, if the current user can see results of the poll.
   # @attr is_anonymous [Boolean] True, if the poll is anonymous.
   # @attr allows_multiple_answers [Boolean] True, if multiple answer options can be chosen simultaneously.
   # @attr allows_revoting [Boolean] True, if the poll can be answered multiple times.
@@ -31,6 +32,7 @@ module TD::Types
     attribute :total_voter_count, TD::Types::Coercible::Integer
     attribute :recent_voter_ids, TD::Types::Array.of(TD::Types::MessageSender)
     attribute :can_get_voters, TD::Types::Bool
+    attribute :can_see_results, TD::Types::Bool
     attribute :is_anonymous, TD::Types::Bool
     attribute :allows_multiple_answers, TD::Types::Bool
     attribute :allows_revoting, TD::Types::Bool

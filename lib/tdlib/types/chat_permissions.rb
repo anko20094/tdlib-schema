@@ -1,8 +1,8 @@
 module TD::Types
   # Describes actions that a user is allowed to take in a chat.
   #
-  # @attr can_send_basic_messages [Boolean] True, if the user can send text messages, contacts, giveaways, giveaway
-  #   winners, invoices, locations, and venues.
+  # @attr can_send_basic_messages [Boolean] True, if the user can send text messages, rich messages, contacts,
+  #   giveaways, giveaway winners, invoices, locations, and venues.
   # @attr can_send_audios [Boolean] True, if the user can send music files.
   # @attr can_send_documents [Boolean] True, if the user can send documents.
   # @attr can_send_photos [Boolean] True, if the user can send photos.

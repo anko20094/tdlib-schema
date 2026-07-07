@@ -3,9 +3,9 @@ module TD::Types
   #
   # @attr id [TD::Types::String, nil] Unique identifier of the option in the poll; may be empty if yet unassigned.
   # @attr text [TD::Types::FormattedText] Option text; 1-100 characters; may contain only custom emoji entities.
-  # @attr media [TD::Types::MessageContent, nil] Option media; may be null if none.
-  #   If present, currently, can be only of the types messageAnimation, messageLocation, messagePhoto, messageSticker,
-  #   messageVenue, or {TD::Types::MessageContent::Video} without caption.
+  # @attr media [TD::Types::PollMedia, nil] Option media; may be null if none.
+  #   If present, currently, can be only of the types pollMediaAnimation, pollMediaLink, pollMediaLocation,
+  #   pollMediaPhoto, pollMediaSticker, pollMediaVenue, or pollMediaVideo.
   # @attr voter_count [Integer] Number of voters for this option, available only for closed or voted polls, or if the
   #   current user is the creator of the poll.
   # @attr vote_percentage [Integer] The percentage of votes for this option; 0-100.
@@ -20,7 +20,7 @@ module TD::Types
   class PollOption < Base
     attribute :id, TD::Types::String.optional.default(nil)
     attribute :text, TD::Types::FormattedText
-    attribute :media, TD::Types::MessageContent.optional.default(nil)
+    attribute :media, TD::Types::PollMedia.optional.default(nil)
     attribute :voter_count, TD::Types::Coercible::Integer
     attribute :vote_percentage, TD::Types::Coercible::Integer
     attribute :recent_voter_ids, TD::Types::Array.of(TD::Types::MessageSender)

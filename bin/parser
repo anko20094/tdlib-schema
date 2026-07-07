@@ -27,10 +27,11 @@ def parse_tl_type(type)
 end
 
 def parse_argument_description(argument, description)
-  statements = description.split('; ')[1..-1]
+  description = description.to_s
+  statements = description.split('; ')[1..-1] || []
 
   if statements.length == 0
-    statements = description.split(', ')[1..-1]
+    statements = description.split(', ')[1..-1] || []
   end
 
   optional = nil
@@ -107,7 +108,9 @@ def parse_tl_entry(tl_entry)
     arguments.select { |_,v| v[:optional] == nil }.each { |k,_| arguments[k][:optional] = true }
   end
 
-  info[:arguments] = arguments
+  # Drop doc-only params (a //@param with no matching typed constructor arg — happens when a newer
+  # td_api.tl splits a description block off its constructor). A real attribute always has a type.
+  info[:arguments] = arguments.reject { |_, v| v[:type].nil? }
 
   info
 end
@@ -145,7 +148,7 @@ def build_lookup_table(classes)
     super_class_name = c[:super_class].camelcase
 
     unless super_class_name == 'Base'
-      class_name = "#{super_class_name}::#{class_name.sub(super_class_name, '')}"
+      class_name = "#{super_class_name}::#{class_name.sub(super_class_name, '').camelcase}"
     end
 
     lookup_table[c[:class]] = class_name
@@ -204,7 +207,7 @@ end
 def attrs_to_yard_comment(attrs, key = 'attr')
   attrs.map do |attr, info|
     type = type_to_comment_type(info[:type])
-    description = info[:description].gsub(@lookup_regex) do |m|
+    description = info[:description].to_s.gsub(@lookup_regex) do |m|
       @lookup_table[m.strip] ? "#{m[0]}{TD::Types::#{@lookup_table[m.strip]}}#{m[-1]}" : m
     end
 
@@ -270,6 +273,10 @@ puts "Parsing #{TD_API_TL_LOCATION}"
 puts "Converting classes into Ruby types"
 
 @classes = @classes.map { |c| parse_tl_entry(c) }
+# Newer td_api.tl has comment-only blocks (section dividers) the splitter yields as class-less entries;
+# drop them so normalize_class_name / hierarchy / lookup never hit a nil class name.
+@classes.select { |c| c[:class].nil? }.each { |c| warn "[parser] skip class-less entry: #{c[:description].to_s[0, 80].inspect}" }
+@classes = @classes.reject { |c| c[:class].nil? }
 @class_names = @classes.map { |c| normalize_class_name(c[:class], c[:super_class]) }
 @class_hierarchy = build_hierarchy(@classes)
 @lookup_table = build_lookup_table(@classes)
@@ -298,8 +305,8 @@ puts "Converting classes into Ruby types"
     file_name  = class_name.underscore
     class_name = "#{class_name} < Base"
   else
-    file_name  = "#{super_class_name.underscore}/#{class_name.sub(super_class_name, '').underscore}"
-    class_name = "#{super_class_name}::#{class_name.sub(super_class_name, '')} < #{super_class_name}"
+    file_name  = "#{super_class_name.underscore}/#{class_name.sub(super_class_name, '').camelcase.underscore}"
+    class_name = "#{super_class_name}::#{class_name.sub(super_class_name, '').camelcase} < #{super_class_name}"
 
     puts "MKDIR 'lib/tdlib/types/#{super_class_name.underscore}'"
     FileUtils.mkdir_p "lib/tdlib/types/#{super_class_name.underscore}"
@@ -400,7 +407,7 @@ File.write 'lib/tdlib/types.rb', klass
 
 puts "Converting functions"
 
-@functions = @functions.map { |c| parse_tl_entry(c) }.sort_by { |c| c[:class] }
+@functions = @functions.map { |c| parse_tl_entry(c) }.reject { |c| c[:class].nil? }.sort_by { |c| c[:class] }
 
 # Converts TDApi functions into methods. Still need human touch haha
 @functions = @functions.map do |func|

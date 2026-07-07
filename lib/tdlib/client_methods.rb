@@ -431,8 +431,7 @@ module TD::ClientMethods
   # @param reply_to_message_id [Integer] Identifier of a quick reply message in the same shortcut to be replied; pass 0
   #   if none.
   # @param input_message_content [TD::Types::InputMessageContent] The content of the message to be added;
-  #   inputMessagePaidMedia, {TD::Types::InputMessageContent::Forwarded} and {TD::Types::InputMessageContent::Location} with
-  #   live_period aren't supported.
+  #   inputMessagePaidMedia, {TD::Types::InputMessageContent::Forwarded} and inputMessageLiveLocation.
   # @return [TD::Types::QuickReplyMessage]
   def add_quick_reply_shortcut_message(shortcut_name:, reply_to_message_id:, input_message_content:)
     broadcast('@type'                 => 'addQuickReplyShortcutMessage',
@@ -556,6 +555,19 @@ module TD::ClientMethods
               'name'  => name)
   end
   
+  # Adds a special handling for the opening of the specified URL.
+  #
+  # @param open_external_browser [Boolean] Pass true if the specified website must be opened in an external browser;
+  #   pass false to open it in the in-app browser.
+  #   There can be at most 100 exceptions in each list of the exceptions.
+  # @param url [TD::Types::String] URL of the website.
+  # @return [TD::Types::Ok]
+  def add_web_browser_settings_exception(open_external_browser:, url:)
+    broadcast('@type'                 => 'addWebBrowserSettingsException',
+              'open_external_browser' => open_external_browser,
+              'url'                   => url)
+  end
+  
   # Allows the specified bot to send messages to the user.
   #
   # @param bot_user_id [Integer] Identifier of the target bot.
@@ -592,6 +604,19 @@ module TD::ClientMethods
               'show_alert'        => show_alert,
               'url'               => url,
               'cache_time'        => cache_time)
+  end
+  
+  # Sets the result of a chat join query; for bots only.
+  #
+  # @param query_id [Integer] Identifier of the query.
+  # @param result [TD::Types::ChatJoinRequestResult] The result.
+  # @param url [TD::Types::String] URL of the Web App to open.
+  # @return [TD::Types::Ok]
+  def answer_chat_join_request_query(query_id:, result:, url:)
+    broadcast('@type'    => 'answerChatJoinRequestQuery',
+              'query_id' => query_id,
+              'result'   => result,
+              'url'      => url)
   end
   
   # Answers a custom query; for bots only.
@@ -910,6 +935,18 @@ module TD::ClientMethods
               'is_archived'  => is_archived)
   end
   
+  # Changes web browser settings.
+  #
+  # @param open_external_browser [Boolean] Pass true if links must be opened in an external browser by default.
+  # @param display_close_button [Boolean] Pass true if a close button must be shown in the in-app browser; for Android
+  #   app only.
+  # @return [TD::Types::Ok]
+  def change_web_browser_settings(open_external_browser:, display_close_button:)
+    broadcast('@type'                 => 'changeWebBrowserSettings',
+              'open_external_browser' => open_external_browser,
+              'display_close_button'  => display_close_button)
+  end
+  
   # Checks the authentication token of a bot; to log in as a bot.
   # Works only when the current authorization state is authorizationStateWaitPhoneNumber.
   # Can be used instead of setAuthenticationPhoneNumber and checkAuthenticationCode to log in.
@@ -996,6 +1033,19 @@ module TD::ClientMethods
               'premium_day_count' => premium_day_count,
               'currency'          => currency,
               'amount'            => amount)
+  end
+  
+  # Checks a web token to log in to the corresponding account; for official Telegram apps only.
+  # Works only when the current authorization state is authorizationStateWaitPhoneNumber or
+  #   authorizationStateWaitOtherDeviceConfirmation.
+  #
+  # @param token [TD::Types::String] The token to check.
+  # @param dc_id [Integer] Identifier of the datacenter of the user.
+  # @return [TD::Types::Ok]
+  def check_authentication_web_token(token:, dc_id:)
+    broadcast('@type' => 'checkAuthenticationWebToken',
+              'token' => token,
+              'dc_id' => dc_id)
   end
   
   # Checks whether a username can be set for a new bot.
@@ -1368,6 +1418,15 @@ module TD::ClientMethods
               'translate_to_language_code' => translate_to_language_code,
               'style_name'                 => style_name,
               'add_emojis'                 => add_emojis)
+  end
+  
+  # Confirms an unconfirmed business connection of the current user from another device.
+  #
+  # @param bot_user_id [Integer] User identifier of the bot.
+  # @return [TD::Types::Ok]
+  def confirm_business_connected_bot(bot_user_id:)
+    broadcast('@type'       => 'confirmBusinessConnectedBot',
+              'bot_user_id' => bot_user_id)
   end
   
   # Confirms QR code authentication on another device.
@@ -2530,30 +2589,18 @@ module TD::ClientMethods
   # @param chat_id [Integer] The chat the message belongs to.
   # @param message_id [Integer] Identifier of the message.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
-  # @param location [TD::Types::Location] New location content of the message; pass null to stop sharing the live
+  # @param location [TD::Types::LiveLocation] New live location of the message; pass null to stop sharing the live
   #   location.
-  # @param live_period [Integer] New time relative to the message send date, for which the location can be updated, in
-  #   seconds.
-  #   If 0x7FFFFFFF specified, then the location can be updated forever.
-  #   Otherwise, must not exceed the current live_period by more than a day, and the live location expiration date must
-  #   remain in the next 90 days.
-  #   Pass 0 to keep the current live_period.
-  # @param heading [Integer] The new direction in which the location moves, in degrees; 1-360.
-  #   Pass 0 if unknown.
-  # @param proximity_alert_radius [Integer] The new maximum distance for proximity alerts, in meters (0-100000).
-  #   Pass 0 if the notification is disabled.
+  #   If the new live_period isn't set to 0x7FFFFFFF, then it must not exceed the current live_period by more than a
+  #   day, and the live location expiration date must remain in the next 90 days.
   # @return [TD::Types::BusinessMessage]
-  def edit_business_message_live_location(business_connection_id:, chat_id:, message_id:, reply_markup:, location:,
-                                          live_period:, heading:, proximity_alert_radius:)
+  def edit_business_message_live_location(business_connection_id:, chat_id:, message_id:, reply_markup:, location:)
     broadcast('@type'                  => 'editBusinessMessageLiveLocation',
               'business_connection_id' => business_connection_id,
               'chat_id'                => chat_id,
               'message_id'             => message_id,
               'reply_markup'           => reply_markup,
-              'location'               => location,
-              'live_period'            => live_period,
-              'heading'                => heading,
-              'proximity_alert_radius' => proximity_alert_radius)
+              'location'               => location)
   end
   
   # Edits the media content of a message with a text, an animation, an audio, a document, a photo or a video in a
@@ -2601,7 +2648,7 @@ module TD::ClientMethods
   # @param message_id [Integer] Identifier of the message.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
   # @param input_message_content [TD::Types::InputMessageContent] New text content of the message.
-  #   Must be of type inputMessageText.
+  #   Must be of type {TD::Types::InputMessageContent::Text} or inputMessageRichMessage.
   # @return [TD::Types::BusinessMessage]
   def edit_business_message_text(business_connection_id:, chat_id:, message_id:, reply_markup:, input_message_content:)
     broadcast('@type'                  => 'editBusinessMessageText',
@@ -2756,28 +2803,16 @@ module TD::ClientMethods
   #
   # @param inline_message_id [TD::Types::String] Inline message identifier.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
-  # @param location [TD::Types::Location] New location content of the message; pass null to stop sharing the live
+  # @param location [TD::Types::LiveLocation] New live location of the message; pass null to stop sharing the live
   #   location.
-  # @param live_period [Integer] New time relative to the message send date, for which the location can be updated, in
-  #   seconds.
-  #   If 0x7FFFFFFF specified, then the location can be updated forever.
-  #   Otherwise, must not exceed the current live_period by more than a day, and the live location expiration date must
-  #   remain in the next 90 days.
-  #   Pass 0 to keep the current live_period.
-  # @param heading [Integer] The new direction in which the location moves, in degrees; 1-360.
-  #   Pass 0 if unknown.
-  # @param proximity_alert_radius [Integer] The new maximum distance for proximity alerts, in meters (0-100000).
-  #   Pass 0 if the notification is disabled.
+  #   If the new live_period isn't set to 0x7FFFFFFF, then it must not exceed the current live_period by more than a
+  #   day, and the live location expiration date must remain in the next 90 days.
   # @return [TD::Types::Ok]
-  def edit_inline_message_live_location(inline_message_id:, reply_markup:, location:, live_period:, heading:,
-                                        proximity_alert_radius:)
-    broadcast('@type'                  => 'editInlineMessageLiveLocation',
-              'inline_message_id'      => inline_message_id,
-              'reply_markup'           => reply_markup,
-              'location'               => location,
-              'live_period'            => live_period,
-              'heading'                => heading,
-              'proximity_alert_radius' => proximity_alert_radius)
+  def edit_inline_message_live_location(inline_message_id:, reply_markup:, location:)
+    broadcast('@type'             => 'editInlineMessageLiveLocation',
+              'inline_message_id' => inline_message_id,
+              'reply_markup'      => reply_markup,
+              'location'          => location)
   end
   
   # Edits the media content of a message with a text, an animation, an audio, a document, a photo or a video in an
@@ -2812,7 +2847,7 @@ module TD::ClientMethods
   # @param inline_message_id [TD::Types::String] Inline message identifier.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
   # @param input_message_content [TD::Types::InputMessageContent] New text content of the message.
-  #   Must be of type inputMessageText.
+  #   Must be of type {TD::Types::InputMessageContent::Text} or inputMessageRichMessage.
   # @return [TD::Types::Ok]
   def edit_inline_message_text(inline_message_id:, reply_markup:, input_message_content:)
     broadcast('@type'                 => 'editInlineMessageText',
@@ -2869,29 +2904,17 @@ module TD::ClientMethods
   # @param message_id [Integer] Identifier of the message.
   #   Use messageProperties.can_be_edited to check whether the message can be edited.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none; for bots only.
-  # @param location [TD::Types::Location] New location content of the message; pass null to stop sharing the live
+  # @param location [TD::Types::LiveLocation] New live location of the message; pass null to stop sharing the live
   #   location.
-  # @param live_period [Integer] New time relative to the message send date, for which the location can be updated, in
-  #   seconds.
-  #   If 0x7FFFFFFF specified, then the location can be updated forever.
-  #   Otherwise, must not exceed the current live_period by more than a day, and the live location expiration date must
-  #   remain in the next 90 days.
-  #   Pass 0 to keep the current live_period.
-  # @param heading [Integer] The new direction in which the location moves, in degrees; 1-360.
-  #   Pass 0 if unknown.
-  # @param proximity_alert_radius [Integer] The new maximum distance for proximity alerts, in meters (0-100000).
-  #   Pass 0 if the notification is disabled.
+  #   If the new live_period isn't set to 0x7FFFFFFF, then it must not exceed the current live_period by more than a
+  #   day, and the live location expiration date must remain in the next 90 days.
   # @return [TD::Types::Message]
-  def edit_message_live_location(chat_id:, message_id:, reply_markup:, location:, live_period:, heading:,
-                                 proximity_alert_radius:)
-    broadcast('@type'                  => 'editMessageLiveLocation',
-              'chat_id'                => chat_id,
-              'message_id'             => message_id,
-              'reply_markup'           => reply_markup,
-              'location'               => location,
-              'live_period'            => live_period,
-              'heading'                => heading,
-              'proximity_alert_radius' => proximity_alert_radius)
+  def edit_message_live_location(chat_id:, message_id:, reply_markup:, location:)
+    broadcast('@type'        => 'editMessageLiveLocation',
+              'chat_id'      => chat_id,
+              'message_id'   => message_id,
+              'reply_markup' => reply_markup,
+              'location'     => location)
   end
   
   # Edits the media content of a message, including message caption.
@@ -2956,7 +2979,7 @@ module TD::ClientMethods
   #   Use messageProperties.can_be_edited to check whether the message can be edited.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none; for bots only.
   # @param input_message_content [TD::Types::InputMessageContent] New text content of the message.
-  #   Must be of type inputMessageText.
+  #   Must be of type {TD::Types::InputMessageContent::Text} or inputMessageRichMessage.
   # @return [TD::Types::Message]
   def edit_message_text(chat_id:, message_id:, reply_markup:, input_message_content:)
     broadcast('@type'                 => 'editMessageText',
@@ -2993,7 +3016,7 @@ module TD::ClientMethods
   # @param message_id [Integer] Identifier of the message.
   # @param input_message_content [TD::Types::InputMessageContent] New content of the message.
   #   Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageChecklist,
-  #   inputMessageDocument, inputMessagePhoto, inputMessageText, or inputMessageVideo.
+  #   inputMessageDocument, inputMessagePhoto, inputMessageRichMessage, inputMessageText, or inputMessageVideo.
   # @return [TD::Types::Ok]
   def edit_quick_reply_message(shortcut_id:, message_id:, input_message_content:)
     broadcast('@type'                 => 'editQuickReplyMessage',
@@ -3198,6 +3221,7 @@ module TD::ClientMethods
   end
   
   # Returns all active sessions of the current user.
+  # Additionally, getBusinessConnectedBot must be used to show the bot on top of active sessions.
   #
   # @return [TD::Types::Sessions]
   def get_active_sessions
@@ -3501,10 +3525,10 @@ module TD::ClientMethods
     broadcast('@type' => 'getBusinessChatLinks')
   end
   
-  # Returns the business bot that is connected to the current user account.
+  # Returns information about the business bot that is connected to the current user account.
   # Returns a 404 error if there is no connected bot.
   #
-  # @return [TD::Types::BusinessConnectedBot]
+  # @return [TD::Types::BusinessConnectedBotInfo]
   def get_business_connected_bot
     broadcast('@type' => 'getBusinessConnectedBot')
   end
@@ -3999,7 +4023,7 @@ module TD::ClientMethods
   
   # Returns the user who will become the owner of the chat after 7 days if the current user does not return to the
   #   supergroup or channel during that period or immediately for basic groups; requires owner privileges in the chat.
-  # Available only for supergroups and channel chats.
+  # Available only for basic groups, supergroups, and channel chats.
   #
   # @param chat_id [Integer] Chat identifier.
   # @return [TD::Types::User]
@@ -4111,7 +4135,7 @@ module TD::ClientMethods
               'chat_id' => chat_id)
   end
   
-  # Returns sparse positions of messages of the specified type in the chat to be used for shared media scroll
+  # Returns sparse positions of messages of the specified type in the chat to be used for Shared Media scroll
   #   implementation.
   # Returns the results in reverse chronological order (i.e., in order of decreasing message_id).
   # Cannot be used in secret chats or with searchMessagesFilterFailedToSend filter without an enabled message database.
@@ -4297,6 +4321,16 @@ module TD::ClientMethods
   # @return [TD::Types::Countries]
   def get_countries
     broadcast('@type' => 'getCountries')
+  end
+  
+  # Returns information about an existing country.
+  # Can be called before authorization.
+  #
+  # @param country_code [TD::Types::String] A two-letter ISO 3166-1 alpha-2 country code.
+  # @return [TD::Types::CountryInfo]
+  def get_country(country_code:)
+    broadcast('@type'        => 'getCountry',
+              'country_code' => country_code)
   end
   
   # Uses the current IP address to find the current country.
@@ -4542,7 +4576,8 @@ module TD::ClientMethods
   end
   
   # Returns information about an action to be done when the current user clicks an external link.
-  # Don't use this method for links from secret chats if link preview is disabled in secret chats.
+  # Don't use this method for links from secret chats if link preview is disabled in secret chats, and use directly
+  #   getLinkWebBrowserType.
   #
   # @param link [TD::Types::String] The link.
   # @return [TD::Types::LoginUrlInfo]
@@ -4679,6 +4714,17 @@ module TD::ClientMethods
               'offset_message_id'     => offset_message_id,
               'offset_forum_topic_id' => offset_forum_topic_id,
               'limit'                 => limit)
+  end
+  
+  # Returns the full version of a rich message.
+  #
+  # @param chat_id [Integer] Identifier of the chat the messages belong to.
+  # @param message_id [Integer] Identifier of the message.
+  # @return [TD::Types::RichMessage]
+  def get_full_rich_message(chat_id:, message_id:)
+    broadcast('@type'      => 'getFullRichMessage',
+              'chat_id'    => chat_id,
+              'message_id' => message_id)
   end
   
   # Returns the high scores for a game and some part of the high score table in the range of the specified user; for
@@ -5030,6 +5076,15 @@ module TD::ClientMethods
     broadcast('@type'                => 'getLinkPreview',
               'text'                 => text,
               'link_preview_options' => link_preview_options)
+  end
+  
+  # Returns a type of the web browser which must be used to open the link.
+  #
+  # @param link [TD::Types::String] The HTTP link.
+  # @return [TD::Types::WebBrowserType]
+  def get_link_web_browser_type(link:)
+    broadcast('@type' => 'getLinkWebBrowserType',
+              'link'  => link)
   end
   
   # Returns the list of message sender identifiers, on whose behalf messages can be sent to a live story.
@@ -6904,7 +6959,7 @@ module TD::ClientMethods
   # @param start_parameter [TD::Types::String] Start parameter from internalLinkTypeWebApp.
   # @param allow_write_access [Boolean] Pass true if the current user allowed the bot to send them messages.
   # @param parameters [TD::Types::WebAppOpenParameters] Parameters to use to open the Web App.
-  # @return [TD::Types::HttpUrl]
+  # @return [TD::Types::WebAppUrl]
   def get_web_app_link_url(chat_id:, bot_user_id:, web_app_short_name:, start_parameter:, allow_write_access:,
                            parameters:)
     broadcast('@type'              => 'getWebAppLinkUrl',
@@ -6935,7 +6990,7 @@ module TD::ClientMethods
   # @param url [TD::Types::String] The URL from a {TD::Types::KeyboardButtonType::WebApp} button,
   #   {TD::Types::InlineQueryResultsButtonType::WebApp} button, or an empty string when the bot is opened from the side menu.
   # @param parameters [TD::Types::WebAppOpenParameters] Parameters to use to open the Web App.
-  # @return [TD::Types::HttpUrl]
+  # @return [TD::Types::WebAppUrl]
   def get_web_app_url(bot_user_id:, url:, parameters:)
     broadcast('@type'       => 'getWebAppUrl',
               'bot_user_id' => bot_user_id,
@@ -7075,20 +7130,18 @@ module TD::ClientMethods
   
   # Adds the current user as a new member to a chat.
   # Private and secret chats can't be joined using this method.
-  # May return an error with a message "INVITE_REQUEST_SENT" if only a join request was created.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @return [TD::Types::Ok]
+  # @return [TD::Types::ChatJoinResult]
   def join_chat(chat_id:)
     broadcast('@type'   => 'joinChat',
               'chat_id' => chat_id)
   end
   
   # Uses an invite link to add the current user to the chat if possible.
-  # May return an error with a message "INVITE_REQUEST_SENT" if only a join request was created.
   #
   # @param invite_link [TD::Types::String] Invite link to use.
-  # @return [TD::Types::Chat]
+  # @return [TD::Types::ChatJoinResult]
   def join_chat_by_invite_link(invite_link:)
     broadcast('@type'       => 'joinChatByInviteLink',
               'invite_link' => invite_link)
@@ -7887,6 +7940,13 @@ module TD::ClientMethods
               'delete_from_cache' => delete_from_cache)
   end
   
+  # Removes special handling for the opening of all links.
+  #
+  # @return [TD::Types::Ok]
+  def remove_all_web_browser_settings_exceptions
+    broadcast('@type' => 'removeAllWebBrowserSettingsExceptions')
+  end
+  
   # Removes the connected business bot from a specific chat by adding the chat to businessRecipients.excluded_chat_ids.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -8161,6 +8221,15 @@ module TD::ClientMethods
     broadcast('@type'    => 'removeTopChat',
               'category' => category,
               'chat_id'  => chat_id)
+  end
+  
+  # Removes a special handling for the opening of the specified URL.
+  #
+  # @param url [TD::Types::String] URL of the website.
+  # @return [TD::Types::Ok]
+  def remove_web_browser_settings_exception(url:)
+    broadcast('@type' => 'removeWebBrowserSettingsException',
+              'url'   => url)
   end
   
   # Changes order of active usernames of the current user.
@@ -8820,8 +8889,8 @@ module TD::ClientMethods
               'filter'          => filter)
   end
   
-  # Returns information about the recent locations of chat members that were sent to the chat.
-  # Returns up to 1 location message per user.
+  # Returns information about the recent live locations of chat members that were sent to the chat.
+  # Returns at most one live location message per user.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param limit [Integer] The maximum number of messages to be returned.
@@ -8838,24 +8907,30 @@ module TD::ClientMethods
   #
   # @param query [TD::Types::String] Query to search for.
   #   If the query is empty, returns up to 50 recently found chats.
+  # @param type_filter [TD::Types::SearchChatTypeFilter] Additional filter for type of the chats to be returned; pass
+  #   null to search for chats of all types.
   # @param limit [Integer] The maximum number of chats to be returned.
   # @return [TD::Types::Chats]
-  def search_chats(query:, limit:)
-    broadcast('@type' => 'searchChats',
-              'query' => query,
-              'limit' => limit)
+  def search_chats(query:, type_filter:, limit:)
+    broadcast('@type'       => 'searchChats',
+              'query'       => query,
+              'type_filter' => type_filter,
+              'limit'       => limit)
   end
   
   # Searches for the specified query in the title and username of already known chats via request to the server.
   # Returns chats in the order seen in the main chat list.
   #
   # @param query [TD::Types::String] Query to search for.
+  # @param type_filter [TD::Types::SearchChatTypeFilter] Additional filter for type of the chats to be returned; pass
+  #   null to search for chats of all types.
   # @param limit [Integer] The maximum number of chats to be returned.
   # @return [TD::Types::Chats]
-  def search_chats_on_server(query:, limit:)
-    broadcast('@type' => 'searchChatsOnServer',
-              'query' => query,
-              'limit' => limit)
+  def search_chats_on_server(query:, type_filter:, limit:)
+    broadcast('@type'       => 'searchChatsOnServer',
+              'query'       => query,
+              'type_filter' => type_filter,
+              'limit'       => limit)
   end
   
   # Searches for the specified query in the first names, last names and usernames of the known user contacts.
@@ -9014,10 +9089,13 @@ module TD::ClientMethods
   # Excludes private chats with contacts and chats from the chat list from the results.
   #
   # @param query [TD::Types::String] Query to search for.
+  # @param type_filter [TD::Types::SearchChatTypeFilter] Additional filter for type of the chats to be returned; pass
+  #   null to search for chats of all types.
   # @return [TD::Types::Chats]
-  def search_public_chats(query:)
-    broadcast('@type' => 'searchPublicChats',
-              'query' => query)
+  def search_public_chats(query:, type_filter:)
+    broadcast('@type'       => 'searchPublicChats',
+              'query'       => query,
+              'type_filter' => type_filter)
   end
   
   # Searches for public channel posts containing the given hashtag or cashtag.
@@ -9138,12 +9216,15 @@ module TD::ClientMethods
   # This is an offline method.
   #
   # @param query [TD::Types::String] Query to search for.
+  # @param type_filter [TD::Types::SearchChatTypeFilter] Additional filter for type of the chats to be returned; pass
+  #   null to search for chats of all types.
   # @param limit [Integer] The maximum number of chats to be returned.
   # @return [TD::Types::Chats]
-  def search_recently_found_chats(query:, limit:)
-    broadcast('@type' => 'searchRecentlyFoundChats',
-              'query' => query,
-              'limit' => limit)
+  def search_recently_found_chats(query:, type_filter:, limit:)
+    broadcast('@type'       => 'searchRecentlyFoundChats',
+              'query'       => query,
+              'type_filter' => type_filter,
+              'limit'       => limit)
   end
   
   # Searches for messages tagged by the given reaction and with the given words in the Saved Messages chat; for
@@ -9748,6 +9829,21 @@ module TD::ClientMethods
               'price'     => price)
   end
   
+  # Sends a draft for a being generated rich message; for bots only.
+  #
+  # @param chat_id [Integer] Chat identifier.
+  # @param forum_topic_id [Integer] The forum topic identifier in which the message will be sent; pass 0 if none.
+  # @param draft_id [Integer] Unique identifier of the draft.
+  # @param message [TD::Types::InputRichMessage] Draft of the message.
+  # @return [TD::Types::Ok]
+  def send_rich_message_draft(chat_id:, forum_topic_id:, draft_id:, message:)
+    broadcast('@type'          => 'sendRichMessageDraft',
+              'chat_id'        => chat_id,
+              'forum_topic_id' => forum_topic_id,
+              'draft_id'       => draft_id,
+              'message'        => message)
+  end
+  
   # Sends a draft for a being generated text message; for bots only.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -9821,14 +9917,10 @@ module TD::ClientMethods
               'seconds' => seconds)
   end
   
-  # Informs TDLib that application or reCAPTCHA verification has been completed.
-  # Can be called before authorization.
+
   #
-  # @param verification_id [Integer] Unique identifier for the verification process as received from
-  #   {TD::Types::Update::ApplicationVerificationRequired} or updateApplicationRecaptchaVerificationRequired.
-  # @param token [TD::Types::String] Play Integrity API token for the Android application, or secret from push
-  #   notification for the iOS application for application verification, or reCAPTCHA token for reCAPTCHA verifications; pass
-  #   an empty string to abort verification and receive the error "VERIFICATION_FAILED" for the request.
+
+
   # @return [TD::Types::Ok]
   def set_application_verification_token(verification_id:, token:)
     broadcast('@type'           => 'setApplicationVerificationToken',
@@ -11799,6 +11891,8 @@ module TD::ClientMethods
   end
   
   # Terminates all other sessions of the current user.
+  # Additionally, the user must be suggested to delete the connected business bot using deleteBusinessConnectedBot if
+  #   there is any.
   #
   # @return [TD::Types::Ok]
   def terminate_all_other_sessions
@@ -12287,11 +12381,19 @@ module TD::ClientMethods
   # @param supergroup_id [Integer] Identifier of the supergroup that isn't a broadcast group and isn't a channel direct
   #   message group.
   # @param join_by_request [Boolean] New value of join_by_request.
+  # @param guard_bot_user_id [Integer] Identifier of the bot which will be the guard bot in the group; pass 0 if none;
+  #   ignored if join_by_request == false.
+  #   The bot must have administrator privileges and can_invite_users right in the supergroup chat, and must have
+  #   userTypeBot.is_guard == true.
+  # @param apply_to_invite_links [Boolean] Pass true to apply the change to the existing invite links, including
+  #   primary links.
   # @return [TD::Types::Ok]
-  def toggle_supergroup_join_by_request(supergroup_id:, join_by_request:)
-    broadcast('@type'           => 'toggleSupergroupJoinByRequest',
-              'supergroup_id'   => supergroup_id,
-              'join_by_request' => join_by_request)
+  def toggle_supergroup_join_by_request(supergroup_id:, join_by_request:, guard_bot_user_id:, apply_to_invite_links:)
+    broadcast('@type'                 => 'toggleSupergroupJoinByRequest',
+              'supergroup_id'         => supergroup_id,
+              'join_by_request'       => join_by_request,
+              'guard_bot_user_id'     => guard_bot_user_id,
+              'apply_to_invite_links' => apply_to_invite_links)
   end
   
   # Toggles whether joining is mandatory to send messages to a discussion supergroup; requires can_restrict_members
@@ -12446,9 +12548,9 @@ module TD::ClientMethods
   #   "zh-Hans", "zh-TW", "zh-Hant", "co", "hr", "cs", "da", "nl", "en", "eo", "et", "fi", "fr", "fy", "gl", "ka", "de",
   #   "el", "gu", "ht", "ha", "haw", "he", "iw", "hi", "hmn", "hu", "is", "ig", "id", "in", "ga", "it", "ja", "jv", "kn",
   #   "kk", "km", "rw", "ko", "ku", "ky", "lo", "la", "lv", "lt", "lb", "mk", "mg", "ms", "ml", "mt", "mi", "mr", "mn", "my",
-  #   "ne", "no", "ny", "or", "ps", "fa", "pl", "pt", "pa", "ro", "ru", "sm", "gd", "sr", "st", "sn", "sd", "si", "sk", "sl",
-  #   "so", "es", "su", "sw", "sv", "tl", "tg", "ta", "tt", "te", "th", "tr", "tk", "uk", "ur", "ug", "uz", "vi", "cy", "xh",
-  #   "yi", "ji", "yo", "zu".
+  #   "ne", "no", "ny", "or", "ps", "fa", "pl", "pt", "pt-BR", "pa", "ro", "ru", "sm", "gd", "sr", "st", "sn", "sd", "si",
+  #   "sk", "sl", "so", "es", "su", "sw", "sv", "tl", "tg", "ta", "tt", "te", "th", "tr", "tk", "uk", "ur", "ug", "uz", "vi",
+  #   "cy", "xh", "yi", "ji", "yo", "zu".
   # @param tone [TD::Types::String] Tone of the translation; must be one of "", "formal", "neutral", "casual"; defaults
   #   to "neutral".
   # @return [TD::Types::FormattedText]
