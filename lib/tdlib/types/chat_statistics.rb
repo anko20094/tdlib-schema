@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains a detailed statistics about a chat.
+  # Contains detailed statistics about a chat.
   class ChatStatistics < Base
     %w[
       supergroup

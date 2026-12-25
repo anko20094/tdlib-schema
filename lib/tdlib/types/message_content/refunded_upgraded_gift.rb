@@ -1,5 +1,5 @@
 module TD::Types
-  # A gift which purchase, upgrade or transfer were refunded.
+  # A gift whose purchase, upgrade, or transfer was refunded.
   #
   # @attr gift [TD::Types::Gift] The gift.
   # @attr sender_id [TD::Types::MessageSender] Sender of the gift.

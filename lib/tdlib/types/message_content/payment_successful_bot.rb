@@ -1,7 +1,7 @@
 module TD::Types
   # A payment has been received by the bot or the business account.
   #
-  # @attr currency [TD::Types::String] Currency for price of the product.
+  # @attr currency [TD::Types::String] Currency for the price of the product.
   # @attr total_amount [Integer] Total price for the product, in the smallest units of the currency.
   # @attr subscription_until_date [Integer] Point in time (Unix timestamp) when the subscription will expire; 0 if
   #   unknown or the payment isn't recurring.

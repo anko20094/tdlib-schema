@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes a stream to which TDLib internal log is written.
+  # Describes a stream to which the TDLib internal log is written.
   class LogStream < Base
     %w[
       default

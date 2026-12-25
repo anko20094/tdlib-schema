@@ -1,5 +1,5 @@
 module TD::Types
-  # A token for web Push API.
+  # A token for the web Push API.
   #
   # @attr endpoint [TD::Types::String, nil] Absolute URL exposed by the push service where the application server can
   #   send push messages; may be empty to deregister a device.

@@ -3,7 +3,7 @@ module TD::Types
   # Be aware that some messages being sent can be irrecoverably deleted, in which case updateDeleteMessages will be
   #   received instead of this update.
   #
-  # @attr message [TD::Types::Message] The failed to send message.
+  # @attr message [TD::Types::Message] The message that failed to send.
   # @attr old_message_id [Integer] The previous temporary message identifier.
   # @attr error [TD::Types::Error] The cause of the message sending failure.
   class Update::MessageSendFailed < Update

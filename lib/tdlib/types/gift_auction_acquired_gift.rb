@@ -1,5 +1,5 @@
 module TD::Types
-  # Represents a gift that was acquired by the current user on an auction.
+  # Represents a gift that was acquired by the current user at an auction.
   #
   # @attr receiver_id [TD::Types::MessageSender] Receiver of the gift.
   # @attr date [Integer] Point in time (Unix timestamp) when the gift was acquired.

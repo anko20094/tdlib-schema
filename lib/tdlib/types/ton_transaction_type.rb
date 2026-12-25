@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes type of transaction with Toncoins.
+  # Describes type of transaction with TON Grams.
   class TonTransactionType < Base
     %w[
       fragment_deposit

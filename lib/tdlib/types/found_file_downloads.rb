@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains a list of downloaded files, found by a search.
+  # Contains a list of downloaded files found by a search.
   #
   # @attr total_counts [TD::Types::DownloadedFileCounts] Total number of suitable files, ignoring offset.
   # @attr files [Array<TD::Types::FileDownload>] The list of files.

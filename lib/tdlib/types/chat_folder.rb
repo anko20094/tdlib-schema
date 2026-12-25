@@ -3,10 +3,10 @@ module TD::Types
   #
   # @attr name [TD::Types::ChatFolderName] The name of the folder.
   # @attr icon [TD::Types::ChatFolderIcon, nil] The chosen icon for the chat folder; may be null.
-  #   If null, use getChatFolderDefaultIconName to get default icon name for the folder.
+  #   If null, use getChatFolderDefaultIconName to get the default icon name for the folder.
   # @attr color_id [Integer] The identifier of the chosen color for the chat folder icon; from -1 to 6.
-  #   If -1, then color is disabled.
-  #   Can't be changed if folder tags are disabled or the current user doesn't have Telegram Premium subscription.
+  #   If -1, then the color is disabled.
+  #   Can't be changed if folder tags are disabled or the current user doesn't have a Telegram Premium subscription.
   # @attr is_shareable [Boolean] True, if at least one link has been created for the folder.
   # @attr pinned_chat_ids [Array<Integer>] The chat identifiers of pinned chats in the folder.
   #   There can be up to getOption("chat_folder_chosen_chat_count_max") pinned and always included non-secret chats and

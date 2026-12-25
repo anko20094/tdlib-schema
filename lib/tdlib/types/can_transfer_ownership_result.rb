@@ -1,5 +1,5 @@
 module TD::Types
-  # Represents result of checking whether the current session can be used to transfer a chat ownership to another user.
+  # Represents result of checking whether the current session can be used to transfer chat ownership to another user.
   class CanTransferOwnershipResult < Base
     %w[
       ok

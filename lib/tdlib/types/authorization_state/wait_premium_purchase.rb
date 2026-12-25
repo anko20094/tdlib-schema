@@ -3,9 +3,9 @@ module TD::Types
   # Call checkAuthenticationPremiumPurchase and then setAuthenticationPremiumPurchaseTransaction.
   #
   # @attr store_product_id [TD::Types::String] Identifier of the store product that must be bought.
-  # @attr premium_day_count [Integer] Duration of the Telegram Premium subscription after the purchase; may be 0 if
+  # @attr premium_day_count [Integer] Duration of the Telegram Premium subscription after the purchase; may be 0 if a
   #   Telegram Premium subscription will not be granted.
-  # @attr support_email_address [TD::Types::String] Email address to use for support if the user has issues with
+  # @attr support_email_address [TD::Types::String] Email address to use for support if the user has issues with the
   #   Telegram Premium purchase.
   # @attr support_email_subject [TD::Types::String] Subject for the email sent to the support email address.
   class AuthorizationState::WaitPremiumPurchase < AuthorizationState

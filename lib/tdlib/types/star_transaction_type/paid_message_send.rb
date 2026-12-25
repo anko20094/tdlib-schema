@@ -1,5 +1,5 @@
 module TD::Types
-  # The transaction is a sending of a paid message; relevant for regular users only.
+  # The transaction is the sending of a paid message; relevant for regular users only.
   #
   # @attr chat_id [Integer] Identifier of the chat that received the payment.
   # @attr message_count [Integer] Number of sent paid messages.

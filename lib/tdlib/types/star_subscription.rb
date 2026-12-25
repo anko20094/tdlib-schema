@@ -1,12 +1,12 @@
 module TD::Types
-  # Contains information about subscription to a channel chat, a bot, or a business account that was paid in Telegram
+  # Contains information about a subscription to a channel chat, a bot, or a business account that was paid in Telegram
   #   Stars.
   #
   # @attr id [TD::Types::String] Unique identifier of the subscription.
   # @attr chat_id [Integer] Identifier of the chat that is subscribed.
   # @attr expiration_date [Integer] Point in time (Unix timestamp) when the subscription will expire or expired.
   # @attr is_canceled [Boolean] True, if the subscription was canceled.
-  # @attr is_expiring [Boolean] True, if the subscription expires soon and there are no enough Telegram Stars on the
+  # @attr is_expiring [Boolean] True, if the subscription expires soon and there aren't enough Telegram Stars on the
   #   user's balance to extend it.
   # @attr pricing [TD::Types::StarSubscriptionPricing] The subscription plan.
   # @attr type [TD::Types::StarSubscriptionType] Type of the subscription.

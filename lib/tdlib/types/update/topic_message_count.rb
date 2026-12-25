@@ -1,7 +1,7 @@
 module TD::Types
-  # Number of messages in a topic has changed; for Saved Messages and channel direct messages chat topics only.
+  # The number of messages in a topic has changed; for Saved Messages and channel direct messages chat topics only.
   #
-  # @attr chat_id [Integer] Identifier of the chat in topic of which the number of messages has changed.
+  # @attr chat_id [Integer] Identifier of the chat in a topic of which the number of messages has changed.
   # @attr topic_id [TD::Types::MessageTopic] Identifier of the topic.
   # @attr message_count [Integer] Approximate number of messages in the topic.
   class Update::TopicMessageCount < Update

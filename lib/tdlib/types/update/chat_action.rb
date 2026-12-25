@@ -1,5 +1,5 @@
 module TD::Types
-  # A message sender activity in the chat has changed.
+  # A message sender's activity in the chat has changed.
   #
   # @attr chat_id [Integer] Chat identifier.
   # @attr topic_id [TD::Types::MessageTopic, nil] Identifier of the specific topic in which the action was performed;

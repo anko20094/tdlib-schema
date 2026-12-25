@@ -2,7 +2,7 @@ module TD::Types
   # An embedded web page; instant view only.
   #
   # @attr url [TD::Types::String, nil] URL of the embedded page, if available.
-  # @attr html [TD::Types::String] HTML-markup of the embedded page.
+  # @attr html [TD::Types::String] HTML markup of the embedded page.
   # @attr poster_photo [TD::Types::Photo, nil] Poster photo, if available; may be null.
   # @attr width [Integer] Block width; 0 if unknown.
   # @attr height [Integer] Block height; 0 if unknown.

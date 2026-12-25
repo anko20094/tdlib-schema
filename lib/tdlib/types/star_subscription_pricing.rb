@@ -1,7 +1,7 @@
 module TD::Types
   # Describes subscription plan paid in Telegram Stars.
   #
-  # @attr period [Integer] The number of seconds between consecutive Telegram Star debiting.
+  # @attr period [Integer] The number of seconds between consecutive Telegram Star debits.
   # @attr star_count [Integer] The Telegram Star amount that must be paid for each period.
   class StarSubscriptionPricing < Base
     attribute :period, TD::Types::Coercible::Integer

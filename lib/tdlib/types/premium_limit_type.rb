@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes type of limit, increased for Premium users.
+  # Describes type of limit increased for Premium users.
   class PremiumLimitType < Base
     %w[
       supergroup_count

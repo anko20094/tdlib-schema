@@ -11,21 +11,21 @@ module TD::Types
   # @attr is_edited [Boolean] True, if the story was edited.
   # @attr is_posted_to_chat_page [Boolean] True, if the story is saved in the profile of the chat that posted it and
   #   will be available there after expiration.
-  # @attr is_visible_only_for_self [Boolean] True, if the story is visible only for the current user.
+  # @attr is_visible_only_for_self [Boolean] True, if the story is visible only to the current user.
   # @attr can_be_added_to_album [Boolean] True, if the story can be added to an album using createStoryAlbum and
   #   addStoryAlbumStories.
   # @attr can_be_deleted [Boolean] True, if the story can be deleted.
   # @attr can_be_edited [Boolean] True, if the story can be edited.
   # @attr can_be_forwarded [Boolean] True, if the story can be forwarded as a message or reposted as a story.
-  #   Otherwise, screenshotting and saving of the story content must be also forbidden.
-  # @attr can_be_replied [Boolean] True, if the story can be replied in the chat with the user who posted the story.
+  #   Otherwise, screenshotting and saving of the story content must also be forbidden.
+  # @attr can_be_replied [Boolean] True, if the story can be replied to in the chat with the user who posted the story.
   # @attr can_set_privacy_settings [Boolean] True, if the story privacy settings can be changed.
   # @attr can_toggle_is_posted_to_chat_page [Boolean] True, if the story's is_posted_to_chat_page value can be changed.
   # @attr can_get_statistics [Boolean] True, if the story statistics are available through getStoryStatistics.
   # @attr can_get_interactions [Boolean] True, if interactions with the story can be received through
   #   getStoryInteractions.
-  # @attr has_expired_viewers [Boolean] True, if users viewed the story can't be received, because the story has
-  #   expired more than getOption("story_viewers_expiration_delay") seconds ago.
+  # @attr has_expired_viewers [Boolean] True, if users who viewed the story can't be received because the story expired
+  #   more than getOption("story_viewers_expiration_delay") seconds ago.
   # @attr repost_info [TD::Types::StoryRepostInfo, nil] Information about the original story; may be null if the story
   #   wasn't reposted.
   # @attr interaction_info [TD::Types::StoryInteractionInfo, nil] Information about interactions with the story; may be
@@ -36,6 +36,7 @@ module TD::Types
   # @attr content [TD::Types::StoryContent] Content of the story.
   # @attr areas [Array<TD::Types::StoryArea>] Clickable areas to be shown on the story content.
   # @attr caption [TD::Types::FormattedText] Caption of the story.
+  # @attr music [TD::Types::Audio, nil] Music attached to the story; may be null if none.
   # @attr album_ids [Array<Integer>] Identifiers of story albums to which the story is added; only for manageable
   #   stories.
   class Story < Base
@@ -65,6 +66,7 @@ module TD::Types
     attribute :content, TD::Types::StoryContent
     attribute :areas, TD::Types::Array.of(TD::Types::StoryArea)
     attribute :caption, TD::Types::FormattedText
+    attribute :music, TD::Types::Audio.optional.default(nil)
     attribute :album_ids, TD::Types::Array.of(TD::Types::Coercible::Integer)
   end
 end

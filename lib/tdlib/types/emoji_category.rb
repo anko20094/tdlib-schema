@@ -2,7 +2,7 @@ module TD::Types
   # Describes an emoji category.
   #
   # @attr name [TD::Types::String] Name of the category.
-  # @attr icon [TD::Types::Sticker] Custom emoji sticker, which represents icon of the category.
+  # @attr icon [TD::Types::Sticker] Custom emoji sticker that represents the icon of the category.
   # @attr source [TD::Types::EmojiCategorySource] Source of stickers for the emoji category.
   # @attr is_greeting [Boolean] True, if the category must be shown first when choosing a sticker for the start page.
   class EmojiCategory < Base

@@ -29,9 +29,13 @@ module TD::Types
       'emailAddressResetStatePending'                           => 'EmailAddressResetState::Pending',
       'textEntity'                                              => 'TextEntity',
       'textEntities'                                            => 'TextEntities',
+      'textRange'                                               => 'TextRange',
+      'textRanges'                                              => 'TextRanges',
       'formattedText'                                           => 'FormattedText',
       'richMessage'                                             => 'RichMessage',
+      'inputRichMessageMedia'                                   => 'InputRichMessageMedia',
       'RichMessageSource'                                       => 'RichMessageSource',
+      'richMessageSourceBlocks'                                 => 'RichMessageSource::Blocks',
       'richMessageSourceMarkdown'                               => 'RichMessageSource::Markdown',
       'richMessageSourceHtml'                                   => 'RichMessageSource::Html',
       'inputRichMessage'                                        => 'InputRichMessage',
@@ -40,6 +44,7 @@ module TD::Types
       'fixedText'                                               => 'FixedText',
       'textCompositionStyleExample'                             => 'TextCompositionStyleExample',
       'textCompositionStyle'                                    => 'TextCompositionStyle',
+      'textCompositionParameters'                               => 'TextCompositionParameters',
       'termsOfService'                                          => 'TermsOfService',
       'passkey'                                                 => 'Passkey',
       'passkeys'                                                => 'Passkeys',
@@ -164,6 +169,26 @@ module TD::Types
       'botCommands'                                             => 'BotCommands',
       'botMenuButton'                                           => 'BotMenuButton',
       'botAccessSettings'                                       => 'BotAccessSettings',
+      'BotCallbackQueryMode'                                    => 'BotCallbackQueryMode',
+      'botCallbackQueryModeDefault'                             => 'BotCallbackQueryMode::Default',
+      'botCallbackQueryModeAuto'                                => 'BotCallbackQueryMode::Auto',
+      'botCallbackQueryModeInline'                              => 'BotCallbackQueryMode::Inline',
+      'BotSetting'                                              => 'BotSetting',
+      'botSettingIsInline'                                      => 'BotSetting::IsInline',
+      'botSettingInlineQueryPlaceholder'                        => 'BotSetting::InlineQueryPlaceholder',
+      'botSettingNeedLocation'                                  => 'BotSetting::NeedLocation',
+      'botSettingInlineFeedback'                                => 'BotSetting::InlineFeedback',
+      'botSettingCanJoinGroups'                                 => 'BotSetting::CanJoinGroups',
+      'botSettingCanReadAllGroupMessages'                       => 'BotSetting::CanReadAllGroupMessages',
+      'botSettingCanConnectToBusiness'                          => 'BotSetting::CanConnectToBusiness',
+      'botSettingCanManageBots'                                 => 'BotSetting::CanManageBots',
+      'botSettingSupportsGuestQueries'                          => 'BotSetting::SupportsGuestQueries',
+      'botSettingIsGuard'                                       => 'BotSetting::IsGuard',
+      'botSettingHasTopics'                                     => 'BotSetting::HasTopics',
+      'botSettingAllowsUsersToCreateTopics'                     => 'BotSetting::AllowsUsersToCreateTopics',
+      'botSettingHasTopicSidebar'                               => 'BotSetting::HasTopicSidebar',
+      'botSettingCanCommunicateWithBots'                        => 'BotSetting::CanCommunicateWithBots',
+      'botSettingCallbackQueryMode'                             => 'BotSetting::CallbackQueryMode',
       'botVerificationParameters'                               => 'BotVerificationParameters',
       'botVerification'                                         => 'BotVerification',
       'verificationStatus'                                      => 'VerificationStatus',
@@ -214,16 +239,25 @@ module TD::Types
       'webAppInfo'                                              => 'WebAppInfo',
       'mainWebApp'                                              => 'MainWebApp',
       'webAppOpenParameters'                                    => 'WebAppOpenParameters',
+      'areaPosition'                                            => 'AreaPosition',
       'GiftResalePrice'                                         => 'GiftResalePrice',
       'giftResalePriceStar'                                     => 'GiftResalePrice::Star',
-      'giftResalePriceTon'                                      => 'GiftResalePrice::Ton',
+      'giftResalePriceGram'                                     => 'GiftResalePrice::Gram',
       'GiftPurchaseOfferState'                                  => 'GiftPurchaseOfferState',
       'giftPurchaseOfferStatePending'                           => 'GiftPurchaseOfferState::Pending',
       'giftPurchaseOfferStateAccepted'                          => 'GiftPurchaseOfferState::Accepted',
       'giftPurchaseOfferStateRejected'                          => 'GiftPurchaseOfferState::Rejected',
+      'GiftOnChainPurchaseOfferState'                           => 'GiftOnChainPurchaseOfferState',
+      'giftOnChainPurchaseOfferStatePending'                    => 'GiftOnChainPurchaseOfferState::Pending',
+      'giftOnChainPurchaseOfferStateSettled'                    => 'GiftOnChainPurchaseOfferState::Settled',
+      'giftOnChainPurchaseOfferStateAccepted'                   => 'GiftOnChainPurchaseOfferState::Accepted',
+      'giftOnChainPurchaseOfferStateCanceling'                  => 'GiftOnChainPurchaseOfferState::Canceling',
+      'giftOnChainPurchaseOfferStateDeclined'                   => 'GiftOnChainPurchaseOfferState::Declined',
+      'giftOnChainPurchaseOfferStateCanceled'                   => 'GiftOnChainPurchaseOfferState::Canceled',
+      'giftOnChainPurchaseOfferStateExpired'                    => 'GiftOnChainPurchaseOfferState::Expired',
       'SuggestedPostPrice'                                      => 'SuggestedPostPrice',
       'suggestedPostPriceStar'                                  => 'SuggestedPostPrice::Star',
-      'suggestedPostPriceTon'                                   => 'SuggestedPostPrice::Ton',
+      'suggestedPostPriceGram'                                  => 'SuggestedPostPrice::Gram',
       'SuggestedPostState'                                      => 'SuggestedPostState',
       'suggestedPostStatePending'                               => 'SuggestedPostState::Pending',
       'suggestedPostStateApproved'                              => 'SuggestedPostState::Approved',
@@ -287,6 +321,8 @@ module TD::Types
       'upgradedGiftOriginPrepaidUpgrade'                        => 'UpgradedGiftOrigin::PrepaidUpgrade',
       'upgradedGiftOriginOffer'                                 => 'UpgradedGiftOrigin::Offer',
       'upgradedGiftOriginCraft'                                 => 'UpgradedGiftOrigin::Craft',
+      'upgradedGiftOriginOnChainResale'                         => 'UpgradedGiftOrigin::OnChainResale',
+      'upgradedGiftOriginOnChainOffer'                          => 'UpgradedGiftOrigin::OnChainOffer',
       'UpgradedGiftAttributeRarity'                             => 'UpgradedGiftAttributeRarity',
       'upgradedGiftAttributeRarityPerMille'                     => 'UpgradedGiftAttributeRarity::PerMille',
       'upgradedGiftAttributeRarityUncommon'                     => 'UpgradedGiftAttributeRarity::Uncommon',
@@ -302,6 +338,13 @@ module TD::Types
       'gift'                                                    => 'Gift',
       'upgradedGift'                                            => 'UpgradedGift',
       'upgradedGiftValueInfo'                                   => 'UpgradedGiftValueInfo',
+      'upgradedGiftDepositInfo'                                 => 'UpgradedGiftDepositInfo',
+      'tonSmartContractInitialState'                            => 'TonSmartContractInitialState',
+      'tonWalletMessage'                                        => 'TonWalletMessage',
+      'giftOnChainPurchaseOfferTransaction'                     => 'GiftOnChainPurchaseOfferTransaction',
+      'GiftOnChainSaleTransaction'                              => 'GiftOnChainSaleTransaction',
+      'giftOnChainSaleTransactionFragment'                      => 'GiftOnChainSaleTransaction::Fragment',
+      'giftOnChainSaleTransactionFixedPrice'                    => 'GiftOnChainSaleTransaction::FixedPrice',
       'upgradeGiftResult'                                       => 'UpgradeGiftResult',
       'CraftGiftResult'                                         => 'CraftGiftResult',
       'craftGiftResultSuccess'                                  => 'CraftGiftResult::Success',
@@ -408,6 +451,89 @@ module TD::Types
       'tonTransactionTypeUnsupported'                           => 'TonTransactionType::Unsupported',
       'tonTransaction'                                          => 'TonTransaction',
       'tonTransactions'                                         => 'TonTransactions',
+      'TonCenterApiRequestType'                                 => 'TonCenterApiRequestType',
+      'tonCenterApiRequestTypeGet'                              => 'TonCenterApiRequestType::Get',
+      'tonCenterApiRequestTypePost'                             => 'TonCenterApiRequestType::Post',
+      'TonWalletTransferReceiver'                               => 'TonWalletTransferReceiver',
+      'tonWalletTransferReceiverUser'                           => 'TonWalletTransferReceiver::User',
+      'tonWalletTransferReceiverAddress'                        => 'TonWalletTransferReceiver::Address',
+      'tonCenterStreamingApiUrl'                                => 'TonCenterStreamingApiUrl',
+      'walletBotBalance'                                        => 'WalletBotBalance',
+      'userTonWalletAddress'                                    => 'UserTonWalletAddress',
+      'userTonWalletAddresses'                                  => 'UserTonWalletAddresses',
+      'tonWalletOwnershipProofChallenge'                        => 'TonWalletOwnershipProofChallenge',
+      'tonWalletOwnershipProof'                                 => 'TonWalletOwnershipProof',
+      'tonWalletSecretPhrase'                                   => 'TonWalletSecretPhrase',
+      'tonWalletGaslessTransfersInfo'                           => 'TonWalletGaslessTransfersInfo',
+      'currencyExchangeRate'                                    => 'CurrencyExchangeRate',
+      'currencyExchangeRates'                                   => 'CurrencyExchangeRates',
+      'onRampProvider'                                          => 'OnRampProvider',
+      'onRampProviders'                                         => 'OnRampProviders',
+      'currencies'                                              => 'Currencies',
+      'onRampPaymentMethod'                                     => 'OnRampPaymentMethod',
+      'onRampPaymentAvailability'                               => 'OnRampPaymentAvailability',
+      'onRampPaymentLimits'                                     => 'OnRampPaymentLimits',
+      'onRampPaymentQuote'                                      => 'OnRampPaymentQuote',
+      'onRampPaymentSession'                                    => 'OnRampPaymentSession',
+      'tonWalletState'                                          => 'TonWalletState',
+      'tonNftAttribute'                                         => 'TonNftAttribute',
+      'tonNft'                                                  => 'TonNft',
+      'tonNfts'                                                 => 'TonNfts',
+      'tonWalletCardSticker'                                    => 'TonWalletCardSticker',
+      'tonWalletCard'                                           => 'TonWalletCard',
+      'tonWalletStakingInfo'                                    => 'TonWalletStakingInfo',
+      'tonWalletStakingTransaction'                             => 'TonWalletStakingTransaction',
+      'inputTonWalletCardSticker'                               => 'InputTonWalletCardSticker',
+      'upgradedGiftCollectionNames'                             => 'UpgradedGiftCollectionNames',
+      'TonWalletTransactionState'                               => 'TonWalletTransactionState',
+      'tonWalletTransactionStateSucceeded'                      => 'TonWalletTransactionState::Succeeded',
+      'tonWalletTransactionStateFailed'                         => 'TonWalletTransactionState::Failed',
+      'TonWalletTransactionType'                                => 'TonWalletTransactionType',
+      'tonWalletTransactionTypeOnRampDeposit'                   => 'TonWalletTransactionType::OnRampDeposit',
+      'tonWalletTransactionTypeTransfer'                        => 'TonWalletTransactionType::Transfer',
+      'tonWalletTransactionTypeNftTransfer'                     => 'TonWalletTransactionType::NftTransfer',
+      'tonWalletTransactionTypeTelegramGiftTransfer'            => 'TonWalletTransactionType::TelegramGiftTransfer',
+      'tonWalletTransactionTypeTelegramGiftPurchase'            => 'TonWalletTransactionType::TelegramGiftPurchase',
+      'tonWalletTransactionTypeTelegramGiftSale'                => 'TonWalletTransactionType::TelegramGiftSale',
+      'tonWalletTransactionTypeTelegramGiftListing'             => 'TonWalletTransactionType::TelegramGiftListing',
+      'tonWalletTransactionTypeTelegramGiftDelisting'           => 'TonWalletTransactionType::TelegramGiftDelisting',
+      'tonWalletTransactionTypeTelegramGiftOfferCreation'       => 'TonWalletTransactionType::TelegramGiftOfferCreation',
+      'tonWalletTransactionTypeTelegramGiftOfferAcceptance'     => 'TonWalletTransactionType::TelegramGiftOfferAcceptance',
+      'tonWalletTransactionTypeTelegramGiftOfferCancellation'   => 'TonWalletTransactionType::TelegramGiftOfferCancellation',
+      'tonWalletTransactionTypeTelegramGiftOfferDecline'        => 'TonWalletTransactionType::TelegramGiftOfferDecline',
+      'tonWalletTransactionTypeTelegramGiftOfferExpiration'     => 'TonWalletTransactionType::TelegramGiftOfferExpiration',
+      'tonWalletTransactionTypeStakingDeposit'                  => 'TonWalletTransactionType::StakingDeposit',
+      'tonWalletTransactionTypeStakingWithdrawal'               => 'TonWalletTransactionType::StakingWithdrawal',
+      'tonWalletTransactionTypeStakingWithdrawalRequest'        => 'TonWalletTransactionType::StakingWithdrawalRequest',
+      'tonWalletTransactionTypeKeyChange'                       => 'TonWalletTransactionType::KeyChange',
+      'tonWalletTransaction'                                    => 'TonWalletTransaction',
+      'tonWalletTransactions'                                   => 'TonWalletTransactions',
+      'TonConnectRequestState'                                  => 'TonConnectRequestState',
+      'tonConnectRequestStatePending'                           => 'TonConnectRequestState::Pending',
+      'tonConnectRequestStateAccepted'                          => 'TonConnectRequestState::Accepted',
+      'tonConnectRequestStateRejected'                          => 'TonConnectRequestState::Rejected',
+      'TonConnectManifest'                                      => 'TonConnectManifest',
+      'tonConnectManifestPending'                               => 'TonConnectManifest::Pending',
+      'tonConnectManifestInfo'                                  => 'TonConnectManifest::Info',
+      'tonConnectManifestFailed'                                => 'TonConnectManifest::Failed',
+      'tonConnectManifestInvalid'                               => 'TonConnectManifest::Invalid',
+      'TonConnectSessionState'                                  => 'TonConnectSessionState',
+      'tonConnectSessionStatePending'                           => 'TonConnectSessionState::Pending',
+      'tonConnectSessionStateReady'                             => 'TonConnectSessionState::Ready',
+      'tonConnectSessionStateClosing'                           => 'TonConnectSessionState::Closing',
+      'tonConnectSessionStateClosed'                            => 'TonConnectSessionState::Closed',
+      'TonConnectConnectItem'                                   => 'TonConnectConnectItem',
+      'tonConnectConnectItemAddress'                            => 'TonConnectConnectItem::Address',
+      'tonConnectConnectItemProof'                              => 'TonConnectConnectItem::Proof',
+      'tonConnectConnectRequest'                                => 'TonConnectConnectRequest',
+      'tonConnectConnectData'                                   => 'TonConnectConnectData',
+      'tonConnectSession'                                       => 'TonConnectSession',
+      'tonConnectSessions'                                      => 'TonConnectSessions',
+      'tonConnectRequest'                                       => 'TonConnectRequest',
+      'tonConnectRequests'                                      => 'TonConnectRequests',
+      'tonConnectChallenge'                                     => 'TonConnectChallenge',
+      'tonConnectSessionEventId'                                => 'TonConnectSessionEventId',
+      'tonWalletTransferResult'                                 => 'TonWalletTransferResult',
       'ActiveStoryState'                                        => 'ActiveStoryState',
       'activeStoryStateLive'                                    => 'ActiveStoryState::Live',
       'activeStoryStateUnread'                                  => 'ActiveStoryState::Unread',
@@ -428,6 +554,37 @@ module TD::Types
       'accentColor'                                             => 'AccentColor',
       'profileAccentColors'                                     => 'ProfileAccentColors',
       'profileAccentColor'                                      => 'ProfileAccentColor',
+      'NotificationSettingsScope'                               => 'NotificationSettingsScope',
+      'notificationSettingsScopePrivateChats'                   => 'NotificationSettingsScope::PrivateChats',
+      'notificationSettingsScopeGroupChats'                     => 'NotificationSettingsScope::GroupChats',
+      'notificationSettingsScopeChannelChats'                   => 'NotificationSettingsScope::ChannelChats',
+      'chatNotificationSettings'                                => 'ChatNotificationSettings',
+      'scopeNotificationSettings'                               => 'ScopeNotificationSettings',
+      'ReactionNotificationSource'                              => 'ReactionNotificationSource',
+      'reactionNotificationSourceNone'                          => 'ReactionNotificationSource::None',
+      'reactionNotificationSourceContacts'                      => 'ReactionNotificationSource::Contacts',
+      'reactionNotificationSourceAll'                           => 'ReactionNotificationSource::All',
+      'reactionNotificationSettings'                            => 'ReactionNotificationSettings',
+      'communityId'                                             => 'CommunityId',
+      'communityPermissions'                                    => 'CommunityPermissions',
+      'communityAdministratorRights'                            => 'CommunityAdministratorRights',
+      'CommunityMemberStatus'                                   => 'CommunityMemberStatus',
+      'communityMemberStatusCreator'                            => 'CommunityMemberStatus::Creator',
+      'communityMemberStatusAdministrator'                      => 'CommunityMemberStatus::Administrator',
+      'communityMemberStatusMember'                             => 'CommunityMemberStatus::Member',
+      'communityMemberStatusLeft'                               => 'CommunityMemberStatus::Left',
+      'communityMemberStatusBanned'                             => 'CommunityMemberStatus::Banned',
+      'community'                                               => 'Community',
+      'communityChat'                                           => 'CommunityChat',
+      'communityFullInfo'                                       => 'CommunityFullInfo',
+      'communities'                                             => 'Communities',
+      'communityAddChatRequest'                                 => 'CommunityAddChatRequest',
+      'communityAddChatRequests'                                => 'CommunityAddChatRequests',
+      'communityMemberChats'                                    => 'CommunityMemberChats',
+      'communityAdministrator'                                  => 'CommunityAdministrator',
+      'communityAdministrators'                                 => 'CommunityAdministrators',
+      'communityBannedMember'                                   => 'CommunityBannedMember',
+      'communityBannedMembers'                                  => 'CommunityBannedMembers',
       'userRating'                                              => 'UserRating',
       'restrictionInfo'                                         => 'RestrictionInfo',
       'EmojiStatusType'                                         => 'EmojiStatusType',
@@ -438,6 +595,7 @@ module TD::Types
       'emojiStatusCustomEmojis'                                 => 'EmojiStatusCustomEmojis',
       'usernames'                                               => 'Usernames',
       'user'                                                    => 'User',
+      'botProfileWidget'                                        => 'BotProfileWidget',
       'botInfo'                                                 => 'BotInfo',
       'userFullInfo'                                            => 'UserFullInfo',
       'users'                                                   => 'Users',
@@ -564,7 +722,9 @@ module TD::Types
       'inputMessageReplyToMessage'                              => 'InputMessageReplyTo::Message',
       'inputMessageReplyToExternalMessage'                      => 'InputMessageReplyTo::ExternalMessage',
       'inputMessageReplyToStory'                                => 'InputMessageReplyTo::Story',
+      'inputMessageReplyToEphemeralMessage'                     => 'InputMessageReplyTo::EphemeralMessage',
       'factCheck'                                               => 'FactCheck',
+      'ephemeralMessageContent'                                 => 'EphemeralMessageContent',
       'message'                                                 => 'Message',
       'messages'                                                => 'Messages',
       'foundMessages'                                           => 'FoundMessages',
@@ -574,6 +734,25 @@ module TD::Types
       'messagePositions'                                        => 'MessagePositions',
       'messageCalendarDay'                                      => 'MessageCalendarDay',
       'messageCalendar'                                         => 'MessageCalendar',
+      'chatMessageCounts'                                       => 'ChatMessageCounts',
+      'newsfeedPosition'                                        => 'NewsfeedPosition',
+      'NewsfeedItem'                                            => 'NewsfeedItem',
+      'newsfeedItemMessage'                                     => 'NewsfeedItem::Message',
+      'newsfeedItemMessageAlbum'                                => 'NewsfeedItem::MessageAlbum',
+      'newsfeedItemInterestCategories'                          => 'NewsfeedItem::InterestCategories',
+      'newsfeedRecommendations'                                 => 'NewsfeedRecommendations',
+      'newsfeedRecommendation'                                  => 'NewsfeedRecommendation',
+      'newsfeedInterestCategory'                                => 'NewsfeedInterestCategory',
+      'newsfeedInterestCategories'                              => 'NewsfeedInterestCategories',
+      'NewsfeedAction'                                          => 'NewsfeedAction',
+      'newsfeedActionShareMessage'                              => 'NewsfeedAction::ShareMessage',
+      'newsfeedActionCopyMessageLink'                           => 'NewsfeedAction::CopyMessageLink',
+      'newsfeedActionOpenLink'                                  => 'NewsfeedAction::OpenLink',
+      'newsfeedActionOpenMedia'                                 => 'NewsfeedAction::OpenMedia',
+      'newsfeedActionHideChat'                                  => 'NewsfeedAction::HideChat',
+      'newsfeedActionOpenChat'                                  => 'NewsfeedAction::OpenChat',
+      'newsfeedActionOpenMessage'                               => 'NewsfeedAction::OpenMessage',
+      'newsfeedActionOpenInstantView'                           => 'NewsfeedAction::OpenInstantView',
       'businessMessage'                                         => 'BusinessMessage',
       'businessMessages'                                        => 'BusinessMessages',
       'MessageSource'                                           => 'MessageSource',
@@ -587,10 +766,13 @@ module TD::Types
       'messageSourceChatEventLog'                               => 'MessageSource::ChatEventLog',
       'messageSourceNotification'                               => 'MessageSource::Notification',
       'messageSourceScreenshot'                                 => 'MessageSource::Screenshot',
+      'messageSourceNewsfeed'                                   => 'MessageSource::Newsfeed',
+      'messageSourceStory'                                      => 'MessageSource::Story',
       'messageSourceOther'                                      => 'MessageSource::Other',
       'advertisementSponsor'                                    => 'AdvertisementSponsor',
       'sponsoredMessage'                                        => 'SponsoredMessage',
       'sponsoredMessages'                                       => 'SponsoredMessages',
+      'newsfeedSponsoredMessages'                               => 'NewsfeedSponsoredMessages',
       'sponsoredChat'                                           => 'SponsoredChat',
       'sponsoredChats'                                          => 'SponsoredChats',
       'videoMessageAdvertisement'                               => 'VideoMessageAdvertisement',
@@ -605,20 +787,10 @@ module TD::Types
       'fileDownload'                                            => 'FileDownload',
       'downloadedFileCounts'                                    => 'DownloadedFileCounts',
       'foundFileDownloads'                                      => 'FoundFileDownloads',
-      'NotificationSettingsScope'                               => 'NotificationSettingsScope',
-      'notificationSettingsScopePrivateChats'                   => 'NotificationSettingsScope::PrivateChats',
-      'notificationSettingsScopeGroupChats'                     => 'NotificationSettingsScope::GroupChats',
-      'notificationSettingsScopeChannelChats'                   => 'NotificationSettingsScope::ChannelChats',
-      'chatNotificationSettings'                                => 'ChatNotificationSettings',
-      'scopeNotificationSettings'                               => 'ScopeNotificationSettings',
-      'ReactionNotificationSource'                              => 'ReactionNotificationSource',
-      'reactionNotificationSourceNone'                          => 'ReactionNotificationSource::None',
-      'reactionNotificationSourceContacts'                      => 'ReactionNotificationSource::Contacts',
-      'reactionNotificationSourceAll'                           => 'ReactionNotificationSource::All',
-      'reactionNotificationSettings'                            => 'ReactionNotificationSettings',
       'DraftMessageContent'                                     => 'DraftMessageContent',
       'draftMessageContentText'                                 => 'DraftMessageContent::Text',
       'draftMessageContentRichMessage'                          => 'DraftMessageContent::RichMessage',
+      'draftMessageContentInputRichMessage'                     => 'DraftMessageContent::InputRichMessage',
       'draftMessageContentVideoNote'                            => 'DraftMessageContent::VideoNote',
       'draftMessageContentVoiceNote'                            => 'DraftMessageContent::VoiceNote',
       'draftMessage'                                            => 'DraftMessage',
@@ -669,11 +841,13 @@ module TD::Types
       'chatActionBarAddContact'                                 => 'ChatActionBar::AddContact',
       'chatActionBarSharePhoneNumber'                           => 'ChatActionBar::SharePhoneNumber',
       'chatActionBarJoinRequest'                                => 'ChatActionBar::JoinRequest',
+      'chatActionBarBotInvite'                                  => 'ChatActionBar::BotInvite',
       'ButtonStyle'                                             => 'ButtonStyle',
       'buttonStyleDefault'                                      => 'ButtonStyle::Default',
       'buttonStylePrimary'                                      => 'ButtonStyle::Primary',
       'buttonStyleDanger'                                       => 'ButtonStyle::Danger',
       'buttonStyleSuccess'                                      => 'ButtonStyle::Success',
+      'buttonStyleLink'                                         => 'ButtonStyle::Link',
       'KeyboardButtonType'                                      => 'KeyboardButtonType',
       'keyboardButtonTypeText'                                  => 'KeyboardButtonType::Text',
       'keyboardButtonTypeRequestPhoneNumber'                    => 'KeyboardButtonType::RequestPhoneNumber',
@@ -695,6 +869,7 @@ module TD::Types
       'inlineKeyboardButtonTypeBuy'                             => 'InlineKeyboardButtonType::Buy',
       'inlineKeyboardButtonTypeUser'                            => 'InlineKeyboardButtonType::User',
       'inlineKeyboardButtonTypeCopyText'                        => 'InlineKeyboardButtonType::CopyText',
+      'inlineKeyboardButtonTypeDisabled'                        => 'InlineKeyboardButtonType::Disabled',
       'KeyboardButtonSource'                                    => 'KeyboardButtonSource',
       'keyboardButtonSourceMessage'                             => 'KeyboardButtonSource::Message',
       'keyboardButtonSourceWebApp'                              => 'KeyboardButtonSource::WebApp',
@@ -728,6 +903,18 @@ module TD::Types
       'builtInThemeTinted'                                      => 'BuiltInTheme::Tinted',
       'builtInThemeArctic'                                      => 'BuiltInTheme::Arctic',
       'themeSettings'                                           => 'ThemeSettings',
+      'profileShareThemeBackdrop'                               => 'ProfileShareThemeBackdrop',
+      'profileShareThemeBackdrops'                              => 'ProfileShareThemeBackdrops',
+      'EmojiType'                                               => 'EmojiType',
+      'emojiTypeRegular'                                        => 'EmojiType::Regular',
+      'emojiTypeCustomEmoji'                                    => 'EmojiType::CustomEmoji',
+      'ProfileShareTheme'                                       => 'ProfileShareTheme',
+      'profileShareThemeEmoji'                                  => 'ProfileShareTheme::Emoji',
+      'profileShareThemeUpgradedGift'                           => 'ProfileShareTheme::UpgradedGift',
+      'InputProfileShareTheme'                                  => 'InputProfileShareTheme',
+      'inputProfileShareThemeEmoji'                             => 'InputProfileShareTheme::Emoji',
+      'inputProfileShareThemeUpgradedGift'                      => 'InputProfileShareTheme::UpgradedGift',
+      'inlineButton'                                            => 'InlineButton',
       'RichText'                                                => 'RichText',
       'richTextPlain'                                           => 'RichText::Plain',
       'richTextBold'                                            => 'RichText::Bold',
@@ -735,23 +922,26 @@ module TD::Types
       'richTextUnderline'                                       => 'RichText::Underline',
       'richTextStrikethrough'                                   => 'RichText::Strikethrough',
       'richTextSpoiler'                                         => 'RichText::Spoiler',
+      'richTextSubscript'                                       => 'RichText::Subscript',
+      'richTextSuperscript'                                     => 'RichText::Superscript',
+      'richTextMarked'                                          => 'RichText::Marked',
       'richTextDateTime'                                        => 'RichText::DateTime',
       'richTextMention'                                         => 'RichText::Mention',
       'richTextHashtag'                                         => 'RichText::Hashtag',
       'richTextCashtag'                                         => 'RichText::Cashtag',
+      'richTextBankCardNumber'                                  => 'RichText::BankCardNumber',
+      'richTextTonAddress'                                      => 'RichText::TonAddress',
       'richTextBotCommand'                                      => 'RichText::BotCommand',
       'richTextFixed'                                           => 'RichText::Fixed',
       'richTextMentionName'                                     => 'RichText::MentionName',
       'richTextUrl'                                             => 'RichText::Url',
       'richTextEmailAddress'                                    => 'RichText::EmailAddress',
-      'richTextBankCardNumber'                                  => 'RichText::BankCardNumber',
-      'richTextSubscript'                                       => 'RichText::Subscript',
-      'richTextSuperscript'                                     => 'RichText::Superscript',
-      'richTextMarked'                                          => 'RichText::Marked',
       'richTextPhoneNumber'                                     => 'RichText::PhoneNumber',
       'richTextCustomEmoji'                                     => 'RichText::CustomEmoji',
       'richTextIcon'                                            => 'RichText::Icon',
       'richTextMathematicalExpression'                          => 'RichText::MathematicalExpression',
+      'richTextButton'                                          => 'RichText::Button',
+      'richTextDiff'                                            => 'RichText::Diff',
       'richTextReference'                                       => 'RichText::Reference',
       'richTextReferenceLink'                                   => 'RichText::ReferenceLink',
       'richTextAnchor'                                          => 'RichText::Anchor',
@@ -759,6 +949,7 @@ module TD::Types
       'richTexts'                                               => 'RichText::S',
       'pageBlockCaption'                                        => 'PageBlockCaption',
       'pageBlockListItem'                                       => 'PageBlockListItem',
+      'inputPageBlockListItem'                                  => 'InputPageBlockListItem',
       'PageBlockHorizontalAlignment'                            => 'PageBlockHorizontalAlignment',
       'pageBlockHorizontalAlignmentLeft'                        => 'PageBlockHorizontalAlignment::Left',
       'pageBlockHorizontalAlignmentCenter'                      => 'PageBlockHorizontalAlignment::Center',
@@ -786,9 +977,11 @@ module TD::Types
       'pageBlockAnchor'                                         => 'PageBlock::Anchor',
       'pageBlockList'                                           => 'PageBlock::List',
       'pageBlockBlockQuote'                                     => 'PageBlock::BlockQuote',
+      'pageBlockExpandableBlockQuote'                           => 'PageBlock::ExpandableBlockQuote',
       'pageBlockPullQuote'                                      => 'PageBlock::PullQuote',
       'pageBlockAnimation'                                      => 'PageBlock::Animation',
       'pageBlockAudio'                                          => 'PageBlock::Audio',
+      'pageBlockDocument'                                       => 'PageBlock::Document',
       'pageBlockPhoto'                                          => 'PageBlock::Photo',
       'pageBlockVideo'                                          => 'PageBlock::Video',
       'pageBlockVoiceNote'                                      => 'PageBlock::VoiceNote',
@@ -802,6 +995,8 @@ module TD::Types
       'pageBlockDetails'                                        => 'PageBlock::Details',
       'pageBlockRelatedArticles'                                => 'PageBlock::RelatedArticles',
       'pageBlockMap'                                            => 'PageBlock::Map',
+      'pageBlockButtonRow'                                      => 'PageBlock::ButtonRow',
+      'pageBlockUnsupported'                                    => 'PageBlock::Unsupported',
       'webPageInstantView'                                      => 'WebPageInstantView',
       'LinkPreviewAlbumMedia'                                   => 'LinkPreviewAlbumMedia',
       'linkPreviewAlbumMediaPhoto'                              => 'LinkPreviewAlbumMedia::Photo',
@@ -813,6 +1008,7 @@ module TD::Types
       'linkPreviewTypeArticle'                                  => 'LinkPreviewType::Article',
       'linkPreviewTypeAudio'                                    => 'LinkPreviewType::Audio',
       'linkPreviewTypeBackground'                               => 'LinkPreviewType::Background',
+      'linkPreviewTypeBotInvite'                                => 'LinkPreviewType::BotInvite',
       'linkPreviewTypeChannelBoost'                             => 'LinkPreviewType::ChannelBoost',
       'linkPreviewTypeChat'                                     => 'LinkPreviewType::Chat',
       'linkPreviewTypeDirectMessagesChat'                       => 'LinkPreviewType::DirectMessagesChat',
@@ -1009,6 +1205,7 @@ module TD::Types
       'messagePoll'                                             => 'MessageContent::Poll',
       'messageStakeDice'                                        => 'MessageContent::StakeDice',
       'messageStory'                                            => 'MessageContent::Story',
+      'messageWidget'                                           => 'MessageContent::Widget',
       'messageChecklist'                                        => 'MessageContent::Checklist',
       'messageInvoice'                                          => 'MessageContent::Invoice',
       'messageCall'                                             => 'MessageContent::Call',
@@ -1031,7 +1228,10 @@ module TD::Types
       'messageChatAddMembers'                                   => 'MessageContent::ChatAddMembers',
       'messageChatJoinByLink'                                   => 'MessageContent::ChatJoinByLink',
       'messageChatJoinByRequest'                                => 'MessageContent::ChatJoinByRequest',
+      'messageChatJoinFromCommunity'                            => 'MessageContent::ChatJoinFromCommunity',
       'messageChatDeleteMember'                                 => 'MessageContent::ChatDeleteMember',
+      'messageChatAddedToCommunity'                             => 'MessageContent::ChatAddedToCommunity',
+      'messageChatRemovedFromCommunity'                         => 'MessageContent::ChatRemovedFromCommunity',
       'messageChatUpgradeTo'                                    => 'MessageContent::ChatUpgradeTo',
       'messageChatUpgradeFrom'                                  => 'MessageContent::ChatUpgradeFrom',
       'messagePinMessage'                                       => 'MessageContent::PinMessage',
@@ -1049,6 +1249,7 @@ module TD::Types
       'messageCustomServiceAction'                              => 'MessageContent::CustomServiceAction',
       'messageGameScore'                                        => 'MessageContent::GameScore',
       'messageManagedBotCreated'                                => 'MessageContent::ManagedBotCreated',
+      'messageBotInvite'                                        => 'MessageContent::BotInvite',
       'messagePaymentSuccessful'                                => 'MessageContent::PaymentSuccessful',
       'messagePaymentSuccessfulBot'                             => 'MessageContent::PaymentSuccessfulBot',
       'messagePaymentRefunded'                                  => 'MessageContent::PaymentRefunded',
@@ -1059,16 +1260,20 @@ module TD::Types
       'messageGiveawayCompleted'                                => 'MessageContent::GiveawayCompleted',
       'messageGiveawayWinners'                                  => 'MessageContent::GiveawayWinners',
       'messageGiftedStars'                                      => 'MessageContent::GiftedStars',
-      'messageGiftedTon'                                        => 'MessageContent::GiftedTon',
+      'messageGiftedGrams'                                      => 'MessageContent::GiftedGrams',
       'messageGiveawayPrizeStars'                               => 'MessageContent::GiveawayPrizeStars',
+      'messageTonWalletTransfer'                                => 'MessageContent::TonWalletTransfer',
+      'messageTonConnectRequest'                                => 'MessageContent::TonConnectRequest',
       'messageGift'                                             => 'MessageContent::Gift',
       'messageUpgradedGift'                                     => 'MessageContent::UpgradedGift',
       'messageRefundedUpgradedGift'                             => 'MessageContent::RefundedUpgradedGift',
       'messageUpgradedGiftPurchaseOffer'                        => 'MessageContent::UpgradedGiftPurchaseOffer',
       'messageUpgradedGiftPurchaseOfferRejected'                => 'MessageContent::UpgradedGiftPurchaseOfferRejected',
+      'messageUpgradedGiftOnChainPurchaseOffer'                 => 'MessageContent::UpgradedGiftOnChainPurchaseOffer',
       'messagePaidMessagesRefunded'                             => 'MessageContent::PaidMessagesRefunded',
       'messagePaidMessagePriceChanged'                          => 'MessageContent::PaidMessagePriceChanged',
       'messageDirectMessagePriceChanged'                        => 'MessageContent::DirectMessagePriceChanged',
+      'messageUnpaidMessagesAllowedByLink'                      => 'MessageContent::UnpaidMessagesAllowedByLink',
       'messageChecklistTasksDone'                               => 'MessageContent::ChecklistTasksDone',
       'messageChecklistTasksAdded'                              => 'MessageContent::ChecklistTasksAdded',
       'messageSuggestedPostApprovalFailed'                      => 'MessageContent::SuggestedPostApprovalFailed',
@@ -1102,6 +1307,7 @@ module TD::Types
       'textEntityTypeEmailAddress'                              => 'TextEntityType::EmailAddress',
       'textEntityTypePhoneNumber'                               => 'TextEntityType::PhoneNumber',
       'textEntityTypeBankCardNumber'                            => 'TextEntityType::BankCardNumber',
+      'textEntityTypeTonAddress'                                => 'TextEntityType::TonAddress',
       'textEntityTypeBold'                                      => 'TextEntityType::Bold',
       'textEntityTypeItalic'                                    => 'TextEntityType::Italic',
       'textEntityTypeUnderline'                                 => 'TextEntityType::Underline',
@@ -1126,7 +1332,10 @@ module TD::Types
       'inputAudio'                                              => 'InputAudio',
       'inputDocument'                                           => 'InputDocument',
       'inputPhoto'                                              => 'InputPhoto',
+      'inputSticker'                                            => 'InputSticker',
       'inputVideo'                                              => 'InputVideo',
+      'inputVideoNote'                                          => 'InputVideoNote',
+      'inputVoiceNote'                                          => 'InputVoiceNote',
       'InputPaidMediaType'                                      => 'InputPaidMediaType',
       'inputPaidMediaTypePhoto'                                 => 'InputPaidMediaType::Photo',
       'inputPaidMediaTypeVideo'                                 => 'InputPaidMediaType::Video',
@@ -1150,6 +1359,31 @@ module TD::Types
       'inputPollMediaSticker'                                   => 'InputPollMedia::Sticker',
       'inputPollMediaVenue'                                     => 'InputPollMedia::Venue',
       'inputPollMediaVideo'                                     => 'InputPollMedia::Video',
+      'InputPageBlock'                                          => 'InputPageBlock',
+      'inputPageBlockSectionHeading'                            => 'InputPageBlock::SectionHeading',
+      'inputPageBlockParagraph'                                 => 'InputPageBlock::Paragraph',
+      'inputPageBlockPreformatted'                              => 'InputPageBlock::Preformatted',
+      'inputPageBlockFooter'                                    => 'InputPageBlock::Footer',
+      'inputPageBlockThinking'                                  => 'InputPageBlock::Thinking',
+      'inputPageBlockDivider'                                   => 'InputPageBlock::Divider',
+      'inputPageBlockMathematicalExpression'                    => 'InputPageBlock::MathematicalExpression',
+      'inputPageBlockAnchor'                                    => 'InputPageBlock::Anchor',
+      'inputPageBlockList'                                      => 'InputPageBlock::List',
+      'inputPageBlockBlockQuote'                                => 'InputPageBlock::BlockQuote',
+      'inputPageBlockExpandableBlockQuote'                      => 'InputPageBlock::ExpandableBlockQuote',
+      'inputPageBlockPullQuote'                                 => 'InputPageBlock::PullQuote',
+      'inputPageBlockAnimation'                                 => 'InputPageBlock::Animation',
+      'inputPageBlockAudio'                                     => 'InputPageBlock::Audio',
+      'inputPageBlockDocument'                                  => 'InputPageBlock::Document',
+      'inputPageBlockPhoto'                                     => 'InputPageBlock::Photo',
+      'inputPageBlockVideo'                                     => 'InputPageBlock::Video',
+      'inputPageBlockVoiceNote'                                 => 'InputPageBlock::VoiceNote',
+      'inputPageBlockCollage'                                   => 'InputPageBlock::Collage',
+      'inputPageBlockSlideshow'                                 => 'InputPageBlock::Slideshow',
+      'inputPageBlockTable'                                     => 'InputPageBlock::Table',
+      'inputPageBlockDetails'                                   => 'InputPageBlock::Details',
+      'inputPageBlockMap'                                       => 'InputPageBlock::Map',
+      'inputPageBlockButtonRow'                                 => 'InputPageBlock::ButtonRow',
       'InputMessageContent'                                     => 'InputMessageContent',
       'inputMessageText'                                        => 'InputMessageContent::Text',
       'inputMessageRichMessage'                                 => 'InputMessageContent::RichMessage',
@@ -1173,6 +1407,8 @@ module TD::Types
       'inputMessageStakeDice'                                   => 'InputMessageContent::StakeDice',
       'inputMessageStory'                                       => 'InputMessageContent::Story',
       'inputMessageChecklist'                                   => 'InputMessageContent::Checklist',
+      'inputMessageWidget'                                      => 'InputMessageContent::Widget',
+      'inputMessageSharedWidget'                                => 'InputMessageContent::SharedWidget',
       'inputMessageForwarded'                                   => 'InputMessageContent::Forwarded',
       'messageProperties'                                       => 'MessageProperties',
       'pollOptionProperties'                                    => 'PollOptionProperties',
@@ -1200,6 +1436,7 @@ module TD::Types
       'searchMessagesChatTypeFilterPrivate'                     => 'SearchMessagesChatTypeFilter::Private',
       'searchMessagesChatTypeFilterGroup'                       => 'SearchMessagesChatTypeFilter::Group',
       'searchMessagesChatTypeFilterChannel'                     => 'SearchMessagesChatTypeFilter::Channel',
+      'searchMessagesChatTypeFilterCommunity'                   => 'SearchMessagesChatTypeFilter::Community',
       'SearchChatTypeFilter'                                    => 'SearchChatTypeFilter',
       'searchChatTypeFilterBot'                                 => 'SearchChatTypeFilter::Bot',
       'searchChatTypeFilterChannel'                             => 'SearchChatTypeFilter::Channel',
@@ -1245,7 +1482,6 @@ module TD::Types
       'emojiCategoryTypeEmojiStatus'                            => 'EmojiCategoryType::EmojiStatus',
       'emojiCategoryTypeChatPhoto'                              => 'EmojiCategoryType::ChatPhoto',
       'currentWeather'                                          => 'CurrentWeather',
-      'storyAreaPosition'                                       => 'StoryAreaPosition',
       'StoryAreaType'                                           => 'StoryAreaType',
       'storyAreaTypeLocation'                                   => 'StoryAreaType::Location',
       'storyAreaTypeVenue'                                      => 'StoryAreaType::Venue',
@@ -1257,7 +1493,6 @@ module TD::Types
       'storyArea'                                               => 'StoryArea',
       'InputStoryAreaType'                                      => 'InputStoryAreaType',
       'inputStoryAreaTypeLocation'                              => 'InputStoryAreaType::Location',
-      'inputStoryAreaTypeFoundVenue'                            => 'InputStoryAreaType::FoundVenue',
       'inputStoryAreaTypePreviousVenue'                         => 'InputStoryAreaType::PreviousVenue',
       'inputStoryAreaTypeSuggestedReaction'                     => 'InputStoryAreaType::SuggestedReaction',
       'inputStoryAreaTypeMessage'                               => 'InputStoryAreaType::Message',
@@ -1305,6 +1540,7 @@ module TD::Types
       'quickReplyMessage'                                       => 'QuickReplyMessage',
       'quickReplyMessages'                                      => 'QuickReplyMessages',
       'quickReplyShortcut'                                      => 'QuickReplyShortcut',
+      'welcomeMessage'                                          => 'WelcomeMessage',
       'PublicForward'                                           => 'PublicForward',
       'publicForwardMessage'                                    => 'PublicForward::Message',
       'publicForwardStory'                                      => 'PublicForward::Story',
@@ -1339,6 +1575,7 @@ module TD::Types
       'callServerTypeTelegramReflector'                         => 'CallServerType::TelegramReflector',
       'callServerTypeWebrtc'                                    => 'CallServerType::Webrtc',
       'callServer'                                              => 'CallServer',
+      'callPacketRecoveryModel'                                 => 'CallPacketRecoveryModel',
       'callId'                                                  => 'CallId',
       'groupCallId'                                             => 'GroupCallId',
       'InputCall'                                               => 'InputCall',
@@ -1413,6 +1650,9 @@ module TD::Types
       'speechRecognitionResultPending'                          => 'SpeechRecognitionResult::Pending',
       'speechRecognitionResultText'                             => 'SpeechRecognitionResult::Text',
       'speechRecognitionResultError'                            => 'SpeechRecognitionResult::Error',
+      'speechRecognitionLanguages'                              => 'SpeechRecognitionLanguages',
+      'speechRecognitionModel'                                  => 'SpeechRecognitionModel',
+      'speechRecognitionModels'                                 => 'SpeechRecognitionModels',
       'businessConnection'                                      => 'BusinessConnection',
       'attachmentMenuBotColor'                                  => 'AttachmentMenuBotColor',
       'attachmentMenuBot'                                       => 'AttachmentMenuBot',
@@ -1467,6 +1707,13 @@ module TD::Types
       'callbackQueryPayloadDataWithPassword'                    => 'CallbackQueryPayload::DataWithPassword',
       'callbackQueryPayloadGame'                                => 'CallbackQueryPayload::Game',
       'callbackQueryAnswer'                                     => 'CallbackQueryAnswer',
+      'widgetQueryWallet'                                       => 'WidgetQueryWallet',
+      'WidgetQueryType'                                         => 'WidgetQueryType',
+      'widgetQueryTypeData'                                     => 'WidgetQueryType::Data',
+      'widgetQueryTypeSignData'                                 => 'WidgetQueryType::SignData',
+      'widgetQueryTypeSentTransaction'                          => 'WidgetQueryType::SentTransaction',
+      'widgetQueryAnswer'                                       => 'WidgetQueryAnswer',
+      'widgetPublicData'                                        => 'WidgetPublicData',
       'customRequestResult'                                     => 'CustomRequestResult',
       'gameHighScore'                                           => 'GameHighScore',
       'gameHighScores'                                          => 'GameHighScores',
@@ -1587,6 +1834,7 @@ module TD::Types
       'premiumFeaturePaidMessages'                              => 'PremiumFeature::PaidMessages',
       'premiumFeatureProtectPrivateChatContent'                 => 'PremiumFeature::ProtectPrivateChatContent',
       'premiumFeatureTextComposition'                           => 'PremiumFeature::TextComposition',
+      'premiumFeatureRichMessages'                              => 'PremiumFeature::RichMessages',
       'BusinessFeature'                                         => 'BusinessFeature',
       'businessFeatureLocation'                                 => 'BusinessFeature::Location',
       'businessFeatureOpeningHours'                             => 'BusinessFeature::OpeningHours',
@@ -1729,6 +1977,8 @@ module TD::Types
       'pushMessageContentPoll'                                  => 'PushMessageContent::Poll',
       'pushMessageContentPremiumGiftCode'                       => 'PushMessageContent::PremiumGiftCode',
       'pushMessageContentGiveaway'                              => 'PushMessageContent::Giveaway',
+      'pushMessageContentTonWalletTransfer'                     => 'PushMessageContent::TonWalletTransfer',
+      'pushMessageContentTonConnectRequest'                     => 'PushMessageContent::TonConnectRequest',
       'pushMessageContentGift'                                  => 'PushMessageContent::Gift',
       'pushMessageContentUpgradedGift'                          => 'PushMessageContent::UpgradedGift',
       'pushMessageContentScreenshotTaken'                       => 'PushMessageContent::ScreenshotTaken',
@@ -1889,7 +2139,7 @@ module TD::Types
       'settingsSectionInAppBrowser'                             => 'SettingsSection::InAppBrowser',
       'settingsSectionLanguage'                                 => 'SettingsSection::Language',
       'settingsSectionMyStars'                                  => 'SettingsSection::MyStars',
-      'settingsSectionMyToncoins'                               => 'SettingsSection::MyToncoins',
+      'settingsSectionMyGrams'                                  => 'SettingsSection::MyGrams',
       'settingsSectionNotifications'                            => 'SettingsSection::Notifications',
       'settingsSectionPowerSaving'                              => 'SettingsSection::PowerSaving',
       'settingsSectionPremium'                                  => 'SettingsSection::Premium',
@@ -1903,6 +2153,7 @@ module TD::Types
       'internalLinkTypeAuthenticationCode'                      => 'InternalLinkType::AuthenticationCode',
       'internalLinkTypeBackground'                              => 'InternalLinkType::Background',
       'internalLinkTypeBotAddToChannel'                         => 'InternalLinkType::BotAddToChannel',
+      'internalLinkTypeBotInvite'                               => 'InternalLinkType::BotInvite',
       'internalLinkTypeBotStart'                                => 'InternalLinkType::BotStart',
       'internalLinkTypeBotStartInGroup'                         => 'InternalLinkType::BotStartInGroup',
       'internalLinkTypeBusinessChat'                            => 'InternalLinkType::BusinessChat',
@@ -1950,6 +2201,8 @@ module TD::Types
       'internalLinkTypeStoryAlbum'                              => 'InternalLinkType::StoryAlbum',
       'internalLinkTypeTextCompositionStyle'                    => 'InternalLinkType::TextCompositionStyle',
       'internalLinkTypeTheme'                                   => 'InternalLinkType::Theme',
+      'internalLinkTypeTonConnect'                              => 'InternalLinkType::TonConnect',
+      'internalLinkTypeTonWalletTransfer'                       => 'InternalLinkType::TonWalletTransfer',
       'internalLinkTypeUnknownDeepLink'                         => 'InternalLinkType::UnknownDeepLink',
       'internalLinkTypeUpgradedGift'                            => 'InternalLinkType::UpgradedGift',
       'internalLinkTypeUserPhoneNumber'                         => 'InternalLinkType::UserPhoneNumber',
@@ -2050,6 +2303,7 @@ module TD::Types
       'suggestedActionCheckPassword'                            => 'SuggestedAction::CheckPassword',
       'suggestedActionCheckPhoneNumber'                         => 'SuggestedAction::CheckPhoneNumber',
       'suggestedActionViewChecksHint'                           => 'SuggestedAction::ViewChecksHint',
+      'suggestedActionViewFirstTonWalletTransferHint'           => 'SuggestedAction::ViewFirstTonWalletTransferHint',
       'suggestedActionConvertToBroadcastGroup'                  => 'SuggestedAction::ConvertToBroadcastGroup',
       'suggestedActionSetPassword'                              => 'SuggestedAction::SetPassword',
       'suggestedActionUpgradePremium'                           => 'SuggestedAction::UpgradePremium',
@@ -2077,9 +2331,20 @@ module TD::Types
       'proxyTypeSocks5'                                         => 'ProxyType::Socks5',
       'proxyTypeHttp'                                           => 'ProxyType::Http',
       'proxyTypeMtproto'                                        => 'ProxyType::Mtproto',
+      'proxyTypeWeb'                                            => 'ProxyType::Web',
       'addedProxy'                                              => 'AddedProxy',
       'addedProxies'                                            => 'AddedProxies',
-      'inputSticker'                                            => 'InputSticker',
+      'webProxyCarrier'                                         => 'WebProxyCarrier',
+      'WebProxyCarrierMessage'                                  => 'WebProxyCarrierMessage',
+      'webProxyCarrierMessageText'                              => 'WebProxyCarrierMessage::Text',
+      'webProxyCarrierMessageBinary'                            => 'WebProxyCarrierMessage::Binary',
+      'WebProxyCarrierError'                                    => 'WebProxyCarrierError',
+      'webProxyCarrierErrorUnsupported'                         => 'WebProxyCarrierError::Unsupported',
+      'webProxyCarrierErrorPaused'                              => 'WebProxyCarrierError::Paused',
+      'webProxyCarrierErrorLoadFailed'                          => 'WebProxyCarrierError::LoadFailed',
+      'webProxyCarrierErrorTerminated'                          => 'WebProxyCarrierError::Terminated',
+      'webProxyCarrierErrorRefused'                             => 'WebProxyCarrierError::Refused',
+      'newSticker'                                              => 'NewSticker',
       'dateRange'                                               => 'DateRange',
       'statisticalValue'                                        => 'StatisticalValue',
       'StatisticalGraph'                                        => 'StatisticalGraph',
@@ -2115,8 +2380,8 @@ module TD::Types
       'chatRevenueTransactions'                                 => 'ChatRevenueTransactions',
       'starRevenueStatus'                                       => 'StarRevenueStatus',
       'starRevenueStatistics'                                   => 'StarRevenueStatistics',
-      'tonRevenueStatus'                                        => 'TonRevenueStatus',
-      'tonRevenueStatistics'                                    => 'TonRevenueStatistics',
+      'gramRevenueStatus'                                       => 'GramRevenueStatus',
+      'gramRevenueStatistics'                                   => 'GramRevenueStatistics',
       'point'                                                   => 'Point',
       'VectorPathCommand'                                       => 'VectorPathCommand',
       'vectorPathCommandLine'                                   => 'VectorPathCommand::Line',
@@ -2140,6 +2405,7 @@ module TD::Types
       'updateMessageSendSucceeded'                              => 'Update::MessageSendSucceeded',
       'updateMessageSendFailed'                                 => 'Update::MessageSendFailed',
       'updateMessageContent'                                    => 'Update::MessageContent',
+      'updateMessageEphemeralContent'                           => 'Update::MessageEphemeralContent',
       'updateMessageEdited'                                     => 'Update::MessageEdited',
       'updateMessageIsPinned'                                   => 'Update::MessageIsPinned',
       'updateMessageInteractionInfo'                            => 'Update::MessageInteractionInfo',
@@ -2166,6 +2432,7 @@ module TD::Types
       'updateChatBusinessBotManageBar'                          => 'Update::ChatBusinessBotManageBar',
       'updateChatAvailableReactions'                            => 'Update::ChatAvailableReactions',
       'updateChatDraftMessage'                                  => 'Update::ChatDraftMessage',
+      'updateChatTextCompositionParameters'                     => 'Update::ChatTextCompositionParameters',
       'updateChatEmojiStatus'                                   => 'Update::ChatEmojiStatus',
       'updateChatMessageSender'                                 => 'Update::ChatMessageSender',
       'updateChatMessageAutoDeleteTime'                         => 'Update::ChatMessageAutoDeleteTime',
@@ -2182,10 +2449,13 @@ module TD::Types
       'updateChatHasProtectedContent'                           => 'Update::ChatHasProtectedContent',
       'updateChatIsTranslatable'                                => 'Update::ChatIsTranslatable',
       'updateChatIsMarkedAsUnread'                              => 'Update::ChatIsMarkedAsUnread',
+      'updateChatIsMarkedAsSpam'                                => 'Update::ChatIsMarkedAsSpam',
       'updateChatViewAsTopics'                                  => 'Update::ChatViewAsTopics',
       'updateChatBlockList'                                     => 'Update::ChatBlockList',
       'updateChatHasScheduledMessages'                          => 'Update::ChatHasScheduledMessages',
+      'updateChatHasWelcomeMessages'                            => 'Update::ChatHasWelcomeMessages',
       'updateChatFolders'                                       => 'Update::ChatFolders',
+      'updateNewsfeedReadPosition'                              => 'Update::NewsfeedReadPosition',
       'updateChatOnlineMemberCount'                             => 'Update::ChatOnlineMemberCount',
       'updateSavedMessagesTopic'                                => 'Update::SavedMessagesTopic',
       'updateSavedMessagesTopicCount'                           => 'Update::SavedMessagesTopicCount',
@@ -2195,6 +2465,7 @@ module TD::Types
       'updateQuickReplyShortcutDeleted'                         => 'Update::QuickReplyShortcutDeleted',
       'updateQuickReplyShortcuts'                               => 'Update::QuickReplyShortcuts',
       'updateQuickReplyShortcutMessages'                        => 'Update::QuickReplyShortcutMessages',
+      'updateChatWelcomeMessages'                               => 'Update::ChatWelcomeMessages',
       'updateForumTopicInfo'                                    => 'Update::ForumTopicInfo',
       'updateForumTopic'                                        => 'Update::ForumTopic',
       'updateScopeNotificationSettings'                         => 'Update::ScopeNotificationSettings',
@@ -2206,6 +2477,8 @@ module TD::Types
       'updateDeleteMessages'                                    => 'Update::DeleteMessages',
       'updateChatAction'                                        => 'Update::ChatAction',
       'updatePendingMessage'                                    => 'Update::PendingMessage',
+      'updateStopMessageDraft'                                  => 'Update::StopMessageDraft',
+      'updateCommunity'                                         => 'Update::Community',
       'updateUserStatus'                                        => 'Update::UserStatus',
       'updateUser'                                              => 'Update::User',
       'updateBasicGroup'                                        => 'Update::BasicGroup',
@@ -2214,6 +2487,7 @@ module TD::Types
       'updateUserFullInfo'                                      => 'Update::UserFullInfo',
       'updateBasicGroupFullInfo'                                => 'Update::BasicGroupFullInfo',
       'updateSupergroupFullInfo'                                => 'Update::SupergroupFullInfo',
+      'updateCommunityFullInfo'                                 => 'Update::CommunityFullInfo',
       'updateServiceNotification'                               => 'Update::ServiceNotification',
       'updateNewOauthRequest'                                   => 'Update::NewOauthRequest',
       'updateFile'                                              => 'Update::File',
@@ -2249,6 +2523,7 @@ module TD::Types
       'updateChatActiveStories'                                 => 'Update::ChatActiveStories',
       'updateStoryListChatCount'                                => 'Update::StoryListChatCount',
       'updateStoryStealthMode'                                  => 'Update::StoryStealthMode',
+      'updateAllowedBotUsernamePremiumSuffixes'                 => 'Update::AllowedBotUsernamePremiumSuffixes',
       'updateTrustedMiniAppBots'                                => 'Update::TrustedMiniAppBots',
       'updateOption'                                            => 'Update::Option',
       'updateStickerSet'                                        => 'Update::StickerSet',
@@ -2265,6 +2540,9 @@ module TD::Types
       'updateWebBrowserSettings'                                => 'Update::WebBrowserSettings',
       'updateLanguagePackStrings'                               => 'Update::LanguagePackStrings',
       'updateConnectionState'                                   => 'Update::ConnectionState',
+      'updateWebProxyCarrierOpened'                             => 'Update::WebProxyCarrierOpened',
+      'updateWebProxyCarrierData'                               => 'Update::WebProxyCarrierData',
+      'updateWebProxyCarrierClosed'                             => 'Update::WebProxyCarrierClosed',
       'updateFreezeState'                                       => 'Update::FreezeState',
       'updateAgeVerificationParameters'                         => 'Update::AgeVerificationParameters',
       'updateTermsOfService'                                    => 'Update::TermsOfService',
@@ -2278,11 +2556,16 @@ module TD::Types
       'updateSavedMessagesTags'                                 => 'Update::SavedMessagesTags',
       'updateActiveLiveLocationMessages'                        => 'Update::ActiveLiveLocationMessages',
       'updateOwnedStarCount'                                    => 'Update::OwnedStarCount',
-      'updateOwnedTonCount'                                     => 'Update::OwnedTonCount',
+      'updateOwnedGramCount'                                    => 'Update::OwnedGramCount',
+      'updateTonWalletState'                                    => 'Update::TonWalletState',
+      'updateTonWalletGaslessTransfersInfo'                     => 'Update::TonWalletGaslessTransfersInfo',
+      'updateTonWalletTonConnectSession'                        => 'Update::TonWalletTonConnectSession',
+      'updateTonWalletTonConnectSessionDisconnectRequired'      => 'Update::TonWalletTonConnectSessionDisconnectRequired',
       'updateChatRevenueAmount'                                 => 'Update::ChatRevenueAmount',
       'updateStarRevenueStatus'                                 => 'Update::StarRevenueStatus',
-      'updateTonRevenueStatus'                                  => 'Update::TonRevenueStatus',
+      'updateGramRevenueStatus'                                 => 'Update::GramRevenueStatus',
       'updateSpeechRecognitionTrial'                            => 'Update::SpeechRecognitionTrial',
+      'updateSpeechRecognitionInFile'                           => 'Update::SpeechRecognitionInFile',
       'updateGroupCallMessageLevels'                            => 'Update::GroupCallMessageLevels',
       'updateDiceEmojis'                                        => 'Update::DiceEmojis',
       'updateStakeDiceState'                                    => 'Update::StakeDiceState',
@@ -2303,10 +2586,15 @@ module TD::Types
       'updateNewCallbackQuery'                                  => 'Update::NewCallbackQuery',
       'updateNewInlineCallbackQuery'                            => 'Update::NewInlineCallbackQuery',
       'updateNewBusinessCallbackQuery'                          => 'Update::NewBusinessCallbackQuery',
+      'updateNewWidgetQuery'                                    => 'Update::NewWidgetQuery',
+      'updateNewInlineWidgetQuery'                              => 'Update::NewInlineWidgetQuery',
+      'updateNewWidgetCopyQuery'                                => 'Update::NewWidgetCopyQuery',
+      'updateNewBotProfileWidgetQuery'                          => 'Update::NewBotProfileWidgetQuery',
       'updateNewShippingQuery'                                  => 'Update::NewShippingQuery',
       'updateNewPreCheckoutQuery'                               => 'Update::NewPreCheckoutQuery',
       'updateNewCustomEvent'                                    => 'Update::NewCustomEvent',
       'updateNewCustomQuery'                                    => 'Update::NewCustomQuery',
+      'updateUserSubscription'                                  => 'Update::UserSubscription',
       'updatePoll'                                              => 'Update::Poll',
       'updatePollAnswer'                                        => 'Update::PollAnswer',
       'updateManagedBot'                                        => 'Update::ManagedBot',
@@ -2385,6 +2673,7 @@ module TD::Types
     animation
     animations
     archive_chat_list_settings
+    area_position
     attachment_menu_bot
     attachment_menu_bot_color
     attribute_craft_persistence_probability
@@ -2417,6 +2706,7 @@ module TD::Types
     birthdate
     block_list
     bot_access_settings
+    bot_callback_query_mode
     bot_command
     bot_command_scope
     bot_commands
@@ -2425,6 +2715,8 @@ module TD::Types
     bot_media_preview_info
     bot_media_previews
     bot_menu_button
+    bot_profile_widget
+    bot_setting
     bot_verification
     bot_verification_parameters
     bot_write_access_allow_reason
@@ -2455,6 +2747,7 @@ module TD::Types
     call
     call_discard_reason
     call_id
+    call_packet_recovery_model
     call_problem
     call_protocol
     call_server
@@ -2515,6 +2808,7 @@ module TD::Types
     chat_member_status
     chat_members
     chat_members_filter
+    chat_message_counts
     chat_message_sender
     chat_message_senders
     chat_notification_settings
@@ -2548,6 +2842,21 @@ module TD::Types
     closed_vector_path
     collectible_item_info
     collectible_item_type
+    communities
+    community
+    community_add_chat_request
+    community_add_chat_requests
+    community_administrator
+    community_administrator_rights
+    community_administrators
+    community_banned_member
+    community_banned_members
+    community_chat
+    community_full_info
+    community_id
+    community_member_chats
+    community_member_status
+    community_permissions
     connected_affiliate_program
     connected_affiliate_programs
     connected_website
@@ -2559,6 +2868,9 @@ module TD::Types
     country_info
     craft_gift_result
     created_basic_group_chat
+    currencies
+    currency_exchange_rate
+    currency_exchange_rates
     current_weather
     custom_request_result
     data
@@ -2594,9 +2906,11 @@ module TD::Types
     emoji_status_custom_emojis
     emoji_status_type
     emoji_statuses
+    emoji_type
     emojis
     encrypted_credentials
     encrypted_passport_element
+    ephemeral_message_content
     error
     fact_check
     failed_to_add_member
@@ -2641,6 +2955,9 @@ module TD::Types
     gift_collections
     gift_for_resale
     gift_for_resale_order
+    gift_on_chain_purchase_offer_state
+    gift_on_chain_purchase_offer_transaction
+    gift_on_chain_sale_transaction
     gift_purchase_limits
     gift_purchase_offer_state
     gift_resale_parameters
@@ -2656,6 +2973,8 @@ module TD::Types
     giveaway_parameters
     giveaway_participant_status
     giveaway_prize
+    gram_revenue_statistics
+    gram_revenue_status
     group_call
     group_call_data_channel
     group_call_id
@@ -2676,6 +2995,7 @@ module TD::Types
     identity_document
     imported_contact
     imported_contacts
+    inline_button
     inline_keyboard_button
     inline_keyboard_button_type
     inline_message_id
@@ -2702,6 +3022,8 @@ module TD::Types
     input_invoice
     input_message_content
     input_message_reply_to
+    input_page_block
+    input_page_block_list_item
     input_paid_media
     input_paid_media_type
     input_passport_element
@@ -2712,7 +3034,9 @@ module TD::Types
     input_poll_media
     input_poll_option
     input_poll_type
+    input_profile_share_theme
     input_rich_message
+    input_rich_message_media
     input_sticker
     input_story_area
     input_story_area_type
@@ -2721,7 +3045,10 @@ module TD::Types
     input_suggested_post_info
     input_text_quote
     input_thumbnail
+    input_ton_wallet_card_sticker
     input_video
+    input_video_note
+    input_voice_note
     internal_link_type
     invite_group_call_participant_result
     invite_link_chat_type
@@ -2794,6 +3121,15 @@ module TD::Types
     network_statistics_entry
     network_type
     new_chat_privacy_settings
+    new_sticker
+    newsfeed_action
+    newsfeed_interest_categories
+    newsfeed_interest_category
+    newsfeed_item
+    newsfeed_position
+    newsfeed_recommendation
+    newsfeed_recommendations
+    newsfeed_sponsored_messages
     notification
     notification_group
     notification_group_type
@@ -2803,6 +3139,13 @@ module TD::Types
     notification_type
     oauth_link_info
     ok
+    on_ramp_payment_availability
+    on_ramp_payment_limits
+    on_ramp_payment_method
+    on_ramp_payment_quote
+    on_ramp_payment_session
+    on_ramp_provider
+    on_ramp_providers
     option_value
     order_info
     outline
@@ -2874,6 +3217,9 @@ module TD::Types
     profile_accent_color
     profile_accent_colors
     profile_photo
+    profile_share_theme
+    profile_share_theme_backdrop
+    profile_share_theme_backdrops
     profile_tab
     proxy
     proxy_type
@@ -2933,6 +3279,9 @@ module TD::Types
     shared_chat
     shared_user
     shipping_option
+    speech_recognition_languages
+    speech_recognition_model
+    speech_recognition_models
     speech_recognition_result
     sponsored_chat
     sponsored_chats
@@ -2977,7 +3326,6 @@ module TD::Types
     story_album
     story_albums
     story_area
-    story_area_position
     story_area_type
     story_content
     story_content_type
@@ -3010,6 +3358,7 @@ module TD::Types
     temporary_password_state
     terms_of_service
     text
+    text_composition_parameters
     text_composition_style
     text_composition_style_example
     text_entities
@@ -3017,17 +3366,51 @@ module TD::Types
     text_entity_type
     text_parse_mode
     text_quote
+    text_range
+    text_ranges
     theme_parameters
     theme_settings
     thumbnail
     thumbnail_format
     time_zone
     time_zones
-    ton_revenue_statistics
-    ton_revenue_status
+    ton_center_api_request_type
+    ton_center_streaming_api_url
+    ton_connect_challenge
+    ton_connect_connect_data
+    ton_connect_connect_item
+    ton_connect_connect_request
+    ton_connect_manifest
+    ton_connect_request
+    ton_connect_request_state
+    ton_connect_requests
+    ton_connect_session
+    ton_connect_session_event_id
+    ton_connect_session_state
+    ton_connect_sessions
+    ton_nft
+    ton_nft_attribute
+    ton_nfts
+    ton_smart_contract_initial_state
     ton_transaction
     ton_transaction_type
     ton_transactions
+    ton_wallet_card
+    ton_wallet_card_sticker
+    ton_wallet_gasless_transfers_info
+    ton_wallet_message
+    ton_wallet_ownership_proof
+    ton_wallet_ownership_proof_challenge
+    ton_wallet_secret_phrase
+    ton_wallet_staking_info
+    ton_wallet_staking_transaction
+    ton_wallet_state
+    ton_wallet_transaction
+    ton_wallet_transaction_state
+    ton_wallet_transaction_type
+    ton_wallet_transactions
+    ton_wallet_transfer_receiver
+    ton_wallet_transfer_result
     top_chat_category
     transaction_direction
     trending_sticker_sets
@@ -3042,7 +3425,9 @@ module TD::Types
     upgraded_gift_backdrop
     upgraded_gift_backdrop_colors
     upgraded_gift_backdrop_count
+    upgraded_gift_collection_names
     upgraded_gift_colors
+    upgraded_gift_deposit_info
     upgraded_gift_model
     upgraded_gift_model_count
     upgraded_gift_origin
@@ -3060,6 +3445,8 @@ module TD::Types
     user_rating
     user_status
     user_support_info
+    user_ton_wallet_address
+    user_ton_wallet_addresses
     user_type
     usernames
     users
@@ -3074,6 +3461,7 @@ module TD::Types
     video_note
     video_storyboard
     voice_note
+    wallet_bot_balance
     web_app
     web_app_info
     web_app_open_mode
@@ -3083,6 +3471,14 @@ module TD::Types
     web_browser_type
     web_domain_exception
     web_page_instant_view
+    web_proxy_carrier
+    web_proxy_carrier_error
+    web_proxy_carrier_message
+    welcome_message
+    widget_public_data
+    widget_query_answer
+    widget_query_type
+    widget_query_wallet
   ].each do |type|
     autoload camelize(type), "tdlib/types/#{type}"
   end

@@ -1,5 +1,5 @@
 module TD::Types
-  # Returns information about the availability of a temporary password, which can be used for payments.
+  # Contains information about the availability of a temporary password.
   #
   # @attr has_password [Boolean] True, if a temporary password is available.
   # @attr valid_for [Integer] Time left before the temporary password expires, in seconds.

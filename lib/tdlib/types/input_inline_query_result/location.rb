@@ -10,10 +10,11 @@ module TD::Types
   # @attr thumbnail_width [Integer] Thumbnail width, if known.
   # @attr thumbnail_height [Integer] Thumbnail height, if known.
   # @attr reply_markup [TD::Types::ReplyMarkup] The message reply markup; pass null if none.
-  #   Must be of type {TD::Types::ReplyMarkup::InlineKeyboard} or null.
+  #   Must be of the type {TD::Types::ReplyMarkup::InlineKeyboard} or null.
   # @attr input_message_content [TD::Types::InputMessageContent] The content of the message to be sent.
   #   Must be one of the following types: inputMessageText, inputMessageRichMessage, inputMessageInvoice,
-  #   inputMessageLiveLocation, inputMessageLocation, {TD::Types::InputMessageContent::Venue} or inputMessageContact.
+  #   inputMessageLiveLocation, inputMessageLocation, inputMessageVenue, inputMessageWidget, inputMessageSharedWidget, or
+  #   inputMessageContact.
   class InputInlineQueryResult::Location < InputInlineQueryResult
     attribute :id, TD::Types::String
     attribute :location, TD::Types::Location

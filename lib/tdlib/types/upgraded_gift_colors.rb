@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains information about color scheme for user's name, background of empty chat photo, replies to messages and
+  # Contains information about color scheme for user's name, background of empty chat photo, replies to messages, and
   #   link previews.
   #
   # @attr id [Integer] Unique identifier of the upgraded gift colors.

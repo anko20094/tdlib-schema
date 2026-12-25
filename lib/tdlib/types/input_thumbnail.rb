@@ -3,10 +3,10 @@ module TD::Types
   #   size.
   #
   # @attr thumbnail [TD::Types::InputFile] Thumbnail file to send.
-  #   Sending thumbnails by file_id is currently not supported.
-  # @attr width [Integer] Thumbnail width, usually shouldn't exceed 320.
+  #   Sending thumbnails by {TD::Types::InputFile::Id} or {TD::Types::InputFile::Remote} is currently not supported.
+  # @attr width [Integer] Thumbnail width; usually shouldn't exceed 320.
   #   Use 0 if unknown.
-  # @attr height [Integer] Thumbnail height, usually shouldn't exceed 320.
+  # @attr height [Integer] Thumbnail height; usually shouldn't exceed 320.
   #   Use 0 if unknown.
   class InputThumbnail < Base
     attribute :thumbnail, TD::Types::InputFile

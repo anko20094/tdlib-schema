@@ -1,7 +1,7 @@
 module TD::Types
   # An area with information about weather.
   #
-  # @attr temperature [Float] Temperature, in degree Celsius.
+  # @attr temperature [Float] Temperature, in degrees Celsius.
   # @attr emoji [TD::Types::String] Emoji representing the weather.
   # @attr background_color [Integer] A color of the area background in the ARGB format.
   class InputStoryAreaType::Weather < InputStoryAreaType

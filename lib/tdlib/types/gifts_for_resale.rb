@@ -1,7 +1,7 @@
 module TD::Types
   # Describes gifts available for resale.
   #
-  # @attr total_count [Integer] Total number of gifts found.
+  # @attr total_count [Integer] Approximate total number of gifts found.
   # @attr gifts [Array<TD::Types::GiftForResale>] The gifts.
   # @attr models [Array<TD::Types::UpgradedGiftModelCount>] Available models; for searchGiftsForResale requests without
   #   offset and attributes only.

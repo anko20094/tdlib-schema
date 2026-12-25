@@ -5,7 +5,7 @@ module TD::Types
   # @attr gifts [Array<TD::Types::ReceivedGift>] The list of gifts.
   # @attr attribute_persistence_probabilities [Array<TD::Types::AttributeCraftPersistenceProbability>] The 4 objects
   #   that describe probabilities of the crafted gift to have the backdrop or symbol of one of the original gifts for the
-  #   cases when 1, 2, 3 or 4 gifts are used in the craft correspondingly.
+  #   cases when 1-4 gifts are used in the craft respectively.
   # @attr next_offset [TD::Types::String] The offset for the next request.
   #   If empty, then there are no more results.
   class GiftsForCrafting < Base

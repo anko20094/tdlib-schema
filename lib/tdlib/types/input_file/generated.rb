@@ -4,8 +4,8 @@ module TD::Types
   #   when asked by TDLib.
   #
   # @attr original_path [TD::Types::String] Local path to a file from which the file is generated.
-  #   The path doesn't have to be a valid path and is used by TDLib only to detect name and MIME type of the generated
-  #   file.
+  #   The path doesn't have to be a valid path and is used by TDLib only to detect the name and MIME type of the
+  #   generated file.
   # @attr conversion [TD::Types::String] String specifying the conversion applied to the original file; must be
   #   persistent across application restarts.
   #   Conversions beginning with '#' are reserved for internal TDLib usage.

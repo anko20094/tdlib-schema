@@ -1,26 +1,30 @@
 module TD::Types
-  # A detailed statistics about a supergroup chat.
+  # Detailed statistics about a supergroup chat.
   #
-  # @attr period [TD::Types::DateRange] A period to which the statistics applies.
+  # @attr period [TD::Types::DateRange] A period to which the statistics apply.
   # @attr member_count [TD::Types::StatisticalValue] Number of members in the chat.
   # @attr message_count [TD::Types::StatisticalValue] Number of messages sent to the chat.
   # @attr viewer_count [TD::Types::StatisticalValue] Number of users who viewed messages in the chat.
   # @attr sender_count [TD::Types::StatisticalValue] Number of users who sent messages to the chat.
-  # @attr member_count_graph [TD::Types::StatisticalGraph] A graph containing number of members in the chat.
-  # @attr join_graph [TD::Types::StatisticalGraph] A graph containing number of members joined and left the chat.
-  # @attr join_by_source_graph [TD::Types::StatisticalGraph] A graph containing number of new member joins per source.
-  # @attr language_graph [TD::Types::StatisticalGraph] A graph containing distribution of active users per language.
-  # @attr message_content_graph [TD::Types::StatisticalGraph] A graph containing distribution of sent messages by
+  # @attr member_count_graph [TD::Types::StatisticalGraph] A graph containing the number of members in the chat.
+  # @attr join_graph [TD::Types::StatisticalGraph] A graph containing the number of members who joined and left the
+  #   chat.
+  # @attr join_by_source_graph [TD::Types::StatisticalGraph] A graph containing the number of new member joins per
+  #   source.
+  # @attr language_graph [TD::Types::StatisticalGraph] A graph containing the distribution of active users per
+  #   language.
+  # @attr message_content_graph [TD::Types::StatisticalGraph] A graph containing the distribution of sent messages by
   #   content type.
-  # @attr action_graph [TD::Types::StatisticalGraph] A graph containing number of different actions in the chat.
-  # @attr day_graph [TD::Types::StatisticalGraph] A graph containing distribution of message views per hour.
-  # @attr week_graph [TD::Types::StatisticalGraph] A graph containing distribution of message views per day of week.
-  # @attr top_senders [Array<TD::Types::ChatStatisticsMessageSenderInfo>] List of users sent most messages in the last
+  # @attr action_graph [TD::Types::StatisticalGraph] A graph containing the number of different actions in the chat.
+  # @attr day_graph [TD::Types::StatisticalGraph] A graph containing the distribution of message views per hour.
+  # @attr week_graph [TD::Types::StatisticalGraph] A graph containing the distribution of message views per day of the
   #   week.
-  # @attr top_administrators [Array<TD::Types::ChatStatisticsAdministratorActionsInfo>] List of most active
+  # @attr top_senders [Array<TD::Types::ChatStatisticsMessageSenderInfo>] List of users who sent the most messages in
+  #   the last week.
+  # @attr top_administrators [Array<TD::Types::ChatStatisticsAdministratorActionsInfo>] List of the most active
   #   administrators in the last week.
-  # @attr top_inviters [Array<TD::Types::ChatStatisticsInviterInfo>] List of most active inviters of new members in the
-  #   last week.
+  # @attr top_inviters [Array<TD::Types::ChatStatisticsInviterInfo>] List of the most active inviters of new members in
+  #   the last week.
   class ChatStatistics::Supergroup < ChatStatistics
     attribute :period, TD::Types::DateRange
     attribute :member_count, TD::Types::StatisticalValue

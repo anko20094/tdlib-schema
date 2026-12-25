@@ -1,5 +1,5 @@
 module TD::Types
-  # The transaction is a receiving of a payment for a suggested post by the channel chat; relevant for channel chats
+  # The transaction is the receiving of a payment for a suggested post by the channel chat; relevant for channel chats
   #   only.
   #
   # @attr user_id [Integer] Identifier of the user who paid for the suggested post.

@@ -1,5 +1,5 @@
 module TD::Types
-  # The message is unread yet.
+  # The message is still unread.
   class MessageReadDate::Unread < MessageReadDate
   end
 end

@@ -1,5 +1,5 @@
 module TD::Types
-  # A topic in Saved Messages chat.
+  # A topic in the Saved Messages chat.
   #
   # @attr saved_messages_topic_id [Integer] Unique identifier of the Saved Messages topic.
   class MessageTopic::SavedMessages < MessageTopic

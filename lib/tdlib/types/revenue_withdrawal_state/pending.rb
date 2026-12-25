@@ -1,5 +1,5 @@
 module TD::Types
-  # Withdrawal is pending.
+  # The withdrawal is pending.
   class RevenueWithdrawalState::Pending < RevenueWithdrawalState
   end
 end

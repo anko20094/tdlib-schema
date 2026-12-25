@@ -1,12 +1,12 @@
 module TD::Types
   # A giveaway with public winners has been completed for the chat.
   #
-  # @attr boosted_chat_id [Integer] Identifier of the supergroup or channel chat, which was automatically boosted by
-  #   the winners of the giveaway.
+  # @attr boosted_chat_id [Integer] Identifier of the supergroup or channel chat that was automatically boosted by the
+  #   winners of the giveaway.
   # @attr giveaway_message_id [Integer] Identifier of the message with the giveaway in the boosted chat.
   # @attr additional_chat_count [Integer] Number of other chats that participated in the giveaway.
   # @attr actual_winners_selection_date [Integer] Point in time (Unix timestamp) when the winners were selected.
-  #   May be bigger than winners selection date specified in parameters of the giveaway.
+  #   May be later than the winners selection date specified in the parameters of the giveaway.
   # @attr only_new_members [Boolean] True, if only new members of the chats were eligible for the giveaway.
   # @attr was_refunded [Boolean] True, if the giveaway was canceled and was fully refunded.
   # @attr prize [TD::Types::GiveawayPrize] Prize of the giveaway.

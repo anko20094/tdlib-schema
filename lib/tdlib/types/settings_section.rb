@@ -14,7 +14,7 @@ module TD::Types
       in_app_browser
       language
       my_stars
-      my_toncoins
+      my_grams
       notifications
       power_saving
       premium

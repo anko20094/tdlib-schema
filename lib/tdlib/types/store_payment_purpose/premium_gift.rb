@@ -3,7 +3,7 @@ module TD::Types
   #
   # @attr currency [TD::Types::String] ISO 4217 currency code of the payment currency.
   # @attr amount [Integer] Paid amount, in the smallest units of the currency.
-  # @attr user_id [Integer] Identifiers of the user which will receive Telegram Premium.
+  # @attr user_id [Integer] Identifier of the user who will receive Telegram Premium.
   # @attr text [TD::Types::FormattedText] Text to show along with the gift codes; 0-getOption("gift_text_length_max")
   #   characters.
   #   Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed.

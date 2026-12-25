@@ -7,7 +7,7 @@ module TD::Types
   # @attr search_limits [TD::Types::PublicPostSearchLimits, nil] Updated public post search limits after the query;
   #   repeated requests with the same query will be free; may be null if they didn't change.
   # @attr are_limits_exceeded [Boolean] True, if the query has failed because search limits are exceeded.
-  #   In this case search_limits.daily_free_query_count will be equal to 0.
+  #   In this case, search_limits.daily_free_query_count will be equal to 0.
   class FoundPublicPosts < Base
     attribute :messages, TD::Types::Array.of(TD::Types::Message)
     attribute :next_offset, TD::Types::String

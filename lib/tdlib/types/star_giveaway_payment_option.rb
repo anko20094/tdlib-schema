@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes an option for creating of Telegram Star giveaway.
+  # Describes an option for creating a Telegram Star giveaway.
   # Use telegramPaymentPurposeStarGiveaway for out-of-store payments.
   #
   # @attr currency [TD::Types::String] ISO 4217 currency code for the payment.

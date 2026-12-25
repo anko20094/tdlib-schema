@@ -8,6 +8,7 @@ module TD::Types
       message_send_succeeded
       message_send_failed
       message_content
+      message_ephemeral_content
       message_edited
       message_is_pinned
       message_interaction_info
@@ -34,6 +35,7 @@ module TD::Types
       chat_business_bot_manage_bar
       chat_available_reactions
       chat_draft_message
+      chat_text_composition_parameters
       chat_emoji_status
       chat_message_sender
       chat_message_auto_delete_time
@@ -50,10 +52,13 @@ module TD::Types
       chat_has_protected_content
       chat_is_translatable
       chat_is_marked_as_unread
+      chat_is_marked_as_spam
       chat_view_as_topics
       chat_block_list
       chat_has_scheduled_messages
+      chat_has_welcome_messages
       chat_folders
+      newsfeed_read_position
       chat_online_member_count
       saved_messages_topic
       saved_messages_topic_count
@@ -63,6 +68,7 @@ module TD::Types
       quick_reply_shortcut_deleted
       quick_reply_shortcuts
       quick_reply_shortcut_messages
+      chat_welcome_messages
       forum_topic_info
       forum_topic
       scope_notification_settings
@@ -74,6 +80,8 @@ module TD::Types
       delete_messages
       chat_action
       pending_message
+      stop_message_draft
+      community
       user_status
       user
       basic_group
@@ -82,6 +90,7 @@ module TD::Types
       user_full_info
       basic_group_full_info
       supergroup_full_info
+      community_full_info
       service_notification
       new_oauth_request
       file
@@ -117,6 +126,7 @@ module TD::Types
       chat_active_stories
       story_list_chat_count
       story_stealth_mode
+      allowed_bot_username_premium_suffixes
       trusted_mini_app_bots
       option
       sticker_set
@@ -133,6 +143,9 @@ module TD::Types
       web_browser_settings
       language_pack_strings
       connection_state
+      web_proxy_carrier_opened
+      web_proxy_carrier_data
+      web_proxy_carrier_closed
       freeze_state
       age_verification_parameters
       terms_of_service
@@ -146,11 +159,16 @@ module TD::Types
       saved_messages_tags
       active_live_location_messages
       owned_star_count
-      owned_ton_count
+      owned_gram_count
+      ton_wallet_state
+      ton_wallet_gasless_transfers_info
+      ton_wallet_ton_connect_session
+      ton_wallet_ton_connect_session_disconnect_required
       chat_revenue_amount
       star_revenue_status
-      ton_revenue_status
+      gram_revenue_status
       speech_recognition_trial
+      speech_recognition_in_file
       group_call_message_levels
       dice_emojis
       stake_dice_state
@@ -171,10 +189,15 @@ module TD::Types
       new_callback_query
       new_inline_callback_query
       new_business_callback_query
+      new_widget_query
+      new_inline_widget_query
+      new_widget_copy_query
+      new_bot_profile_widget_query
       new_shipping_query
       new_pre_checkout_query
       new_custom_event
       new_custom_query
+      user_subscription
       poll
       poll_answer
       managed_bot

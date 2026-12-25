@@ -9,7 +9,7 @@ module TD::Types
   #   shown.
   # @attr sound_id [Integer] Identifier of the notification sound to be played; 0 if sound is disabled; pass -1 to use
   #   the app-dependent default sound.
-  # @attr show_preview [Boolean] True, if reaction sender and emoji must be displayed in notifications.
+  # @attr show_preview [Boolean] True, if the reaction sender and emoji must be displayed in notifications.
   class ReactionNotificationSettings < Base
     attribute :message_reaction_source, TD::Types::ReactionNotificationSource
     attribute :story_reaction_source, TD::Types::ReactionNotificationSource

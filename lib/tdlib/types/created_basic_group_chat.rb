@@ -2,7 +2,7 @@ module TD::Types
   # Contains information about a newly created basic group chat.
   #
   # @attr chat_id [Integer] Chat identifier.
-  # @attr failed_to_add_members [TD::Types::FailedToAddMembers] Information about failed to add members.
+  # @attr failed_to_add_members [TD::Types::FailedToAddMembers] Information about members who failed to be added.
   class CreatedBasicGroupChat < Base
     attribute :chat_id, TD::Types::Coercible::Integer
     attribute :failed_to_add_members, TD::Types::FailedToAddMembers

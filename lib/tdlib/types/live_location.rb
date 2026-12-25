@@ -3,7 +3,7 @@ module TD::Types
   #
   # @attr location [TD::Types::Location] The current location.
   # @attr live_period [Integer] Time relative to the message send date, for which the location can be updated, in
-  #   seconds; if 0x7FFFFFFF, then location can be updated forever.
+  #   seconds; if 0x7FFFFFFF, then the location can be updated forever.
   # @attr heading [Integer] The direction in which the location moves, in degrees; 1-360; 0 if unknown.
   # @attr proximity_alert_radius [Integer] The maximum distance to another chat member for proximity alerts, in meters
   #   (0-100000).

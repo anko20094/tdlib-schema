@@ -1,5 +1,5 @@
 module TD::Types
-  # The user can't participate in the giveaway, because they have already been member of the chat.
+  # The user can't participate in the giveaway because they have already been a member of the chat.
   #
   # @attr joined_chat_date [Integer] Point in time (Unix timestamp) when the user joined the chat.
   class GiveawayParticipantStatus::AlreadyWasMember < GiveawayParticipantStatus

@@ -3,10 +3,10 @@ module TD::Types
   #
   # @attr country [TD::Types::CountryInfo, nil] Information about the country to which the phone number belongs; may be
   #   null.
-  # @attr country_calling_code [TD::Types::String] The part of the phone number denoting country calling code or its
-  #   part.
-  # @attr formatted_phone_number [TD::Types::String] The phone number without country calling code formatted
-  #   accordingly to local rules.
+  # @attr country_calling_code [TD::Types::String] The part of the phone number denoting the country calling code or a
+  #   part of it.
+  # @attr formatted_phone_number [TD::Types::String] The phone number without the country calling code formatted
+  #   according to local rules.
   #   Expected digits are returned as '-', but even more digits might be entered by the user.
   # @attr is_anonymous [Boolean] True, if the phone number was bought at https://fragment.com and isn't tied to a SIM
   #   card.

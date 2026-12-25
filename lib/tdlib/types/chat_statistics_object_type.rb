@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes type of object, for which statistics are provided.
+  # Describes type of object for which statistics are provided.
   class ChatStatisticsObjectType < Base
     %w[
       message

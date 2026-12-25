@@ -1,11 +1,11 @@
 module TD::Types
   # The user boosting a chat by creating Telegram Premium gift codes for other users.
   #
-  # @attr boosted_chat_id [Integer] Identifier of the supergroup or channel chat, which will be automatically boosted
-  #   by the users for duration of the Premium subscription and which is administered by the user.
+  # @attr boosted_chat_id [Integer] Identifier of the supergroup or channel chat that will be automatically boosted by
+  #   the users for the duration of the Premium subscription and that is administered by the user.
   # @attr currency [TD::Types::String] ISO 4217 currency code of the payment currency.
   # @attr amount [Integer] Paid amount, in the smallest units of the currency.
-  # @attr user_ids [Array<Integer>] Identifiers of the users which can activate the gift codes.
+  # @attr user_ids [Array<Integer>] Identifiers of the users who can activate the gift codes.
   # @attr month_count [Integer] Number of months the Telegram Premium subscription will be active for the users.
   # @attr text [TD::Types::FormattedText] Text to show along with the gift codes; 0-getOption("gift_text_length_max")
   #   characters.

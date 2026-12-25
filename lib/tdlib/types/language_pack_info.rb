@@ -3,7 +3,7 @@ module TD::Types
   #
   # @attr id [TD::Types::String] Unique language pack identifier.
   # @attr base_language_pack_id [TD::Types::String, nil] Identifier of a base language pack; may be empty.
-  #   If a string is missed in the language pack, then it must be fetched from base language pack.
+  #   If a string is missing in the language pack, then it must be fetched from the base language pack.
   #   Unsupported in custom language packs.
   # @attr name [TD::Types::String] Language name.
   # @attr native_name [TD::Types::String] Name of the language in that language.
@@ -16,7 +16,7 @@ module TD::Types
   # @attr total_string_count [Integer] Total number of non-deleted strings from the language pack.
   # @attr translated_string_count [Integer] Total number of translated strings from the language pack.
   # @attr local_string_count [Integer] Total number of non-deleted strings from the language pack available locally.
-  # @attr translation_url [TD::Types::String, nil] Link to language translation interface; empty for custom local
+  # @attr translation_url [TD::Types::String, nil] Link to the language translation interface; empty for custom local
   #   language packs.
   class LanguagePackInfo < Base
     attribute :id, TD::Types::String

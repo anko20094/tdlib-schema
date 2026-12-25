@@ -3,11 +3,12 @@ module TD::Types
   #   regular users only.
   #
   # @attr user_id [Integer] Identifier of the bot or the business account user who created the subscription link.
-  # @attr subscription_period [Integer] The number of seconds between consecutive Telegram Star debitings.
-  # @attr product_info [TD::Types::ProductInfo] Information about the bought subscription.
+  # @attr subscription_period [Integer] The number of seconds between consecutive Telegram Star debits.
+  # @attr product_info [TD::Types::ProductInfo, nil] Information about the bought subscription; may be null if no
+  #   information about the subscription is available.
   class StarTransactionType::BotSubscriptionPurchase < StarTransactionType
     attribute :user_id, TD::Types::Coercible::Integer
     attribute :subscription_period, TD::Types::Coercible::Integer
-    attribute :product_info, TD::Types::ProductInfo
+    attribute :product_info, TD::Types::ProductInfo.optional.default(nil)
   end
 end

@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes the type of chat to which points an invite link.
+  # Describes the type of chat to which an invite link points.
   class InviteLinkChatType < Base
     %w[
       basic_group

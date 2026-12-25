@@ -11,18 +11,20 @@ module TD::Types
   # @attr unique_gift_number [Integer] Unique number of the gift among gifts upgraded from the same gift after upgrade;
   #   0 if yet unassigned.
   # @attr sell_star_count [Integer] Number of Telegram Stars that can be claimed by the receiver instead of the regular
-  #   gift; 0 if the gift can't be sold by the receiver.
+  #   gift within getOption("gift_sell_period") seconds from its sending; 0 if the gift can't be sold by the receiver.
   # @attr prepaid_upgrade_star_count [Integer] Number of Telegram Stars that were paid by the sender for the ability to
   #   upgrade the gift.
   # @attr is_upgrade_separate [Boolean] True, if the upgrade was bought after the gift was sent.
-  #   In this case, prepaid upgrade cost must not be added to the gift cost.
-  # @attr is_from_auction [Boolean] True, if the message is a notification about a gift won on an auction.
+  #   In this case, the prepaid upgrade cost must not be added to the gift cost.
+  # @attr is_from_auction [Boolean] True, if the message is a notification about a gift won at an auction.
   # @attr is_private [Boolean] True, if the sender and gift text are shown only to the gift receiver; otherwise,
   #   everyone will be able to see them.
   # @attr is_saved [Boolean] True, if the gift is displayed on the user's or the channel's profile page; only for the
   #   receiver of the gift.
   # @attr is_prepaid_upgrade [Boolean] True, if the message is about prepaid upgrade of the gift by another user.
   # @attr can_be_upgraded [Boolean] True, if the gift can be upgraded to a unique gift; only for the receiver of the
+  #   gift.
+  # @attr can_be_deleted [Boolean] True, if the gift can be deleted using deleteGift; only for the receiver of the
   #   gift.
   # @attr was_converted [Boolean] True, if the gift was converted to Telegram Stars; only for the receiver of the gift.
   # @attr was_upgraded [Boolean] True, if the gift was upgraded to a unique gift.
@@ -47,6 +49,7 @@ module TD::Types
     attribute :is_saved, TD::Types::Bool
     attribute :is_prepaid_upgrade, TD::Types::Bool
     attribute :can_be_upgraded, TD::Types::Bool
+    attribute :can_be_deleted, TD::Types::Bool
     attribute :was_converted, TD::Types::Bool
     attribute :was_upgraded, TD::Types::Bool
     attribute :was_refunded, TD::Types::Bool

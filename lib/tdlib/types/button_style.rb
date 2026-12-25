@@ -6,6 +6,7 @@ module TD::Types
       primary
       danger
       success
+      link
     ].each do |type|
       autoload TD::Types.camelize(type), "tdlib/types/button_style/#{type}"
     end

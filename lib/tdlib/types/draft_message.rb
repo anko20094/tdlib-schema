@@ -1,7 +1,7 @@
 module TD::Types
   # Contains information about a message draft.
   #
-  # @attr reply_to [TD::Types::InputMessageReplyTo, nil] Information about the message to be replied;
+  # @attr reply_to [TD::Types::InputMessageReplyTo, nil] Information about the message to be replied to;
   #   {TD::Types::InputMessageReplyTo::Story} is unsupported; may be null if none.
   # @attr date [Integer] Point in time (Unix timestamp) when the draft was created.
   # @attr content [TD::Types::DraftMessageContent] Content of the message draft.

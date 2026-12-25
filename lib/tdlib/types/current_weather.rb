@@ -1,7 +1,7 @@
 module TD::Types
   # Describes the current weather.
   #
-  # @attr temperature [Float] Temperature, in degree Celsius.
+  # @attr temperature [Float] Temperature, in degrees Celsius.
   # @attr emoji [TD::Types::String] Emoji representing the weather.
   class CurrentWeather < Base
     attribute :temperature, TD::Types::Coercible::Float

@@ -1,7 +1,7 @@
 module TD::Types
   # Describes rights of the administrator.
   #
-  # @attr can_manage_chat [Boolean] True, if the administrator can access the chat event log, get boost list, see
+  # @attr can_manage_chat [Boolean] True, if the administrator can access the chat event log, get the boost list, see
   #   hidden supergroup and channel members, report supergroup spam messages, ignore slow mode, and send messages to the chat
   #   without paying Telegram Stars.
   #   Implied by any other privilege; applicable to supergroups and channels only.
@@ -19,18 +19,20 @@ module TD::Types
   # @attr can_manage_topics [Boolean] True, if the administrator can create, rename, close, reopen, hide, and unhide
   #   forum topics; applicable to forum supergroups only.
   # @attr can_promote_members [Boolean] True, if the administrator can add new administrators with a subset of their
-  #   own privileges or demote administrators that were directly or indirectly promoted by them.
+  #   own privileges or demote administrators who were directly or indirectly promoted by them; applicable to supergroups and
+  #   channels only.
   # @attr can_manage_video_chats [Boolean] True, if the administrator can manage video chats.
   # @attr can_post_stories [Boolean] True, if the administrator can create new chat stories, or edit and delete posted
   #   stories; applicable to supergroups and channels only.
   # @attr can_edit_stories [Boolean] True, if the administrator can edit stories posted by other users, post stories to
-  #   the chat page, pin chat stories, and access story archive; applicable to supergroups and channels only.
+  #   the chat page, pin chat stories, and access the story archive; applicable to supergroups and channels only.
   # @attr can_delete_stories [Boolean] True, if the administrator can delete stories posted by other users; applicable
   #   to supergroups and channels only.
-  # @attr can_manage_direct_messages [Boolean] True, if the administrator can answer to channel direct messages;
+  # @attr can_manage_direct_messages [Boolean] True, if the administrator can answer channel direct messages;
   #   applicable to channels only.
   # @attr can_manage_tags [Boolean] True, if the administrator can change tags of other users; applicable to basic
   #   groups and supergroups only.
+  # @attr can_send_welcome_messages [Boolean] True, if the administrator can manage and send welcome messages.
   # @attr is_anonymous [Boolean] True, if the administrator isn't shown in the chat member list and sends messages
   #   anonymously; applicable to supergroups only.
   class ChatAdministratorRights < Base
@@ -50,6 +52,7 @@ module TD::Types
     attribute :can_delete_stories, TD::Types::Bool
     attribute :can_manage_direct_messages, TD::Types::Bool
     attribute :can_manage_tags, TD::Types::Bool
+    attribute :can_send_welcome_messages, TD::Types::Bool
     attribute :is_anonymous, TD::Types::Bool
   end
 end

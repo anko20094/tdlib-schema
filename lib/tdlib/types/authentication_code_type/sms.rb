@@ -1,5 +1,5 @@
 module TD::Types
-  # A digit-only authentication code is delivered via an SMS message to the specified phone number; non-official
+  # A digit-only authentication code is delivered via an SMS message to the specified phone number; unofficial
   #   applications may not receive this type of code.
   #
   # @attr length [Integer] Length of the code.

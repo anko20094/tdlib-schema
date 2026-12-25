@@ -2,9 +2,9 @@ module TD::Types
   # User rights changed in a chat; for bots only.
   #
   # @attr chat_id [Integer] Chat identifier.
-  # @attr actor_user_id [Integer] Identifier of the user, changing the rights.
+  # @attr actor_user_id [Integer] Identifier of the user changing the rights.
   # @attr date [Integer] Point in time (Unix timestamp) when the user rights were changed.
-  # @attr invite_link [TD::Types::ChatInviteLink, nil] If user has joined the chat using an invite link, the invite
+  # @attr invite_link [TD::Types::ChatInviteLink, nil] If the user has joined the chat using an invite link, the invite
   #   link; may be null.
   # @attr via_join_request [Boolean] True, if the user has joined the chat after sending a join request and being
   #   approved by an administrator.

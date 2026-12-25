@@ -1,5 +1,5 @@
 module TD::Types
-  # Represents a filter for type of the chats to search for.
+  # Represents a filter for the type of the chats to search for.
   class SearchChatTypeFilter < Base
     %w[
       bot

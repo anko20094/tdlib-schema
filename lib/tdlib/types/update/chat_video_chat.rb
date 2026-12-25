@@ -1,5 +1,5 @@
 module TD::Types
-  # A chat video chat state has changed.
+  # A chat's video chat state has changed.
   #
   # @attr chat_id [Integer] Chat identifier.
   # @attr video_chat [TD::Types::VideoChat] New value of video_chat.

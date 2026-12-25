@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes a Vertical alignment of a table cell content.
+  # Describes a vertical alignment of a table cell content.
   class PageBlockVerticalAlignment < Base
     %w[
       top

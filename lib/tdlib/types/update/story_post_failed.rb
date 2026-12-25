@@ -2,7 +2,7 @@ module TD::Types
   # A story failed to post.
   # If the story posting is canceled, then updateStoryDeleted will be received instead of this update.
   #
-  # @attr story [TD::Types::Story] The failed to post story.
+  # @attr story [TD::Types::Story] The story that failed to post.
   # @attr error [TD::Types::Error] The cause of the story posting failure.
   # @attr error_type [TD::Types::CanPostStoryResult, nil] Type of the error; may be null if unknown.
   class Update::StoryPostFailed < Update

@@ -12,6 +12,8 @@ module TD::Types
       chat_event_log
       notification
       screenshot
+      newsfeed
+      story
       other
     ].each do |type|
       autoload TD::Types.camelize(type), "tdlib/types/message_source/#{type}"

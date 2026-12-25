@@ -20,9 +20,9 @@ module TD::Types
   #   chat; may be null if they aren't restricted.
   # @attr bot_is_member [Boolean] True, if the bot must be a member of the chat; for basic group and supergroup chats
   #   only.
-  # @attr request_title [Boolean] Pass true to request title of the chat; bots only.
-  # @attr request_username [Boolean] Pass true to request username of the chat; bots only.
-  # @attr request_photo [Boolean] Pass true to request photo of the chat; bots only.
+  # @attr request_title [Boolean] Pass true to request the title of the chat; bots only.
+  # @attr request_username [Boolean] Pass true to request the username of the chat; bots only.
+  # @attr request_photo [Boolean] Pass true to request the photo of the chat; bots only.
   class KeyboardButtonType::RequestChat < KeyboardButtonType
     attribute :id, TD::Types::Coercible::Integer
     attribute :chat_is_channel, TD::Types::Bool

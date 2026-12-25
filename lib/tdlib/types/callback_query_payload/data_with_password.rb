@@ -1,5 +1,5 @@
 module TD::Types
-  # The payload for a callback button requiring password.
+  # The payload for a callback button requiring a password.
   #
   # @attr password [TD::Types::String] The 2-step verification password for the current user.
   # @attr data [String] Data that was attached to the callback button.

@@ -1,5 +1,5 @@
 module TD::Types
-  # Chat emoji status has changed.
+  # The emoji status of a chat has changed.
   #
   # @attr chat_id [Integer] Chat identifier.
   # @attr emoji_status [TD::Types::EmojiStatus, nil] The new chat emoji status; may be null.

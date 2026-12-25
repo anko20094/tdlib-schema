@@ -5,7 +5,7 @@ module TD::Types
   #   video.
   # @attr endpoint_id [TD::Types::String] Video channel endpoint identifier.
   # @attr is_paused [Boolean] True, if the video is paused.
-  #   This flag needs to be ignored, if new video frames are received.
+  #   This flag needs to be ignored if new video frames are received.
   class GroupCallParticipantVideoInfo < Base
     attribute :source_groups, TD::Types::Array.of(TD::Types::GroupCallVideoSourceGroup)
     attribute :endpoint_id, TD::Types::String

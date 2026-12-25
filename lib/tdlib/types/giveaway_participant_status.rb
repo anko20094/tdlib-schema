@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains information about status of a user in a giveaway.
+  # Contains information about the status of a user in a giveaway.
   class GiveawayParticipantStatus < Base
     %w[
       eligible

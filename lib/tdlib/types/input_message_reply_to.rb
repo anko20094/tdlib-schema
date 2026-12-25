@@ -1,10 +1,11 @@
 module TD::Types
-  # Contains information about the message or the story to be replied.
+  # Contains information about the message or the story to be replied to.
   class InputMessageReplyTo < Base
     %w[
       message
       external_message
       story
+      ephemeral_message
     ].each do |type|
       autoload TD::Types.camelize(type), "tdlib/types/input_message_reply_to/#{type}"
     end

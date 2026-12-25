@@ -11,9 +11,9 @@ module TD::Types
   #   users must not be Telegram Premium users.
   #   Ignored if restrict_user_is_premium is false.
   # @attr max_quantity [Integer] The maximum number of users to share.
-  # @attr request_name [Boolean] Pass true to request name of the users; bots only.
-  # @attr request_username [Boolean] Pass true to request username of the users; bots only.
-  # @attr request_photo [Boolean] Pass true to request photo of the users; bots only.
+  # @attr request_name [Boolean] Pass true to request the names of the users; bots only.
+  # @attr request_username [Boolean] Pass true to request the usernames of the users; bots only.
+  # @attr request_photo [Boolean] Pass true to request the photos of the users; bots only.
   class KeyboardButtonType::RequestUsers < KeyboardButtonType
     attribute :id, TD::Types::Coercible::Integer
     attribute :restrict_user_is_bot, TD::Types::Bool

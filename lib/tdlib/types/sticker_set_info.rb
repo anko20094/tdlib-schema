@@ -21,7 +21,7 @@ module TD::Types
   # @attr is_viewed [Boolean] True for already viewed trending sticker sets.
   # @attr size [Integer] Total number of stickers in the set.
   # @attr covers [Array<TD::Types::Sticker>] Up to the first 5 stickers from the set, depending on the context.
-  #   If the application needs more stickers the full sticker set needs to be requested.
+  #   If the application needs more stickers, the full sticker set needs to be requested.
   class StickerSetInfo < Base
     attribute :id, TD::Types::Coercible::Integer
     attribute :title, TD::Types::String

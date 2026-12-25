@@ -1,9 +1,5 @@
 module TD::Types
   # Represents a supergroup or channel with zero or more members (subscribers in the case of channels).
-  # From the point of view of the system, a channel is a special kind of a supergroup: only administrators can post and
-  #   see the list of members, and posts from all administrators use the name and photo of the channel instead of individual
-  #   names and profile photos.
-  # Unlike supergroups, channels can have an unlimited number of subscribers.
   #
   # @attr id [Integer] Supergroup or channel identifier.
   # @attr usernames [TD::Types::Usernames, nil] Usernames of the supergroup or channel; may be null.
@@ -20,29 +16,35 @@ module TD::Types
   # @attr has_automatic_translation [Boolean] True, if automatic translation of messages is enabled in the channel.
   # @attr has_linked_chat [Boolean] True, if the channel has a discussion group, or the supergroup is the designated
   #   discussion group for a channel.
-  # @attr has_location [Boolean] True, if the supergroup is connected to a location, i.e.
-  #   the supergroup is a location-based supergroup.
-  # @attr sign_messages [Boolean] True, if messages sent to the channel contains name of the sender.
+  # @attr has_location [Boolean] True, if the supergroup is connected to a location, i.e., the supergroup is a
+  #   location-based supergroup.
+  # @attr sign_messages [Boolean] True, if messages sent to the channel contain the name of the sender.
   #   This field is only applicable to channels.
   # @attr show_message_sender [Boolean] True, if messages sent to the channel have information about the sender user.
+  #   This field is only applicable to channels.
+  # @attr is_hidden_from_chat_lists [Boolean] True, if the channel isn't shown in chat lists because the current user
+  #   joined it only for the newsfeed.
   #   This field is only applicable to channels.
   # @attr join_to_send_messages [Boolean] True, if users need to join the supergroup before they can send messages.
   #   May be false only for discussion supergroups and channel direct messages groups.
   # @attr join_by_request [Boolean] True, if all users directly joining the supergroup need to be approved by
   #   supergroup administrators.
   # @attr is_slow_mode_enabled [Boolean] True, if the slow mode is enabled in the supergroup.
-  # @attr is_channel [Boolean] True, if the supergroup is a channel.
-  # @attr is_broadcast_group [Boolean] True, if the supergroup is a broadcast group, i.e.
-  #   only administrators can send messages and there is no limit on the number of members.
+  # @attr is_channel [Boolean] True, if the supergroup is a channel, which can have an unlimited number of subscribers,
+  #   but only administrators can post there and see the list of subscribers.
+  # @attr is_broadcast_group [Boolean] True, if the supergroup is a broadcast group, i.e., only administrators can send
+  #   messages and there is no limit on the number of members.
   # @attr is_forum [Boolean] True, if the supergroup is a forum with topics.
-  # @attr is_direct_messages_group [Boolean] True, if the supergroup is a direct message group for a channel chat.
+  # @attr is_direct_messages_group [Boolean] True, if the supergroup is a direct messages group for a channel chat.
   # @attr is_administered_direct_messages_group [Boolean] True, if the supergroup is a direct messages group for a
   #   channel chat that is administered by the current user.
-  # @attr verification_status [TD::Types::VerificationStatus, nil] Information about verification status of the
+  # @attr verification_status [TD::Types::VerificationStatus, nil] Information about the verification status of the
   #   supergroup or channel; may be null if none.
-  # @attr has_direct_messages_group [Boolean] True, if the channel has direct messages group.
-  # @attr has_forum_tabs [Boolean] True, if the supergroup is a forum, which topics are shown in the same way as in
+  # @attr has_direct_messages_group [Boolean] True, if the channel has a direct messages group.
+  # @attr has_forum_tabs [Boolean] True, if the supergroup is a forum whose topics are shown in the same way as in
   #   channel direct messages groups.
+  # @attr has_forum_sidebar [Boolean] True, if the supergroup is a forum whose topics are shown in a sidebar.
+  #   If true, then has_forum_tabs is false.
   # @attr restriction_info [TD::Types::RestrictionInfo, nil] Information about the restrictions that must be applied to
   #   the corresponding supergroup or channel chat; may be null if none.
   # @attr paid_message_star_count [Integer] Number of Telegram Stars that must be paid by non-administrator users of
@@ -61,6 +63,7 @@ module TD::Types
     attribute :has_location, TD::Types::Bool
     attribute :sign_messages, TD::Types::Bool
     attribute :show_message_sender, TD::Types::Bool
+    attribute :is_hidden_from_chat_lists, TD::Types::Bool
     attribute :join_to_send_messages, TD::Types::Bool
     attribute :join_by_request, TD::Types::Bool
     attribute :is_slow_mode_enabled, TD::Types::Bool
@@ -72,6 +75,7 @@ module TD::Types
     attribute :verification_status, TD::Types::VerificationStatus.optional.default(nil)
     attribute :has_direct_messages_group, TD::Types::Bool
     attribute :has_forum_tabs, TD::Types::Bool
+    attribute :has_forum_sidebar, TD::Types::Bool
     attribute :restriction_info, TD::Types::RestrictionInfo.optional.default(nil)
     attribute :paid_message_star_count, TD::Types::Coercible::Integer
     attribute :active_story_state, TD::Types::ActiveStoryState.optional.default(nil)

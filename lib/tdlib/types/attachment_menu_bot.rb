@@ -1,26 +1,27 @@
 module TD::Types
-  # Represents a bot, which can be added to attachment or side menu.
+  # Represents a bot that can be added to the attachment or side menu.
   #
   # @attr bot_user_id [Integer] User identifier of the bot.
-  # @attr supports_self_chat [Boolean] True, if the bot supports opening from attachment menu in the chat with the bot.
-  # @attr supports_user_chats [Boolean] True, if the bot supports opening from attachment menu in private chats with
-  #   ordinary users.
-  # @attr supports_bot_chats [Boolean] True, if the bot supports opening from attachment menu in private chats with
+  # @attr supports_self_chat [Boolean] True, if the bot supports opening from the attachment menu in the chat with the
+  #   bot.
+  # @attr supports_user_chats [Boolean] True, if the bot supports opening from the attachment menu in private chats
+  #   with ordinary users.
+  # @attr supports_bot_chats [Boolean] True, if the bot supports opening from the attachment menu in private chats with
   #   other bots.
-  # @attr supports_group_chats [Boolean] True, if the bot supports opening from attachment menu in basic group and
+  # @attr supports_group_chats [Boolean] True, if the bot supports opening from the attachment menu in basic group and
   #   supergroup chats.
-  # @attr supports_channel_chats [Boolean] True, if the bot supports opening from attachment menu in channel chats.
+  # @attr supports_channel_chats [Boolean] True, if the bot supports opening from the attachment menu in channel chats.
   # @attr request_write_access [Boolean] True, if the user must be asked for the permission to send messages to the
   #   bot.
   # @attr is_added [Boolean] True, if the bot was explicitly added by the user.
-  #   If the bot isn't added, then on the first bot launch toggleBotIsAddedToAttachmentMenu must be called and the bot
-  #   must be added or removed.
+  #   If the bot isn't added, then, on the first bot launch, toggleBotIsAddedToAttachmentMenu must be called and the
+  #   bot must be added or removed.
   # @attr show_in_attachment_menu [Boolean] True, if the bot must be shown in the attachment menu.
   # @attr show_in_side_menu [Boolean] True, if the bot must be shown in the side menu.
-  # @attr show_disclaimer_in_side_menu [Boolean] True, if a disclaimer, why the bot is shown in the side menu, is
-  #   needed.
-  # @attr name [TD::Types::String] Name for the bot in attachment menu.
-  # @attr name_color [TD::Types::AttachmentMenuBotColor, nil] Color to highlight selected name of the bot if
+  # @attr show_disclaimer_in_side_menu [Boolean] True, if a disclaimer explaining why the bot is shown in the side menu
+  #   is needed.
+  # @attr name [TD::Types::String] Name for the bot in the attachment menu.
+  # @attr name_color [TD::Types::AttachmentMenuBotColor, nil] Color to highlight the selected name of the bot if
   #   appropriate; may be null.
   # @attr default_icon [TD::Types::File, nil] Default icon for the bot in SVG format; may be null.
   # @attr ios_static_icon [TD::Types::File, nil] Icon for the bot in SVG format for the official iOS app; may be null.
@@ -35,7 +36,7 @@ module TD::Types
   #   null.
   # @attr macos_side_menu_icon [TD::Types::File, nil] Icon for the bot in PNG format for the official macOS app side
   #   menu; may be null.
-  # @attr icon_color [TD::Types::AttachmentMenuBotColor, nil] Color to highlight selected icon of the bot if
+  # @attr icon_color [TD::Types::AttachmentMenuBotColor, nil] Color to highlight the selected icon of the bot if
   #   appropriate; may be null.
   # @attr web_app_placeholder [TD::Types::File, nil] Default placeholder for opened Web Apps in SVG format; may be
   #   null.

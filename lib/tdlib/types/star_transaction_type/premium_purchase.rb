@@ -1,5 +1,5 @@
 module TD::Types
-  # The transaction is a purchase of Telegram Premium subscription; relevant for regular users and bots only.
+  # The transaction is a purchase of a Telegram Premium subscription; relevant for regular users and bots only.
   #
   # @attr user_id [Integer] Identifier of the user who received the Telegram Premium subscription.
   # @attr month_count [Integer] Number of months the Telegram Premium subscription will be active.

@@ -2,12 +2,12 @@ module TD::Types
   # Describes a sponsored message.
   #
   # @attr message_id [Integer] Message identifier; unique for the chat to which the sponsored message belongs among
-  #   both ordinary and sponsored messages.
+  #   both ordinary and sponsored messages, or unique among all sponsored messages from the newsfeed.
   # @attr is_recommended [Boolean] True, if the message needs to be labeled as "recommended" instead of "sponsored".
   # @attr can_be_reported [Boolean] True, if the message can be reported to Telegram moderators through
-  #   reportChatSponsoredMessage.
+  #   reportChatSponsoredMessage or reportNewsfeedSponsoredMessage.
   # @attr content [TD::Types::MessageContent] Content of the message.
-  #   Currently, can be only of the types messageText, messageAnimation, messagePhoto, or messageVideo.
+  #   Currently, can only be of the types messageText, messageAnimation, messagePhoto, or messageVideo.
   #   Video messages can be viewed fullscreen.
   #   The content must be fully downloaded before the message is shown.
   # @attr sponsor [TD::Types::AdvertisementSponsor] Information about the sponsor of the message.

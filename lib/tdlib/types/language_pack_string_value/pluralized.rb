@@ -1,5 +1,5 @@
 module TD::Types
-  # A language pack string which has different forms based on the number of some object it mentions.
+  # A language pack string that has different forms based on the number of some object it mentions.
   # See https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html for more information.
   #
   # @attr zero_value [TD::Types::String] Value for zero objects.

@@ -3,7 +3,7 @@ module TD::Types
   #
   # @attr suggested_post_info [TD::Types::InputSuggestedPostInfo] Information about the suggested post; pass null if
   #   none.
-  #   For messages to channel direct messages chat only.
+  #   For messages to a channel direct messages chat only.
   #   Applicable only to sendMessage and addOffer.
   # @attr disable_notification [Boolean] Pass true to disable notification for the message.
   # @attr from_background [Boolean] Pass true if the message is sent from the background.
@@ -12,18 +12,18 @@ module TD::Types
   # @attr allow_paid_broadcast [Boolean] Pass true to allow the message to ignore regular broadcast limits for a small
   #   fee; for bots only.
   # @attr paid_message_star_count [Integer] The number of Telegram Stars the user agreed to pay to send the messages.
-  # @attr update_order_of_installed_sticker_sets [Boolean] Pass true if the user explicitly chosen a sticker or a
+  # @attr update_order_of_installed_sticker_sets [Boolean] Pass true if the user has explicitly chosen a sticker or a
   #   custom emoji from an installed sticker set; applicable only to sendMessage and sendMessageAlbum.
-  # @attr scheduling_state [TD::Types::MessageSchedulingState] Message scheduling state; pass null to send message
+  # @attr scheduling_state [TD::Types::MessageSchedulingState] Message scheduling state; pass null to send the message
   #   immediately.
   #   Messages sent to a secret chat, to a chat with paid messages, to a channel direct messages chat, live location
   #   messages and self-destructing messages can't be scheduled.
   # @attr effect_id [Integer] Identifier of the effect to apply to the message; pass 0 if none; applicable only to
   #   sendMessage, sendMessageAlbum in private chats and forwardMessages with one message to private chats.
-  # @attr sending_id [Integer] Non-persistent identifier, which will be returned back in
+  # @attr sending_id [Integer] Non-persistent identifier, which will be returned in the
   #   {TD::Types::MessageSendingState::Pending} object and can be used to match sent messages and corresponding
   #   {TD::Types::Update::NewMessage} updates.
-  # @attr only_preview [Boolean] Pass true to get a fake message instead of actually sending them.
+  # @attr only_preview [Boolean] Pass true to get fake messages instead of actually sending them.
   class MessageSendOptions < Base
     attribute :suggested_post_info, TD::Types::InputSuggestedPostInfo
     attribute :disable_notification, TD::Types::Bool

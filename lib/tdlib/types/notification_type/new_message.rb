@@ -1,5 +1,5 @@
 module TD::Types
-  # New message was received.
+  # A new message was received.
   #
   # @attr message [TD::Types::Message] The message.
   # @attr show_preview [Boolean] True, if message content must be displayed in notifications.

@@ -1,9 +1,8 @@
 module TD::Types
-  # Describes type of clickable area on a story media to be added.
+  # Describes type of clickable area on story media to be added.
   class InputStoryAreaType < Base
     %w[
       location
-      found_venue
       previous_venue
       suggested_reaction
       message

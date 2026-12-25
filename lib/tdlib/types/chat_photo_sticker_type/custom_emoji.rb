@@ -1,5 +1,5 @@
 module TD::Types
-  # Information about the custom emoji, which was used to create the chat photo.
+  # Information about the custom emoji that was used to create the chat photo.
   #
   # @attr custom_emoji_id [Integer] Identifier of the custom emoji.
   class ChatPhotoStickerType::CustomEmoji < ChatPhotoStickerType

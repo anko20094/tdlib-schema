@@ -8,6 +8,7 @@ module TD::Types
       article
       audio
       background
+      bot_invite
       channel_boost
       chat
       direct_messages_chat

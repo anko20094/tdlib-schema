@@ -1,5 +1,5 @@
 module TD::Types
-  # The request was decline.
+  # The request was declined.
   class ChatJoinRequestResult::Declined < ChatJoinRequestResult
   end
 end

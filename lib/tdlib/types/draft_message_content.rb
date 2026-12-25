@@ -4,6 +4,7 @@ module TD::Types
     %w[
       text
       rich_message
+      input_rich_message
       video_note
       voice_note
     ].each do |type|

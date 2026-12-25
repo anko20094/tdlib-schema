@@ -6,7 +6,7 @@ module TD::Types
   # @attr config [TD::Types::String] A JSON-encoded call config.
   # @attr encryption_key [String] Call encryption key.
   # @attr emojis [Array<TD::Types::String>] Encryption key fingerprint represented as 4 emoji.
-  # @attr allow_p2p [Boolean] True, if peer-to-peer connection is allowed by users privacy settings.
+  # @attr allow_p2p [Boolean] True, if a peer-to-peer connection is allowed by users' privacy settings.
   # @attr is_group_call_supported [Boolean] True, if the other party supports upgrading of the call to a group call.
   # @attr custom_parameters [TD::Types::String] Custom JSON-encoded call parameters to be passed to tgcalls.
   class CallState::Ready < CallState

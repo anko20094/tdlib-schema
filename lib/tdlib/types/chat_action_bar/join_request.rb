@@ -1,5 +1,5 @@
 module TD::Types
-  # The chat is a private chat with an administrator of a chat to which the user sent join request.
+  # The chat is a private chat with an administrator of a chat to which the user sent a join request.
   #
   # @attr title [TD::Types::String] Title of the chat to which the join request was sent.
   # @attr is_channel [Boolean] True, if the join request was sent to a channel chat.

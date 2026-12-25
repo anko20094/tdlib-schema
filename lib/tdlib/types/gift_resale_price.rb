@@ -3,7 +3,7 @@ module TD::Types
   class GiftResalePrice < Base
     %w[
       star
-      ton
+      gram
     ].each do |type|
       autoload TD::Types.camelize(type), "tdlib/types/gift_resale_price/#{type}"
     end

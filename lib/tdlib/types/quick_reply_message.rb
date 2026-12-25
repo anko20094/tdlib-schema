@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes a message that can be used for quick reply.
+  # Describes a message that can be used for a quick reply.
   #
   # @attr id [Integer] Unique message identifier among all quick replies.
   # @attr sending_state [TD::Types::MessageSendingState, nil] The sending state of the message; may be null if the

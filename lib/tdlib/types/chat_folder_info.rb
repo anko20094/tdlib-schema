@@ -5,7 +5,7 @@ module TD::Types
   # @attr name [TD::Types::ChatFolderName] The name of the folder.
   # @attr icon [TD::Types::ChatFolderIcon] The chosen or default icon for the chat folder.
   # @attr color_id [Integer] The identifier of the chosen color for the chat folder icon; from -1 to 6.
-  #   If -1, then color is disabled.
+  #   If -1, then the color is disabled.
   # @attr is_shareable [Boolean] True, if at least one link has been created for the folder.
   # @attr has_my_invite_links [Boolean] True, if the chat folder has invite links created by the current user.
   class ChatFolderInfo < Base

@@ -1,5 +1,5 @@
 module TD::Types
-  # The button has green color.
+  # The button has a green color.
   class ButtonStyle::Success < ButtonStyle
   end
 end

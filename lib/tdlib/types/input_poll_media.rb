@@ -1,5 +1,5 @@
 module TD::Types
-  # The content of a poll media to send.
+  # The content of poll media to send.
   class InputPollMedia < Base
     %w[
       animation

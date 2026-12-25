@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains information about one website the current user is logged in with Telegram.
+  # Contains information about one website the current user is logged in to with Telegram.
   #
   # @attr id [Integer] Website identifier.
   # @attr domain_name [TD::Types::String] The domain name of the website.
@@ -7,7 +7,7 @@ module TD::Types
   # @attr browser [TD::Types::String] The version of a browser used to log in.
   # @attr platform [TD::Types::String] Operating system the browser is running on.
   # @attr log_in_date [Integer] Point in time (Unix timestamp) when the user was logged in.
-  # @attr last_active_date [Integer] Point in time (Unix timestamp) when obtained authorization was last used.
+  # @attr last_active_date [Integer] Point in time (Unix timestamp) when the obtained authorization was last used.
   # @attr ip_address [TD::Types::String] IP address from which the user was logged in, in human-readable format.
   # @attr location [TD::Types::String] Human-readable description of a country and a region from which the user was
   #   logged in, based on the IP address.

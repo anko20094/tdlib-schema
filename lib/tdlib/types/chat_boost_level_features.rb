@@ -7,15 +7,16 @@ module TD::Types
   #   available reactions.
   # @attr title_color_count [Integer] Number of custom colors for chat title.
   # @attr profile_accent_color_count [Integer] Number of custom colors for profile photo background.
-  # @attr can_set_profile_background_custom_emoji [Boolean] True, if custom emoji for profile background can be set.
-  # @attr accent_color_count [Integer] Number of custom colors for background of empty chat photo, replies to messages
+  # @attr can_set_profile_background_custom_emoji [Boolean] True, if a custom emoji for the profile background can be
+  #   set.
+  # @attr accent_color_count [Integer] Number of custom colors for background of empty chat photo, replies to messages,
   #   and link previews.
-  # @attr can_set_background_custom_emoji [Boolean] True, if custom emoji for reply header and link preview background
-  #   can be set.
-  # @attr can_set_emoji_status [Boolean] True, if emoji status can be set.
+  # @attr can_set_background_custom_emoji [Boolean] True, if a custom emoji for the reply header and link preview
+  #   background can be set.
+  # @attr can_set_emoji_status [Boolean] True, if an emoji status can be set.
   # @attr chat_theme_background_count [Integer] Number of chat theme backgrounds that can be set as chat background.
-  # @attr can_set_custom_background [Boolean] True, if custom background can be set in the chat for all users.
-  # @attr can_set_custom_emoji_sticker_set [Boolean] True, if custom emoji sticker set can be set for the chat.
+  # @attr can_set_custom_background [Boolean] True, if a custom background can be set in the chat for all users.
+  # @attr can_set_custom_emoji_sticker_set [Boolean] True, if a custom emoji sticker set can be set for the chat.
   # @attr can_enable_automatic_translation [Boolean] True, if automatic translation of messages can be enabled in the
   #   chat.
   # @attr can_recognize_speech [Boolean] True, if speech recognition can be used for video note and voice note messages

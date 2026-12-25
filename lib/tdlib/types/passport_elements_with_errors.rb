@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains information about a Telegram Passport elements and corresponding errors.
+  # Contains information about Telegram Passport elements and corresponding errors.
   #
   # @attr elements [Array<TD::Types::PassportElement>] Telegram Passport elements.
   # @attr errors [Array<TD::Types::PassportElementError>] Errors in the elements that are already available.

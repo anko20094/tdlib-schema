@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes a block of an instant view for a web page.
+  # Describes a block of an instant view for a web page or a block of a rich message.
   class PageBlock < Base
     %w[
       title
@@ -18,9 +18,11 @@ module TD::Types
       anchor
       list
       block_quote
+      expandable_block_quote
       pull_quote
       animation
       audio
+      document
       photo
       video
       voice_note
@@ -34,6 +36,8 @@ module TD::Types
       details
       related_articles
       map
+      button_row
+      unsupported
     ].each do |type|
       autoload TD::Types.camelize(type), "tdlib/types/page_block/#{type}"
     end

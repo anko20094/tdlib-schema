@@ -2,7 +2,7 @@ module TD::Types
   # Contains information about a Web App found by its short name.
   #
   # @attr web_app [TD::Types::WebApp] The Web App.
-  # @attr request_write_access [Boolean] True, if the user must be asked for the permission to the bot to send them
+  # @attr request_write_access [Boolean] True, if the user must be asked for the permission for the bot to send them
   #   messages.
   # @attr skip_confirmation [Boolean] True, if there is no need to show an ordinary open URL confirmation before
   #   opening the Web App.

@@ -1,7 +1,7 @@
 module TD::Types
   # Contains the description of an error in a Telegram Passport element.
   #
-  # @attr type [TD::Types::PassportElementType] Type of the Telegram Passport element which has the error.
+  # @attr type [TD::Types::PassportElementType] Type of the Telegram Passport element that has the error.
   # @attr message [TD::Types::String] Error message.
   # @attr source [TD::Types::PassportElementErrorSource] Error source.
   class PassportElementError < Base

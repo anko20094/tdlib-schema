@@ -1,5 +1,5 @@
 module TD::Types
-  # Reason of vote restriction in the poll for the current user.
+  # Reason for vote restriction in the poll for the current user.
   class PollVoteRestrictionReason < Base
     %w[
       closed
