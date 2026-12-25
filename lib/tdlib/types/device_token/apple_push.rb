@@ -1,5 +1,5 @@
 module TD::Types
-  # A token for Apple Push Notification service.
+  # A token for the Apple Push Notification service.
   #
   # @attr device_token [TD::Types::String, nil] Device token; may be empty to deregister a device.
   # @attr is_app_sandbox [Boolean] True, if App Sandbox is enabled.

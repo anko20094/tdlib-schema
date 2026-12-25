@@ -6,7 +6,7 @@ module TD::Types
   # @attr upgraded_gifts [Boolean] True, if upgraded gifts and regular gifts that can be upgraded for free are
   #   accepted.
   # @attr gifts_from_channels [Boolean] True, if gifts from channels are accepted subject to other restrictions.
-  # @attr premium_subscription [Boolean] True, if Telegram Premium subscription is accepted.
+  # @attr premium_subscription [Boolean] True, if a Telegram Premium subscription is accepted.
   class AcceptedGiftTypes < Base
     attribute :unlimited_gifts, TD::Types::Bool
     attribute :limited_gifts, TD::Types::Bool

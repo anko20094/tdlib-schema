@@ -5,14 +5,14 @@ module TD::Types
   # @attr audio_source_id [Integer] User's audio channel synchronization source identifier.
   # @attr screen_sharing_audio_source_id [Integer] User's screen sharing audio channel synchronization source
   #   identifier.
-  # @attr video_info [TD::Types::GroupCallParticipantVideoInfo, nil] Information about user's video channel; may be
+  # @attr video_info [TD::Types::GroupCallParticipantVideoInfo, nil] Information about the user's video channel; may be
   #   null if there is no active video.
-  # @attr screen_sharing_video_info [TD::Types::GroupCallParticipantVideoInfo, nil] Information about user's screen
+  # @attr screen_sharing_video_info [TD::Types::GroupCallParticipantVideoInfo, nil] Information about the user's screen
   #   sharing video channel; may be null if there is no active screen sharing video.
   # @attr bio [TD::Types::String] The participant user's bio or the participant chat's description.
   # @attr is_current_user [Boolean] True, if the participant is the current user.
   # @attr is_speaking [Boolean] True, if the participant is speaking as set by setGroupCallParticipantIsSpeaking.
-  # @attr is_hand_raised [Boolean] True, if the participant hand is raised.
+  # @attr is_hand_raised [Boolean] True, if the participant's hand is raised.
   # @attr can_be_muted_for_all_users [Boolean] True, if the current user can mute the participant for all other group
   #   call participants.
   # @attr can_be_unmuted_for_all_users [Boolean] True, if the current user can allow the participant to unmute
@@ -22,11 +22,11 @@ module TD::Types
   # @attr is_muted_for_all_users [Boolean] True, if the participant is muted for all users.
   # @attr is_muted_for_current_user [Boolean] True, if the participant is muted for the current user.
   # @attr can_unmute_self [Boolean] True, if the participant is muted for all users, but can unmute themselves.
-  # @attr volume_level [Integer] Participant's volume level; 1-20000 in hundreds of percents.
+  # @attr volume_level [Integer] Participant's volume level; 1-20000 in hundredths of a percent.
   # @attr order [TD::Types::String] User's order in the group call participant list.
   #   Orders must be compared lexicographically.
-  #   The bigger is order, the higher is user in the list.
-  #   If order is empty, the user must be removed from the participant list.
+  #   The greater the order, the higher the user is in the list.
+  #   If the order is empty, the user must be removed from the participant list.
   class GroupCallParticipant < Base
     attribute :participant_id, TD::Types::MessageSender
     attribute :audio_source_id, TD::Types::Coercible::Integer

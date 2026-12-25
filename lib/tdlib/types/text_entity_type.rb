@@ -1,5 +1,5 @@
 module TD::Types
-  # Represents a part of the text which must be formatted differently.
+  # Represents a part of the text that must be formatted differently.
   class TextEntityType < Base
     %w[
       mention
@@ -10,6 +10,7 @@ module TD::Types
       email_address
       phone_number
       bank_card_number
+      ton_address
       bold
       italic
       underline

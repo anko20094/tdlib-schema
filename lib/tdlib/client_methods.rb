@@ -12,6 +12,22 @@ module TD::ClientMethods
               'protocol' => protocol)
   end
   
+  # Accepts an on-chain gift purchase offer received by the current user; can be used only if
+  #   getOption("can_use_ton_wallet").
+  # The gift must not be listed for sale.
+  # Other offers for the gift will be canceled after the gift is sold.
+  # Returns the transaction that must be sent from the TON wallet of the current user to accept the offer.
+  # The offer is accepted only after the transaction is executed on the TON blockchain and the gift is transferred to
+  #   the buyer.
+  #
+  # @param message_id [Integer] Identifier of the message {TD::Types::MessageContent::UpgradedGiftOnChainPurchaseOffer}
+  #   with the offer in the chat 777000.
+  # @return [TD::Types::GiftOnChainPurchaseOfferTransaction]
+  def accept_gift_on_chain_purchase_offer(message_id:)
+    broadcast('@type'      => 'acceptGiftOnChainPurchaseOffer',
+              'message_id' => message_id)
+  end
+  
   # Accepts an OAuth authorization request.
   # Returns an HTTP URL to open after successful authorization.
   # May return an empty link if just a toast about successful login has to be shown.
@@ -19,19 +35,23 @@ module TD::ClientMethods
   # @param url [TD::Types::String] URL of the OAuth deep link.
   # @param match_code [TD::Types::String] The matching code chosen by the user.
   # @param allow_write_access [Boolean] Pass true if the current user allowed the bot that was returned in
-  #   getOauthLinkInfo, to send them messages.
+  #   getOauthLinkInfo to send them messages.
   # @param allow_phone_number_access [Boolean] Pass true if the current user allowed the bot that was returned in
-  #   getOauthLinkInfo, to access their phone number.
+  #   getOauthLinkInfo to access their phone number.
+  # @param ton_connect_connect_data [TD::Types::TonConnectConnectData] Pass data required to access the user's TON
+  #   wallet via TON Connect if the current user allowed this; pass null if the access wasn't requested or the user declined
+  #   access.
   # @return [TD::Types::HttpUrl]
-  def accept_oauth_request(url:, match_code:, allow_write_access:, allow_phone_number_access:)
+  def accept_oauth_request(url:, match_code:, allow_write_access:, allow_phone_number_access:, ton_connect_connect_data:)
     broadcast('@type'                     => 'acceptOauthRequest',
               'url'                       => url,
               'match_code'                => match_code,
               'allow_write_access'        => allow_write_access,
-              'allow_phone_number_access' => allow_phone_number_access)
+              'allow_phone_number_access' => allow_phone_number_access,
+              'ton_connect_connect_data'  => ton_connect_connect_data)
   end
   
-  # Accepts Telegram terms of services.
+  # Accepts Telegram terms of service.
   #
   # @param terms_of_service_id [TD::Types::String] Terms of service identifier.
   # @return [TD::Types::Ok]
@@ -55,7 +75,7 @@ module TD::ClientMethods
   #
   # @param bot_user_id [Integer] Identifier of the target bot.
   #   The bot must be owned and must have the main Web App.
-  # @param language_code [TD::Types::String] A two-letter ISO 639-1 language code for which preview is added.
+  # @param language_code [TD::Types::String] A two-letter ISO 639-1 language code for which the preview is added.
   #   If empty, then the preview will be shown to all users for whose languages there are no dedicated previews.
   #   If non-empty, then there must be an official language pack of the same name, which is returned by
   #   getLocalizationTargetInfo.
@@ -66,6 +86,22 @@ module TD::ClientMethods
               'bot_user_id'   => bot_user_id,
               'language_code' => language_code,
               'content'       => content)
+  end
+  
+  # Adds a secondary username to a bot.
+  # Can be called only if userTypeBot.can_be_edited, the bot has no secondary username, and the current user has a
+  #   Telegram Premium subscription.
+  # May return an error with a message "OWNER_USERNAMES_LIMIT_EXCEEDED" if the current user already owns at least
+  #   getOption("secondary_bot_username_count_max") bots with a secondary username.
+  #
+  # @param bot_user_id [Integer, nil] Identifier of the target bot.
+  # @param username [TD::Types::String] The new secondary username; must be non-empty.
+  #   Use checkBotUsername to check username validity.
+  # @return [TD::Types::Ok]
+  def add_bot_secondary_username(bot_user_id: nil, username:)
+    broadcast('@type'       => 'addBotSecondaryUsername',
+              'bot_user_id' => bot_user_id,
+              'username'    => username)
   end
   
   # Adds a chat folder by an invite link.
@@ -82,7 +118,7 @@ module TD::ClientMethods
   
   # Adds a new member to a chat; requires can_invite_users member right.
   # Members can't be added to private or secret chats.
-  # Returns information about members that weren't added.
+  # Returns information about members who weren't added.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param user_id [Integer] Identifier of the user.
@@ -98,10 +134,10 @@ module TD::ClientMethods
   end
   
   # Adds multiple new members to a chat; requires can_invite_users member right.
-  # Currently, this method is only available for supergroups and channels.
+  # Currently, this method is available only in supergroups and channels.
   # This method can't be used to join a chat.
   # Members can't be added to a channel if it has more than 200 members.
-  # Returns information about members that weren't added.
+  # Returns information about members who weren't added.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param user_ids [Array<Integer>] Identifiers of the users to be added to the chat.
@@ -114,8 +150,8 @@ module TD::ClientMethods
   end
   
   # Adds a chat to a chat list.
-  # A chat can't be simultaneously in Main and Archive chat lists, so it is automatically removed from another one if
-  #   needed.
+  # A chat can't be simultaneously in the Main and Archive chat lists, so it is automatically removed from the other
+  #   one if needed.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param chat_list [TD::Types::ChatList] The chat list.
@@ -125,6 +161,22 @@ module TD::ClientMethods
     broadcast('@type'     => 'addChatToList',
               'chat_id'   => chat_id,
               'chat_list' => chat_list)
+  end
+  
+  # Adds a message to the list of welcome messages of a chat; requires can_send_welcome_messages administrator right in
+  #   the chat.
+  # There can be up to getOption("welcome_message_count_max") welcome messages in a chat.
+  #
+  # @param chat_id [Integer] The identifier of the chat.
+  # @param input_message_content [TD::Types::InputMessageContent] The content of the message to be sent.
+  #   Must be one of the following types: inputMessageText, inputMessageAnimation, inputMessageAudio,
+  #   inputMessageDocument, inputMessagePhoto, inputMessageRichMessage, inputMessageSticker, inputMessageVideo,
+  #   inputMessageVideoNote, inputMessageVoiceNote, inputMessageLocation, inputMessageVenue, or inputMessageContact.
+  # @return [TD::Types::Ok]
+  def add_chat_welcome_message(chat_id:, input_message_content:)
+    broadcast('@type'                 => 'addChatWelcomeMessage',
+              'chat_id'               => chat_id,
+              'input_message_content' => input_message_content)
   end
   
   # Adds tasks to a checklist in a message.
@@ -139,6 +191,25 @@ module TD::ClientMethods
               'chat_id'    => chat_id,
               'message_id' => message_id,
               'tasks'      => tasks)
+  end
+  
+  # Adds a chat to a community.
+  # If the current user isn't allowed to change the list of chats in the community, then a request to add the chat is
+  #   sent to administrators of the community instead and the method fails with the error "COMMUNITY_REQUEST_CREATED".
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param chat_id [Integer] Identifier of the chat to add; only chats with owned bots and owned basic group,
+  #   supergroup, and channel chats are allowed; basic group chats will be automatically upgraded to supergroup chats.
+  #   A community can have up to getOption("community_chat_count_max") supergroup and channel chats and up to
+  #   getOption("community_bot_count_max") chats with bots; otherwise, the method fails with the error
+  #   "COMMUNITY_PEERS_TOO_MUCH".
+  # @param is_hidden [Boolean] Pass true if the chat will be visible only to administrators of the community.
+  # @return [TD::Types::Ok]
+  def add_community_chat(community_id:, chat_id:, is_hidden:)
+    broadcast('@type'        => 'addCommunityChat',
+              'community_id' => community_id,
+              'chat_id'      => chat_id,
+              'is_hidden'    => is_hidden)
   end
   
   # Adds a user to the contact list or edits an existing contact by their user identifier.
@@ -158,7 +229,7 @@ module TD::ClientMethods
               'share_phone_number' => share_phone_number)
   end
   
-  # Adds a custom server language pack to the list of installed language packs in current localization target.
+  # Adds a custom server language pack to the list of installed language packs in the current localization target.
   # Can be called before authorization.
   #
   # @param language_pack_id [TD::Types::String] Identifier of a language pack to be added.
@@ -183,9 +254,9 @@ module TD::ClientMethods
   
   # Adds a file from a message to the list of file downloads.
   # Download progress and completion of the download will be notified through updateFile updates.
-  # If message database is used, the list of file downloads is persistent across application restarts.
-  # The downloading is independent of download using downloadFile, i.e.
-  # it continues if downloadFile is canceled or is used to download a part of the file.
+  # If the message database is used, the list of file downloads is persistent across application restarts.
+  # The downloading is independent of download using downloadFile, i.e., it continues if downloadFile is canceled or is
+  #   used to download a part of the file.
   #
   # @param file_id [Integer] Identifier of the file to download.
   # @param chat_id [Integer] Chat identifier of the message with the file.
@@ -210,10 +281,10 @@ module TD::ClientMethods
   #
   # @param owner_id [TD::Types::MessageSender] Identifier of the user or the channel chat that owns the collection.
   # @param collection_id [Integer] Identifier of the gift collection.
-  # @param received_gift_ids [Array<TD::Types::String>] Identifier of the gifts to add to the collection;
+  # @param received_gift_ids [Array<TD::Types::String>] Identifiers of the gifts to add to the collection;
   #   1-getOption("gift_collection_size_max") identifiers.
-  #   If after addition the collection has more than getOption("gift_collection_size_max") gifts, then the last one are
-  #   removed from the collection.
+  #   If after addition the collection has more than getOption("gift_collection_size_max") gifts, then the last ones
+  #   are removed from the collection.
   # @return [TD::Types::GiftCollection]
   def add_gift_collection_gifts(owner_id:, collection_id:, received_gift_ids:)
     broadcast('@type'             => 'addGiftCollectionGifts',
@@ -228,8 +299,8 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Target chat; channel direct messages chats aren't supported.
   # @param sender_id [TD::Types::MessageSender] Identifier of the sender of the message.
-  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message or story to be replied; pass null if
-  #   none.
+  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message or story to be replied to; pass null
+  #   if none.
   # @param disable_notification [Boolean] Pass true to disable notification for the message.
   # @param input_message_content [TD::Types::InputMessageContent] The content of the message to be added.
   # @return [TD::Types::Message]
@@ -242,7 +313,7 @@ module TD::ClientMethods
               'input_message_content' => input_message_content)
   end
   
-  # Adds a message to TDLib internal log.
+  # Adds a message to the TDLib internal log.
   # Can be called synchronously.
   #
   # @param verbosity_level [Integer] The minimum verbosity level needed for the message to be logged; 0-1023.
@@ -255,7 +326,7 @@ module TD::ClientMethods
   end
   
   # Adds a passkey allowed to be used for the login by the current user and returns the added passkey.
-  # Call getPasskeyParameters to get parameters for creating of the passkey.
+  # Call getPasskeyParameters to get parameters for creating the passkey.
   #
   # @param client_data [TD::Types::String] JSON-encoded client data.
   # @param attestation_object [String] Passkey attestation object.
@@ -298,13 +369,13 @@ module TD::ClientMethods
   end
   
   # Sends a suggested post based on a previously sent message in a channel direct messages chat.
-  # Can be also used to suggest price or time change for an existing suggested post.
+  # Can also be used to suggest a price or time change for an existing suggested post.
   # Returns the sent message.
   #
   # @param chat_id [Integer] Identifier of the channel direct messages chat.
-  # @param message_id [Integer] Identifier of the message in the chat which will be sent as suggested post.
+  # @param message_id [Integer] Identifier of the message in the chat that will be sent as a suggested post.
   #   Use messageProperties.can_add_offer to check whether an offer can be added or
-  #   messageProperties.can_edit_suggested_post_info to check whether price or time of sending of the post can be changed.
+  #   messageProperties.can_edit_suggested_post_info to check whether the price or sending time of the post can be changed.
   # @param options [TD::Types::MessageSendOptions] Options to be used to send the message.
   #   New information about the suggested post must always be specified.
   # @return [TD::Types::Message]
@@ -315,7 +386,7 @@ module TD::ClientMethods
               'options'    => options)
   end
   
-  # Adds pending paid reaction in a live story group call.
+  # Adds a pending paid reaction in a live story group call.
   # Can't be used in live stories posted by the current user.
   # Call commitPendingLiveStoryReactions or removePendingLiveStoryReactions to actually send all pending reactions when
   #   the undo timer is over or abort the sending.
@@ -337,8 +408,8 @@ module TD::ClientMethods
   # @param message_id [Integer] Identifier of the message.
   # @param star_count [Integer] Number of Telegram Stars to be used for the reaction.
   #   The total number of pending paid reactions must not exceed getOption("paid_reaction_star_count_max").
-  # @param type [TD::Types::PaidReactionType] Type of the paid reaction; pass null if the user didn't choose reaction
-  #   type explicitly, for example, the reaction is set from the message bubble.
+  # @param type [TD::Types::PaidReactionType] Type of the paid reaction; pass null if the user didn't choose the
+  #   reaction type explicitly, for example, if the reaction is set from the message bubble.
   # @return [TD::Types::Ok]
   def add_pending_paid_message_reaction(chat_id:, message_id:, star_count:, type:)
     broadcast('@type'      => 'addPendingPaidMessageReaction',
@@ -364,20 +435,11 @@ module TD::ClientMethods
   
   # Adds an audio file to the beginning of the profile audio files of the current user.
   #
-  # @param audio [TD::Types::InputFile] The audio file to be added.
-  # @param duration [Integer] Duration of the audio, in seconds; may be replaced by the server; ignored for already
-  #   uploaded files.
-  # @param title [TD::Types::String] Title of the audio; 0-64 characters; may be replaced by the server; ignored for
-  #   already uploaded files.
-  # @param performer [TD::Types::String] Performer of the audio; 0-64 characters, may be replaced by the server;
-  #   ignored for already uploaded files.
+  # @param audio [TD::Types::InputAudio] The audio to add.
   # @return [TD::Types::Ok]
-  def add_profile_audio(audio:, duration:, title:, performer:)
-    broadcast('@type'     => 'addProfileAudio',
-              'audio'     => audio,
-              'duration'  => duration,
-              'title'     => title,
-              'performer' => performer)
+  def add_profile_audio(audio:)
+    broadcast('@type' => 'addProfileAudio',
+              'audio' => audio)
   end
   
   # Adds a proxy server for network requests.
@@ -394,21 +456,20 @@ module TD::ClientMethods
               'comment' => comment)
   end
   
-  # Adds a message to a quick reply shortcut via inline bot.
-  # If shortcut doesn't exist and there are less than getOption("quick_reply_shortcut_count_max") shortcuts, then a new
-  #   shortcut is created.
+  # Adds a message to a quick reply shortcut via an inline bot.
+  # If the shortcut doesn't exist and there are fewer than getOption("quick_reply_shortcut_count_max") shortcuts, then
+  #   a new shortcut is created.
   # The shortcut must not contain more than getOption("quick_reply_shortcut_message_count_max") messages after adding
   #   the new message.
   # Returns the added message.
   #
   # @param shortcut_name [TD::Types::String] Name of the target shortcut.
-  # @param reply_to_message_id [Integer] Identifier of a quick reply message in the same shortcut to be replied; pass 0
-  #   if none.
+  # @param reply_to_message_id [Integer] Identifier of a quick reply message in the same shortcut to be replied to;
+  #   pass 0 if none.
   # @param query_id [Integer] Identifier of the inline query.
   # @param result_id [TD::Types::String] Identifier of the inline query result.
-  # @param hide_via_bot [Boolean] Pass true to hide the bot, via which the message is sent.
-  #   Can be used only for bots getOption("animation_search_bot_username"), getOption("photo_search_bot_username"), and
-  #   getOption("venue_search_bot_username").
+  # @param hide_via_bot [Boolean] Pass true to hide the bot via which the message is sent.
+  #   Can be used only for bots getOption("animation_search_bot_username") and getOption("photo_search_bot_username").
   # @return [TD::Types::QuickReplyMessage]
   def add_quick_reply_shortcut_inline_query_result_message(shortcut_name:, reply_to_message_id:, query_id:, result_id:,
                                                            hide_via_bot:)
@@ -421,17 +482,17 @@ module TD::ClientMethods
   end
   
   # Adds a message to a quick reply shortcut.
-  # If shortcut doesn't exist and there are less than getOption("quick_reply_shortcut_count_max") shortcuts, then a new
-  #   shortcut is created.
+  # If the shortcut doesn't exist and there are fewer than getOption("quick_reply_shortcut_count_max") shortcuts, then
+  #   a new shortcut is created.
   # The shortcut must not contain more than getOption("quick_reply_shortcut_message_count_max") messages after adding
   #   the new message.
   # Returns the added message.
   #
   # @param shortcut_name [TD::Types::String] Name of the target shortcut.
-  # @param reply_to_message_id [Integer] Identifier of a quick reply message in the same shortcut to be replied; pass 0
-  #   if none.
+  # @param reply_to_message_id [Integer] Identifier of a quick reply message in the same shortcut to be replied to;
+  #   pass 0 if none.
   # @param input_message_content [TD::Types::InputMessageContent] The content of the message to be added;
-  #   inputMessagePaidMedia, {TD::Types::InputMessageContent::Forwarded} and inputMessageLiveLocation.
+  #   inputMessagePaidMedia, inputMessageForwarded, and {TD::Types::InputMessageContent::LiveLocation} aren't supported.
   # @return [TD::Types::QuickReplyMessage]
   def add_quick_reply_shortcut_message(shortcut_name:, reply_to_message_id:, input_message_content:)
     broadcast('@type'                 => 'addQuickReplyShortcutMessage',
@@ -441,13 +502,13 @@ module TD::ClientMethods
   end
   
   # Adds 2-10 messages grouped together into an album to a quick reply shortcut.
-  # Currently, only audio, document, photo and video messages can be grouped into an album.
-  # Documents and audio files can be only grouped in an album with messages of the same type.
-  # Returns sent messages.
+  # Currently, only audio, document, photo, and video messages can be grouped into an album.
+  # Documents and audio files can only be grouped in an album with messages of the same type.
+  # Returns the sent messages.
   #
   # @param shortcut_name [TD::Types::String] Name of the target shortcut.
-  # @param reply_to_message_id [Integer] Identifier of a quick reply message in the same shortcut to be replied; pass 0
-  #   if none.
+  # @param reply_to_message_id [Integer] Identifier of a quick reply message in the same shortcut to be replied to;
+  #   pass 0 if none.
   # @param input_message_contents [Array<TD::Types::InputMessageContent>] Contents of messages to be sent.
   #   At most 10 messages can be added to an album.
   #   All messages must have the same value of show_caption_above_media.
@@ -514,9 +575,9 @@ module TD::ClientMethods
   #
   # @param user_id [Integer] Sticker set owner; ignored for regular users.
   # @param name [TD::Types::String] Sticker set name.
-  #   The sticker set must be owned by the current user, and contain less than 200 stickers for custom emoji sticker
-  #   sets and less than 120 otherwise.
-  # @param sticker [TD::Types::InputSticker] Sticker to add to the set.
+  #   The sticker set must be owned by the current user, and contain fewer than 200 stickers for custom emoji sticker
+  #   sets and fewer than 120 otherwise.
+  # @param sticker [TD::Types::NewSticker] Sticker to add to the set.
   # @return [TD::Types::Ok]
   def add_sticker_to_set(user_id:, name:, sticker:)
     broadcast('@type'   => 'addStickerToSet',
@@ -532,9 +593,9 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Identifier of the chat that owns the stories.
   # @param story_album_id [Integer] Identifier of the story album.
-  # @param story_ids [Array<Integer>] Identifier of the stories to add to the album;
+  # @param story_ids [Array<Integer>] Identifiers of the stories to add to the album;
   #   1-getOption("story_album_size_max") identifiers.
-  #   If after addition the album has more than getOption("story_album_size_max") stories, then the last one are
+  #   If after addition the album has more than getOption("story_album_size_max") stories, then the last ones are
   #   removed from the album.
   # @return [TD::Types::StoryAlbum]
   def add_story_album_stories(chat_id:, story_album_id:, story_ids:)
@@ -544,9 +605,9 @@ module TD::ClientMethods
               'story_ids'      => story_ids)
   end
   
-  # Adds a custom text composition style to the list of used by the user styles.
-  # May return an error with a message "TONES_SAVED_TOO_MANY" if the maximum number of added custom styles has been
-  #   reached.
+  # Adds a custom text composition style to the list of styles used by the user.
+  # May return an error with a message "TONES_SAVED_TOO_MANY" if the maximum number of added custom styles
+  #   getOption("added_text_composition_style_count_max") has been reached.
   #
   # @param name [TD::Types::String] Name of the style.
   # @return [TD::Types::Ok]
@@ -555,7 +616,7 @@ module TD::ClientMethods
               'name'  => name)
   end
   
-  # Adds a special handling for the opening of the specified URL.
+  # Adds special handling for the opening of the specified URL.
   #
   # @param open_external_browser [Boolean] Pass true if the specified website must be opened in an external browser;
   #   pass false to open it in the in-app browser.
@@ -609,8 +670,8 @@ module TD::ClientMethods
   # Sets the result of a chat join query; for bots only.
   #
   # @param query_id [Integer] Identifier of the query.
-  # @param result [TD::Types::ChatJoinRequestResult] The result.
-  # @param url [TD::Types::String] URL of the Web App to open.
+  # @param result [TD::Types::ChatJoinRequestResult] The result; must be null if a URL is passed.
+  # @param url [TD::Types::String] URL of the Web App to open; must be empty if a result is passed.
   # @return [TD::Types::Ok]
   def answer_chat_join_request_query(query_id:, result:, url:)
     broadcast('@type'    => 'answerChatJoinRequestQuery',
@@ -666,7 +727,7 @@ module TD::ClientMethods
   # Sets the result of a pre-checkout query; for bots only.
   #
   # @param pre_checkout_query_id [Integer] Identifier of the pre-checkout query.
-  # @param error_message [TD::Types::String] An error message, empty on success.
+  # @param error_message [TD::Types::String] An error message; empty on success.
   # @return [TD::Types::Ok]
   def answer_pre_checkout_query(pre_checkout_query_id:, error_message:)
     broadcast('@type'                 => 'answerPreCheckoutQuery',
@@ -678,7 +739,7 @@ module TD::ClientMethods
   #
   # @param shipping_query_id [Integer] Identifier of the shipping query.
   # @param shipping_options [Array<TD::Types::ShippingOption>] Available shipping options.
-  # @param error_message [TD::Types::String] An error message, empty on success.
+  # @param error_message [TD::Types::String] An error message; empty on success.
   # @return [TD::Types::Ok]
   def answer_shipping_query(shipping_query_id:, shipping_options:, error_message:)
     broadcast('@type'             => 'answerShippingQuery',
@@ -687,7 +748,22 @@ module TD::ClientMethods
               'error_message'     => error_message)
   end
   
-  # Sets the result of interaction with a Web App and sends corresponding message on behalf of the user to the chat
+  # Sends an answer for a request received through TON Connect.
+  #
+  # @param session_id [Integer] Unique identifier of the TON Connect session.
+  # @param message_id [Integer] Identifier of the message with the request.
+  # @param trace_id [TD::Types::String] Identifier to trace the request.
+  # @param body [String] Body of the response.
+  # @return [TD::Types::Ok]
+  def answer_ton_connect_request(session_id:, message_id:, trace_id:, body:)
+    broadcast('@type'      => 'answerTonConnectRequest',
+              'session_id' => session_id,
+              'message_id' => message_id,
+              'trace_id'   => trace_id,
+              'body'       => body)
+  end
+  
+  # Sets the result of interaction with a Web App and sends the corresponding message on behalf of the user to the chat
   #   from which the query originated; for bots only.
   #
   # @param web_app_query_id [TD::Types::String] Identifier of the Web App query.
@@ -699,6 +775,17 @@ module TD::ClientMethods
               'result'           => result)
   end
   
+  # Sets the result of a widget query; for bots only.
+  #
+  # @param widget_query_id [Integer] Identifier of the widget query.
+  # @param data [TD::Types::String] Data to be returned to the widget.
+  # @return [TD::Types::Ok]
+  def answer_widget_query(widget_query_id:, data:)
+    broadcast('@type'           => 'answerWidgetQuery',
+              'widget_query_id' => widget_query_id,
+              'data'            => data)
+  end
+  
   # Applies a Telegram Premium gift code.
   #
   # @param code [TD::Types::String] The code to apply.
@@ -706,6 +793,21 @@ module TD::ClientMethods
   def apply_premium_gift_code(code:)
     broadcast('@type' => 'applyPremiumGiftCode',
               'code'  => code)
+  end
+  
+  # Allows the current user to send unpaid messages to the given user, who requires payment for incoming messages,
+  #   using a token from an internal link of the type internalLinkTypePublicChat, internalLinkTypeUserPhoneNumber, or
+  #   internalLinkTypeUserToken.
+  # The first message sent to the user will be preceded by a messageUnpaidMessagesAllowedByLink message.
+  # Repeated calls and calls for the current user have no effect.
+  #
+  # @param user_id [Integer] Identifier of the user.
+  # @param token [TD::Types::String] Token from the link.
+  # @return [TD::Types::Ok]
+  def apply_unpaid_messages_token(user_id:, token:)
+    broadcast('@type'   => 'applyUnpaidMessagesToken',
+              'user_id' => user_id,
+              'token'   => token)
   end
   
   # Approves a suggested post in a channel direct messages chat.
@@ -725,7 +827,7 @@ module TD::ClientMethods
               'send_date'  => send_date)
   end
   
-  # Informs server about an in-store purchase.
+  # Informs the server about an in-store purchase.
   # For official applications only.
   #
   # @param transaction [TD::Types::StoreTransaction] Information about the transaction.
@@ -764,7 +866,7 @@ module TD::ClientMethods
   #
   # @param group_call_id [Integer] Group call identifier.
   # @param user_ids [Array<Integer>] Identifiers of group call participants to ban; identifiers of unknown users from
-  #   the update {TD::Types::Update::GroupCallParticipants} can be also passed to the method.
+  #   the update {TD::Types::Update::GroupCallParticipants} can also be passed to the method.
   # @return [TD::Types::Ok]
   def ban_group_call_participants(group_call_id:, user_ids:)
     broadcast('@type'         => 'banGroupCallParticipants',
@@ -772,7 +874,7 @@ module TD::ClientMethods
               'user_ids'      => user_ids)
   end
   
-  # Blocks an original sender of a message in the Replies chat.
+  # Blocks the original sender of a message in the Replies chat.
   #
   # @param message_id [Integer] The identifier of an incoming message in the Replies chat.
   # @param delete_message [Boolean] Pass true to delete the message.
@@ -799,7 +901,7 @@ module TD::ClientMethods
               'slot_ids' => slot_ids)
   end
   
-  # Pays for upgrade of a regular gift that is owned by another user or channel chat.
+  # Pays for the upgrade of a regular gift that is owned by another user or channel chat.
   #
   # @param owner_id [TD::Types::MessageSender] Identifier of the user or the channel chat that owns the gift.
   # @param prepaid_upgrade_hash [TD::Types::String] Prepaid upgrade hash as received along with the gift.
@@ -814,7 +916,7 @@ module TD::ClientMethods
   end
   
   # Checks whether the specified bot can send messages to the user.
-  # Returns a 404 error if can't and the access can be granted by call to allowBotToSendMessages.
+  # Returns a 404 error if it can't and the access can be granted by a call to allowBotToSendMessages.
   #
   # @param bot_user_id [Integer] Identifier of the target bot.
   # @return [TD::Types::Ok]
@@ -827,7 +929,7 @@ module TD::ClientMethods
   #   for supergroup and channel chats.
   #
   # @param chat_id [Integer] Chat identifier.
-  #   Pass Saved Messages chat identifier when posting a story on behalf of the current user.
+  #   Pass the Saved Messages chat identifier when posting a story on behalf of the current user.
   # @return [TD::Types::CanPostStoryResult]
   def can_post_story(chat_id:)
     broadcast('@type'   => 'canPostStory',
@@ -865,7 +967,7 @@ module TD::ClientMethods
               'only_local' => only_local)
   end
   
-  # Checks whether the current session can be used to transfer a chat ownership to another user.
+  # Checks whether the current session can be used to transfer chat ownership to another user.
   #
   # @return [TD::Types::CanTransferOwnershipResult]
   def can_transfer_ownership
@@ -876,8 +978,8 @@ module TD::ClientMethods
   # If a file has already been downloaded, does nothing.
   #
   # @param file_id [Integer] Identifier of a file to stop downloading.
-  # @param only_if_pending [Boolean] Pass true to stop downloading only if it hasn't been started, i.e.
-  #   request hasn't been sent to server.
+  # @param only_if_pending [Boolean] Pass true to stop downloading only if it hasn't been started, i.e., the request
+  #   hasn't been sent to the server.
   # @return [TD::Types::Ok]
   def cancel_download_file(file_id:, only_if_pending:)
     broadcast('@type'           => 'cancelDownloadFile',
@@ -885,7 +987,21 @@ module TD::ClientMethods
               'only_if_pending' => only_if_pending)
   end
   
-  # Cancels reset of 2-step verification password.
+  # Cancels an on-chain gift purchase offer sent by the current user; can be used only if
+  #   getOption("can_use_ton_wallet").
+  # A fine may be charged if the offer is canceled before it expires.
+  # Returns the transaction that must be sent from the TON wallet of the current user to cancel the offer.
+  # The offer is canceled only after the transaction is executed on the TON blockchain.
+  #
+  # @param message_id [Integer] Identifier of the message {TD::Types::MessageContent::UpgradedGiftOnChainPurchaseOffer}
+  #   with the offer in the chat 777000.
+  # @return [TD::Types::GiftOnChainPurchaseOfferTransaction]
+  def cancel_gift_on_chain_purchase_offer(message_id:)
+    broadcast('@type'      => 'cancelGiftOnChainPurchaseOffer',
+              'message_id' => message_id)
+  end
+  
+  # Cancels the reset of the 2-step verification password.
   # The method can be called if passwordState.pending_reset_date > 0.
   #
   # @return [TD::Types::Ok]
@@ -912,7 +1028,7 @@ module TD::ClientMethods
   
   # Changes imported contacts using the list of contacts saved on the device.
   # Imports newly added contacts and, if at least the file database is enabled, deletes recently deleted contacts.
-  # Query result depends on the result of the previous query, so only one query is possible at the same time.
+  # The query result depends on the result of the previous query, so only one query is possible at the same time.
   #
   # @param contacts [Array<TD::Types::ImportedContact>] The new list of contacts to import.
   # @return [TD::Types::ImportedContacts]
@@ -938,8 +1054,8 @@ module TD::ClientMethods
   # Changes web browser settings.
   #
   # @param open_external_browser [Boolean] Pass true if links must be opened in an external browser by default.
-  # @param display_close_button [Boolean] Pass true if a close button must be shown in the in-app browser; for Android
-  #   app only.
+  # @param display_close_button [Boolean] Pass true if a close button must be shown in the in-app browser; for the
+  #   Android app only.
   # @return [TD::Types::Ok]
   def change_web_browser_settings(open_external_browser:, display_close_button:)
     broadcast('@type'                 => 'changeWebBrowserSettings',
@@ -947,7 +1063,7 @@ module TD::ClientMethods
               'display_close_button'  => display_close_button)
   end
   
-  # Checks the authentication token of a bot; to log in as a bot.
+  # Checks the authentication token of a bot to log in as a bot.
   # Works only when the current authorization state is authorizationStateWaitPhoneNumber.
   # Can be used instead of setAuthenticationPhoneNumber and checkAuthenticationCode to log in.
   #
@@ -1048,14 +1164,17 @@ module TD::ClientMethods
               'dc_id' => dc_id)
   end
   
-  # Checks whether a username can be set for a new bot.
-  # Use checkChatUsername to check username for other chat types.
+  # Checks whether a username can be set for a new bot or assigned as a secondary username to an existing bot.
+  # Use checkChatUsername to check a username for other chat types.
   #
   # @param username [TD::Types::String] Username to be checked.
+  # @param is_secondary [Boolean] Pass true to check whether the username is suitable as a secondary username for an
+  #   existing bot; pass false to check whether the username is suitable for createBot.
   # @return [TD::Types::CheckChatUsernameResult]
-  def check_bot_username(username:)
-    broadcast('@type'    => 'checkBotUsername',
-              'username' => username)
+  def check_bot_username(username:, is_secondary:)
+    broadcast('@type'        => 'checkBotUsername',
+              'username'     => username,
+              'is_secondary' => is_secondary)
   end
   
   # Checks the validity of an invite link for a chat folder and returns information about the corresponding chat
@@ -1079,8 +1198,8 @@ module TD::ClientMethods
   
   # Checks whether a username can be set for a chat.
   #
-  # @param chat_id [Integer] Chat identifier; must be identifier of a supergroup chat, or a channel chat, or a private
-  #   chat with self, or 0 if the chat is being created.
+  # @param chat_id [Integer] Chat identifier; must be an identifier of a supergroup chat, or a channel chat, or a
+  #   private chat with self, or 0 if the chat is being created.
   # @param username [TD::Types::String] Username to be checked.
   # @return [TD::Types::CheckChatUsernameResult]
   def check_chat_username(chat_id:, username:)
@@ -1093,7 +1212,7 @@ module TD::ClientMethods
   # Returns corresponding error if the limit was reached.
   # The limit can be increased with Telegram Premium.
   #
-  # @param type [TD::Types::PublicChatType] Type of the public chats, for which to check the limit.
+  # @param type [TD::Types::PublicChatType] Type of the public chats for which to check the limit.
   # @return [TD::Types::Ok]
   def check_created_public_chats_limit(type:)
     broadcast('@type' => 'checkCreatedPublicChatsLimit',
@@ -1119,9 +1238,9 @@ module TD::ClientMethods
   end
   
   # Checks a match-code for an OAuth authorization request.
-  # If fails, then the authorization request has failed.
-  # Otherwise, authorization confirmation dialog must be shown and the link must be processed using acceptOauthRequest
-  #   or declineOauthRequest.
+  # If it fails, then the authorization request has failed.
+  # Otherwise, an authorization confirmation dialog must be shown and the link must be processed using
+  #   acceptOauthRequest or declineOauthRequest.
   #
   # @param url [TD::Types::String] URL of the OAuth deep link.
   # @param match_code [TD::Types::String] The matching code chosen by the user.
@@ -1159,7 +1278,7 @@ module TD::ClientMethods
               'code'  => code)
   end
   
-  # Checks validness of a name for a quick reply shortcut.
+  # Checks the validity of a name for a quick reply shortcut.
   # Can be called synchronously.
   #
   # @param name [TD::Types::String] The name of the shortcut; 1-32 characters.
@@ -1187,9 +1306,17 @@ module TD::ClientMethods
               'name'  => name)
   end
   
-  # Checks whether a file can be downloaded and saved locally by Web App request.
+  # Returns information about the balance of the current user in the bot https://t.me/walt; can be used only if
+  #   getOption("can_use_ton_wallet").
   #
-  # @param bot_user_id [Integer] Identifier of the bot, providing the Web App.
+  # @return [TD::Types::WalletBotBalance]
+  def check_wallet_bot_balance
+    broadcast('@type' => 'checkWalletBotBalance')
+  end
+  
+  # Checks whether a file can be downloaded and saved locally by a Web App request.
+  #
+  # @param bot_user_id [Integer] Identifier of the bot providing the Web App.
   # @param file_name [TD::Types::String] Name of the file.
   # @param url [TD::Types::String] URL of the file.
   # @return [TD::Types::Ok]
@@ -1198,6 +1325,21 @@ module TD::ClientMethods
               'bot_user_id' => bot_user_id,
               'file_name'   => file_name,
               'url'         => url)
+  end
+  
+  # Claims a request received through TON Connect for processing on this device.
+  #
+  # @param session_id [Integer] Unique identifier of the TON Connect session.
+  # @param message_id [Integer] Identifier of the message with the request.
+  # @param dapp_request_id [TD::Types::String] Identifier of the request assigned by the dApp.
+  # @param is_rejected [Boolean] Pass true to reject the request.
+  # @return [TD::Types::Ok]
+  def claim_ton_connect_request(session_id:, message_id:, dapp_request_id:, is_rejected:)
+    broadcast('@type'           => 'claimTonConnectRequest',
+              'session_id'      => session_id,
+              'message_id'      => message_id,
+              'dapp_request_id' => dapp_request_id,
+              'is_rejected'     => is_rejected)
   end
   
   # Removes potentially dangerous characters from the name of a file.
@@ -1228,7 +1370,7 @@ module TD::ClientMethods
     broadcast('@type' => 'clearAutosaveSettingsExceptions')
   end
   
-  # Clears all imported contacts, contact list remains unchanged.
+  # Clears all imported contacts; the contact list remains unchanged.
   #
   # @return [TD::Types::Ok]
   def clear_imported_contacts
@@ -1277,7 +1419,7 @@ module TD::ClientMethods
   end
   
   # Informs TDLib that a message with an animated emoji was clicked by the user.
-  # Returns a big animated sticker to be played or a 404 error if usual animation needs to be played.
+  # Returns a big animated sticker to be played or a 404 error if the usual animation needs to be played.
   #
   # @param chat_id [Integer] Chat identifier of the message.
   # @param message_id [Integer] Identifier of the clicked message.
@@ -1305,7 +1447,22 @@ module TD::ClientMethods
               'from_fullscreen' => from_fullscreen)
   end
   
-  # Informs TDLib that the user clicked Premium subscription button on the Premium features screen.
+  # Informs TDLib that the user opened the sponsored chat from a sponsored message in the newsfeed via the button, the
+  #   name, the chat photo, a mention in the sponsored message text, or the media in the sponsored message.
+  #
+  # @param message_id [Integer] Identifier of the sponsored message.
+  # @param is_media_click [Boolean] Pass true if the media was clicked in the sponsored message.
+  # @param from_fullscreen [Boolean] Pass true if the user expanded the video from the sponsored message fullscreen
+  #   before the click.
+  # @return [TD::Types::Ok]
+  def click_newsfeed_sponsored_message(message_id:, is_media_click:, from_fullscreen:)
+    broadcast('@type'           => 'clickNewsfeedSponsoredMessage',
+              'message_id'      => message_id,
+              'is_media_click'  => is_media_click,
+              'from_fullscreen' => from_fullscreen)
+  end
+  
+  # Informs TDLib that the user clicked the Premium subscription button on the Premium features screen.
   #
   # @return [TD::Types::Ok]
   def click_premium_subscription_button
@@ -1343,7 +1500,7 @@ module TD::ClientMethods
   
   # Informs TDLib that a gift auction was closed by the user.
   #
-  # @param gift_id [Integer] Identifier of the gift, which auction was closed.
+  # @param gift_id [Integer] Identifier of the gift whose auction was closed.
   # @return [TD::Types::Ok]
   def close_gift_auction(gift_id:)
     broadcast('@type'   => 'closeGiftAuction',
@@ -1372,7 +1529,7 @@ module TD::ClientMethods
   
   # Informs TDLib that a previously opened Web App was closed.
   #
-  # @param web_app_launch_id [Integer] Identifier of Web App launch, received from openWebApp.
+  # @param web_app_launch_id [Integer] Identifier of the Web App launch, received from openWebApp.
   # @return [TD::Types::Ok]
   def close_web_app(web_app_launch_id:)
     broadcast('@type'             => 'closeWebApp',
@@ -1399,6 +1556,30 @@ module TD::ClientMethods
               'message_id' => message_id)
   end
   
+  # Changes a rich message using an AI model.
+  # May return an error with a message "AICOMPOSE_FLOOD_PREMIUM" if Telegram Premium is required to send further
+  #   requests.
+  #
+  # @param message [TD::Types::InputRichMessage] The original message.
+  # @param translate_to_language_code [TD::Types::String] Pass a language code to which the text will be translated;
+  #   pass an empty string if translation isn't needed.
+  #   See translateText.to_language_code for the list of supported values.
+  # @param style_name [TD::Types::String] Name of the style of the resulting text; handle
+  #   {TD::Types::Update::TextCompositionStyles} to get the list of supported styles; pass an empty string to keep the
+  #   current style of the text or if a custom prompt is used.
+  # @param custom_prompt [TD::Types::String] Custom prompt that will be used instead of style_name;
+  #   0-getOption("text_composition_style_prompt_length_max") characters.
+  # @param add_emojis [Boolean] Pass true to add emoji to the text.
+  # @return [TD::Types::RichMessage]
+  def compose_rich_message_with_ai(message:, translate_to_language_code:, style_name:, custom_prompt:, add_emojis:)
+    broadcast('@type'                      => 'composeRichMessageWithAi',
+              'message'                    => message,
+              'translate_to_language_code' => translate_to_language_code,
+              'style_name'                 => style_name,
+              'custom_prompt'              => custom_prompt,
+              'add_emojis'                 => add_emojis)
+  end
+  
   # Changes text using an AI model; must not be used in secret chats.
   # May return an error with a message "AICOMPOSE_FLOOD_PREMIUM" if Telegram Premium is required to send further
   #   requests.
@@ -1407,7 +1588,7 @@ module TD::ClientMethods
   # @param translate_to_language_code [TD::Types::String] Pass a language code to which the text will be translated;
   #   pass an empty string if translation isn't needed.
   #   See translateText.to_language_code for the list of supported values.
-  # @param style_name [TD::Types::String] Name of the style of the resulted text; handle
+  # @param style_name [TD::Types::String] Name of the style of the resulting text; handle
   #   {TD::Types::Update::TextCompositionStyles} to get the list of supported styles; pass an empty string to keep the
   #   current style of the text.
   # @param add_emojis [Boolean] Pass true to add emoji to the text.
@@ -1430,7 +1611,7 @@ module TD::ClientMethods
   end
   
   # Confirms QR code authentication on another device.
-  # Returns created session on success.
+  # Returns the created session on success.
   #
   # @param link [TD::Types::String] A link from a QR code.
   #   The link must be scanned by the in-app camera.
@@ -1453,7 +1634,7 @@ module TD::ClientMethods
   # Returns information about the connected affiliate program.
   #
   # @param affiliate [TD::Types::AffiliateType] The affiliate to which the affiliate program will be connected.
-  # @param bot_user_id [Integer] Identifier of the bot, which affiliate program is connected.
+  # @param bot_user_id [Integer] Identifier of the bot whose affiliate program is connected.
   # @return [TD::Types::ConnectedAffiliateProgram]
   def connect_affiliate_program(affiliate:, bot_user_id:)
     broadcast('@type'       => 'connectAffiliateProgram',
@@ -1463,10 +1644,10 @@ module TD::ClientMethods
   
   # Crafts a new gift from other gifts that will be permanently lost.
   #
-  # @param received_gift_ids [Array<TD::Types::String>] Identifier of the gifts to use for crafting.
+  # @param received_gift_ids [Array<TD::Types::String>] Identifiers of the gifts to use for crafting.
   #   In the case of a successful craft, the resulting gift will have the number of the first gift.
-  #   Consequently, the first gift must not have been withdrawn to the TON blockchain as an NFT and must have an empty
-  #   gift_address.
+  #   Consequently, unless getOption("can_craft_with_minted_first_gift") is true, the first gift must not be minted,
+  #   which means it must have an empty gift_address.
   # @return [TD::Types::CraftGiftResult]
   def craft_gift(received_gift_ids:)
     broadcast('@type'             => 'craftGift',
@@ -1477,7 +1658,7 @@ module TD::ClientMethods
   #
   # @param basic_group_id [Integer] Basic group identifier.
   # @param force [Boolean] Pass true to create the chat without a network request.
-  #   In this case all information about the chat except its type, title and photo can be incorrect.
+  #   In this case, all information about the chat except its type, title, and photo can be incorrect.
   # @return [TD::Types::Chat]
   def create_basic_group_chat(basic_group_id:, force:)
     broadcast('@type'          => 'createBasicGroupChat',
@@ -1485,17 +1666,20 @@ module TD::ClientMethods
               'force'          => force)
   end
   
-  # Creates a bot which will be managed by another bot.
+  # Creates a bot that will be managed by another bot.
   # Returns the created bot.
   # May return an error with a message "BOT_CREATE_LIMIT_EXCEEDED" if the user already owns the maximum allowed number
-  #   of bots as per premiumLimitTypeOwnedBotCount.
+  #   of bots as per getOption("owned_bot_count_max").
   # An internal link "https://t.me/BotFather?start=deletebot" can be processed to handle the error.
   #
   # @param manager_bot_user_id [Integer] Identifier of the bot that will manage the created bot.
   # @param name [TD::Types::String] Name of the bot; 1-64 characters.
   # @param username [TD::Types::String] Username of the bot.
-  #   The username must end with "bot".
+  #   The username must end with "bot" or a string from updateAllowedBotUsernamePremiumSuffixes, case-insensitive.
   #   Use checkBotUsername to find whether the name is suitable.
+  #   If the username doesn't end with "bot", then the current user must have a Telegram Premium subscription, the
+  #   chosen username will be assigned as secondary and an additional regular username ending with "bot" will be
+  #   automatically assigned to the created bot.
   # @param via_link [Boolean] Pass true if the bot is created from an {TD::Types::InternalLinkType::RequestManagedBot}
   #   link.
   # @return [TD::Types::User]
@@ -1508,7 +1692,7 @@ module TD::ClientMethods
   end
   
   # Creates a business chat link for the current account.
-  # Requires Telegram Business subscription.
+  # Requires a Telegram Business subscription.
   # There can be up to getOption("business_chat_link_count_max") links created.
   # Returns the created link.
   #
@@ -1532,7 +1716,7 @@ module TD::ClientMethods
               'is_video' => is_video)
   end
   
-  # Creates new chat folder.
+  # Creates a new chat folder.
   # Returns information about the created chat folder.
   # There can be up to getOption("chat_folder_count_max") chat folders, but the limit can be increased with Telegram
   #   Premium.
@@ -1561,14 +1745,14 @@ module TD::ClientMethods
   end
   
   # Creates a new invite link for a chat.
-  # Available for basic groups, supergroups, and channels.
+  # Available in basic groups, supergroups, and channels.
   # Requires administrator privileges and can_invite_users right in the chat.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param name [TD::Types::String] Invite link name; 0-32 characters.
   # @param expiration_date [Integer] Point in time (Unix timestamp) when the link will expire; pass 0 if never.
-  # @param member_limit [Integer] The maximum number of chat members that can join the chat via the link
-  #   simultaneously; 0-99999; pass 0 if not limited.
+  # @param member_limit [Integer] The maximum number of chat members who can join the chat via the link simultaneously;
+  #   0-99999; pass 0 if not limited.
   # @param creates_join_request [Boolean] Pass true if users joining the chat via the link need to be approved by chat
   #   administrators.
   #   In this case, member_limit must be 0.
@@ -1587,16 +1771,31 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Chat identifier.
   # @param name [TD::Types::String] Invite link name; 0-32 characters.
-  # @param subscription_pricing [TD::Types::StarSubscriptionPricing] Information about subscription plan that will be
-  #   applied to the users joining the chat via the link.
-  #   Subscription period must be 2592000 in production environment, and 60 or 300 if Telegram test environment is
-  #   used.
+  # @param subscription_pricing [TD::Types::StarSubscriptionPricing] Information about the subscription plan that will
+  #   be applied to the users joining the chat via the link.
+  #   The subscription period must be 2592000 in the production environment, and 60 or 300 if the Telegram test
+  #   environment is used.
   # @return [TD::Types::ChatInviteLink]
   def create_chat_subscription_invite_link(chat_id:, name:, subscription_pricing:)
     broadcast('@type'                => 'createChatSubscriptionInviteLink',
               'chat_id'              => chat_id,
               'name'                 => name,
               'subscription_pricing' => subscription_pricing)
+  end
+  
+  # Creates a new community for the given chat.
+  # Returns the identifier of the created community.
+  #
+  # @param name [TD::Types::String] Name of the new community.
+  # @param chat_id [Integer] Identifier of the chat in the community; only chats with owned bots and owned basic group,
+  #   supergroup, and channel chats are allowed; basic group chats will be automatically upgraded to supergroup chats.
+  # @param is_chat_hidden [Boolean] Pass true if the chat will be visible only to administrators of the community.
+  # @return [TD::Types::CommunityId]
+  def create_community(name:, chat_id:, is_chat_hidden:)
+    broadcast('@type'          => 'createCommunity',
+              'name'           => name,
+              'chat_id'        => chat_id,
+              'is_chat_hidden' => is_chat_hidden)
   end
   
   # Creates a topic in a forum supergroup chat or a chat with a bot with topics; requires can_manage_topics
@@ -1607,8 +1806,8 @@ module TD::ClientMethods
   # @param is_name_implicit [Boolean] Pass true if the name of the topic wasn't entered explicitly; for chats with bots
   #   only.
   # @param icon [TD::Types::ForumTopicIcon] Icon of the topic.
-  #   Icon color must be one of 0x6FB9F0, 0xFFD67E, 0xCB86DB, 0x8EEE98, 0xFF93B2, or 0xFB6F5F.
-  #   Telegram Premium users can use any custom emoji as topic icon, other users can use only a custom emoji returned
+  #   The icon color must be one of 0x6FB9F0, 0xFFD67E, 0xCB86DB, 0x8EEE98, 0xFF93B2, or 0xFB6F5F.
+  #   Telegram Premium users can use any custom emoji as topic icon; other users can use only a custom emoji returned
   #   by getForumTopicDefaultIcons.
   # @return [TD::Types::ForumTopicInfo]
   def create_forum_topic(chat_id:, name:, is_name_implicit:, icon:)
@@ -1627,7 +1826,7 @@ module TD::ClientMethods
   #
   # @param owner_id [TD::Types::MessageSender] Identifier of the user or the channel chat that received the gifts.
   # @param name [TD::Types::String] Name of the collection; 1-12 characters.
-  # @param received_gift_ids [Array<TD::Types::String>] Identifier of the gifts to add to the collection;
+  # @param received_gift_ids [Array<TD::Types::String>] Identifiers of the gifts to add to the collection;
   #   0-getOption("gift_collection_size_max") identifiers.
   # @return [TD::Types::GiftCollection]
   def create_gift_collection(owner_id:, name:, received_gift_ids:)
@@ -1639,7 +1838,7 @@ module TD::ClientMethods
   
   # Creates a new group call that isn't bound to a chat.
   #
-  # @param join_parameters [TD::Types::GroupCallJoinParameters] Parameters to join the call; pass null to only create
+  # @param join_parameters [TD::Types::GroupCallJoinParameters] Parameters to join the call; pass null to only create a
   #   call link without joining the call.
   # @return [TD::Types::GroupCallInfo]
   def create_group_call(join_parameters:)
@@ -1649,8 +1848,8 @@ module TD::ClientMethods
   
   # Creates a link for the given invoice; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which to
-  #   send the request.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   to send the request.
   # @param invoice [TD::Types::InputMessageContent] Information about the invoice of the type inputMessageInvoice.
   # @return [TD::Types::HttpUrl]
   def create_invoice_link(business_connection_id:, invoice:)
@@ -1692,13 +1891,13 @@ module TD::ClientMethods
   # @param user_id [Integer] Sticker set owner; ignored for regular users.
   # @param title [TD::Types::String] Sticker set title; 1-64 characters.
   # @param name [TD::Types::String, nil] Sticker set name.
-  #   Can contain only English letters, digits and underscores.
-  #   Must end with *"_by_<bot username>"* (*<bot_username>* is case insensitive) for bots; 0-64 characters.
+  #   Can contain only English letters, digits, and underscores.
+  #   Must end with *"_by_<bot username>"* (*<bot_username>* is case-insensitive) for bots; 0-64 characters.
   #   If empty, then the name returned by getSuggestedStickerSetName will be used automatically.
   # @param sticker_type [TD::Types::StickerType] Type of the stickers in the set.
   # @param needs_repainting [Boolean] Pass true if stickers in the sticker set must be repainted; for custom emoji
   #   sticker sets only.
-  # @param stickers [Array<TD::Types::InputSticker>] List of stickers to be added to the set; 1-200 stickers for custom
+  # @param stickers [Array<TD::Types::NewSticker>] List of stickers to be added to the set; 1-200 stickers for custom
   #   emoji sticker sets, and 1-120 stickers otherwise.
   #   For TGS stickers, uploadStickerFile must be used before the sticker is shown.
   # @param source [TD::Types::String, nil] Source of the sticker set; may be empty if unknown.
@@ -1740,16 +1939,67 @@ module TD::ClientMethods
               'for_import'               => for_import)
   end
   
+  # Creates a session for an on-ramp payment.
+  #
+  # @param provider_id [TD::Types::String] Unique identifier of the on-ramp provider.
+  # @param cryptocurrency [TD::Types::String] The cryptocurrency that will be bought.
+  # @param address [TD::Types::String] Address to which the cryptocurrency will be sent.
+  # @param payment_method_name [TD::Types::String] Name of the chosen payment method; pass an empty string if none.
+  # @param base_currency [TD::Types::String] ISO 4217 currency code of the currency that will be used for the purchase;
+  #   pass an empty string if unknown.
+  # @param cryptocurrency_amount [TD::Types::String] The amount of the cryptocurrency to buy; pass an empty string if
+  #   the user selected base_currency_amount.
+  # @param base_currency_amount [TD::Types::String] The amount of the base currency to spend; pass an empty string if
+  #   the user selected cryptocurrency_amount.
+  # @param memo [TD::Types::String] Memo for the query; pass an empty string if none.
+  # @param theme [TD::Types::String, nil] Preferred theme for the WebView; pass "light" for a light theme, "dark" for a
+  #   dark theme, or leave empty for a default theme.
+  # @param success_return_url [TD::Types::String] The URL opened on successful payment; pass an empty string if none.
+  # @param fail_return_url [TD::Types::String] The URL opened on failed payment; pass an empty string if none.
+  # @return [TD::Types::OnRampPaymentSession]
+  def create_on_ramp_payment_session(provider_id:, cryptocurrency:, address:, payment_method_name:, base_currency:,
+                                     cryptocurrency_amount:, base_currency_amount:, memo:, theme: nil,
+                                     success_return_url:, fail_return_url:)
+    broadcast('@type'                 => 'createOnRampPaymentSession',
+              'provider_id'           => provider_id,
+              'cryptocurrency'        => cryptocurrency,
+              'address'               => address,
+              'payment_method_name'   => payment_method_name,
+              'base_currency'         => base_currency,
+              'cryptocurrency_amount' => cryptocurrency_amount,
+              'base_currency_amount'  => base_currency_amount,
+              'memo'                  => memo,
+              'theme'                 => theme,
+              'success_return_url'    => success_return_url,
+              'fail_return_url'       => fail_return_url)
+  end
+  
   # Returns an existing chat corresponding to a given user.
   #
   # @param user_id [Integer] User identifier.
   # @param force [Boolean] Pass true to create the chat without a network request.
-  #   In this case all information about the chat except its type, title and photo can be incorrect.
+  #   In this case, all information about the chat except its type, title, and photo can be incorrect.
   # @return [TD::Types::Chat]
   def create_private_chat(user_id:, force:)
     broadcast('@type'   => 'createPrivateChat',
               'user_id' => user_id,
               'force'   => force)
+  end
+  
+  # Creates a new rich message using an AI model.
+  # May return an error with a message "AICOMPOSE_FLOOD_PREMIUM" if Telegram Premium is required to send further
+  #   requests.
+  #
+  # @param prompt [TD::Types::String] Prompt that will be used to create the message;
+  #   0-getOption("text_composition_style_prompt_length_max") characters.
+  # @param language_code [TD::Types::String] Pass a language code in which the text will be created.
+  # @param add_emojis [Boolean] Pass true to add emoji to the text.
+  # @return [TD::Types::RichMessage]
+  def create_rich_message_with_ai(prompt:, language_code:, add_emojis:)
+    broadcast('@type'         => 'createRichMessageWithAi',
+              'prompt'        => prompt,
+              'language_code' => language_code,
+              'add_emojis'    => add_emojis)
   end
   
   # Returns an existing chat corresponding to a known secret chat.
@@ -1779,7 +2029,7 @@ module TD::ClientMethods
   #
   # @param supergroup_id [Integer] Supergroup or channel identifier.
   # @param force [Boolean] Pass true to create the chat without a network request.
-  #   In this case all information about the chat except its type, title and photo can be incorrect.
+  #   In this case, all information about the chat except its type, title, and photo can be incorrect.
   # @return [TD::Types::Chat]
   def create_supergroup_chat(supergroup_id:, force:)
     broadcast('@type'         => 'createSupergroupChat',
@@ -1787,7 +2037,7 @@ module TD::ClientMethods
               'force'         => force)
   end
   
-  # Creates a new temporary password for processing payments.
+  # Creates a new temporary password.
   #
   # @param password [TD::Types::String] The 2-step verification password of the current user.
   # @param valid_for [Integer] Time during which the temporary password will be valid, in seconds; must be between 60
@@ -1818,11 +2068,32 @@ module TD::ClientMethods
               'show_creator'    => show_creator)
   end
   
-  # Creates a video chat (a group call bound to a chat); for basic groups, supergroups and channels only; requires
+  # Creates a TON Connect session; can be used only if getOption("can_use_ton_wallet").
+  #
+  # @param dapp_client_id [TD::Types::String] Hex-encoded public X25519 key of the dApp.
+  # @param manifest_url [TD::Types::String] URL of the manifest of the dApp.
+  # @return [TD::Types::TonConnectSession]
+  def create_ton_connect_session(dapp_client_id:, manifest_url:)
+    broadcast('@type'          => 'createTonConnectSession',
+              'dapp_client_id' => dapp_client_id,
+              'manifest_url'   => manifest_url)
+  end
+  
+  # Creates a TON wallet for the specified regular user; can be used only if getOption("can_use_ton_wallet").
+  # The current user must have a positive TON wallet balance.
+  #
+  # @param user_id [Integer] Identifier of the user.
+  # @return [TD::Types::UserTonWalletAddress]
+  def create_user_ton_wallet(user_id:)
+    broadcast('@type'   => 'createUserTonWallet',
+              'user_id' => user_id)
+  end
+  
+  # Creates a video chat (a group call bound to a chat); for basic groups, supergroups, and channels only; requires
   #   can_manage_video_chats administrator right.
   #
   # @param chat_id [Integer] Identifier of a chat in which the video chat will be created.
-  # @param title [TD::Types::String, nil] Group call title; if empty, chat title will be used.
+  # @param title [TD::Types::String, nil] Group call title; if empty, the chat title will be used.
   # @param start_date [Integer] Point in time (Unix timestamp) when the group call is expected to be started by an
   #   administrator; 0 to start the video chat immediately.
   #   The date must be at least 10 seconds and at most 8 days in the future.
@@ -1834,6 +2105,17 @@ module TD::ClientMethods
               'title'          => title,
               'start_date'     => start_date,
               'is_rtmp_stream' => is_rtmp_stream)
+  end
+  
+  # Declines an on-chain gift purchase offer received by the current user.
+  # The offer is declined and the buyer is refunded only after the offer is canceled on the TON blockchain.
+  #
+  # @param message_id [Integer] Identifier of the message {TD::Types::MessageContent::UpgradedGiftOnChainPurchaseOffer}
+  #   with the offer in the chat 777000.
+  # @return [TD::Types::Ok]
+  def decline_gift_on_chain_purchase_offer(message_id:)
+    broadcast('@type'      => 'declineGiftOnChainPurchaseOffer',
+              'message_id' => message_id)
   end
   
   # Declines an invitation to an active group call via messageGroupCall.
@@ -1875,7 +2157,7 @@ module TD::ClientMethods
   #
   # @param group_call_id [Integer] Group call identifier.
   #   The call must not be a video chat.
-  # @param participant_id [TD::Types::MessageSender] Identifier of the group call participant, which sent the data.
+  # @param participant_id [TD::Types::MessageSender] Identifier of the group call participant who sent the data.
   # @param data_channel [TD::Types::GroupCallDataChannel] Data channel for which data was encrypted; pass null if
   #   unknown.
   # @param data [String] Data to decrypt.
@@ -1912,6 +2194,15 @@ module TD::ClientMethods
               'revoke' => revoke)
   end
   
+  # Deletes all welcome messages of a chat; requires can_send_welcome_messages administrator right in the chat.
+  #
+  # @param chat_id [Integer] The identifier of the chat.
+  # @return [TD::Types::Ok]
+  def delete_all_chat_welcome_messages(chat_id:)
+    broadcast('@type'   => 'deleteAllChatWelcomeMessages',
+              'chat_id' => chat_id)
+  end
+  
   # Deletes all recent reactions added by the specified sender in a chat.
   # Supported only for basic groups and supergroups; requires can_delete_messages administrator right.
   #
@@ -1929,8 +2220,8 @@ module TD::ClientMethods
   #   other links.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param creator_user_id [Integer] User identifier of a chat administrator, which links will be deleted.
-  #   Must be an identifier of the current user for non-owner.
+  # @param creator_user_id [Integer] User identifier of a chat administrator whose links will be deleted.
+  #   Must be an identifier of the current user for non-owners.
   # @return [TD::Types::Ok]
   def delete_all_revoked_chat_invite_links(chat_id:, creator_user_id:)
     broadcast('@type'           => 'deleteAllRevokedChatInviteLinks',
@@ -1950,6 +2241,16 @@ module TD::ClientMethods
               'bot_user_id'   => bot_user_id,
               'language_code' => language_code,
               'file_ids'      => file_ids)
+  end
+  
+  # Removes a secondary username from a bot.
+  # Can be called only if userTypeBot.can_be_edited == true and the bot has a secondary username.
+  #
+  # @param bot_user_id [Integer] Identifier of the target bot.
+  # @return [TD::Types::Ok]
+  def delete_bot_secondary_username(bot_user_id:)
+    broadcast('@type'       => 'deleteBotSecondaryUsername',
+              'bot_user_id' => bot_user_id)
   end
   
   # Deletes a business chat link of the current account.
@@ -1972,9 +2273,9 @@ module TD::ClientMethods
   
   # Deletes messages on behalf of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection through which the
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection through which the
   #   messages were received.
-  # @param message_ids [Array<Integer>] Identifier of the messages.
+  # @param message_ids [Array<Integer>] Identifiers of the messages.
   # @return [TD::Types::Ok]
   def delete_business_messages(business_connection_id:, message_ids:)
     broadcast('@type'                  => 'deleteBusinessMessages',
@@ -1984,7 +2285,7 @@ module TD::ClientMethods
   
   # Deletes a story posted by the bot on behalf of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection.
   # @param story_id [Integer] Identifier of the story to delete.
   # @return [TD::Types::Ok]
   def delete_business_story(business_connection_id:, story_id:)
@@ -1994,7 +2295,7 @@ module TD::ClientMethods
   end
   
   # Deletes a chat along with all messages in the corresponding chat for all chat members.
-  # For group chats this will release the usernames and remove all members.
+  # For group chats, this will release the usernames and remove all members.
   # Use the field chat.can_be_deleted_for_all_users to find whether the method can be applied to the chat.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -2004,10 +2305,10 @@ module TD::ClientMethods
               'chat_id' => chat_id)
   end
   
-  # Deletes background in a specific chat.
+  # Deletes the background in a specific chat.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param restore_previous [Boolean] Pass true to restore previously set background.
+  # @param restore_previous [Boolean] Pass true to restore the previously set background.
   #   Can be used only in private and secret chats with non-deleted users if userFullInfo.set_chat_background == true.
   #   Supposed to be used from {TD::Types::MessageContent::ChatSetBackground} messages with the currently set
   #   background that was set for both sides by the other user.
@@ -2018,7 +2319,7 @@ module TD::ClientMethods
               'restore_previous' => restore_previous)
   end
   
-  # Deletes existing chat folder.
+  # Deletes an existing chat folder.
   #
   # @param chat_folder_id [Integer] Chat folder identifier.
   # @param leave_chat_ids [Array<Integer>] Identifiers of the chats to leave.
@@ -2042,7 +2343,7 @@ module TD::ClientMethods
   end
   
   # Deletes all messages in the chat.
-  # Use chat.can_be_deleted_only_for_self and chat.can_be_deleted_for_all_users fields to find whether and how the
+  # Use the chat.can_be_deleted_only_for_self and chat.can_be_deleted_for_all_users fields to find whether and how the
   #   method can be applied to the chat.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -2097,6 +2398,17 @@ module TD::ClientMethods
               'message_id' => message_id)
   end
   
+  # Deletes a welcome message of a chat; requires can_send_welcome_messages administrator right in the chat.
+  #
+  # @param chat_id [Integer] The identifier of the chat.
+  # @param welcome_message_id [Integer] The identifier of the welcome message.
+  # @return [TD::Types::Ok]
+  def delete_chat_welcome_message(chat_id:, welcome_message_id:)
+    broadcast('@type'              => 'deleteChatWelcomeMessage',
+              'chat_id'            => chat_id,
+              'welcome_message_id' => welcome_message_id)
+  end
+  
   # Deletes commands supported by the bot for the given user scope and language; for bots only.
   #
   # @param scope [TD::Types::BotCommandScope] The scope to which the commands are relevant; pass null to delete
@@ -2109,7 +2421,16 @@ module TD::ClientMethods
               'language_code' => language_code)
   end
   
-  # Deletes default background for chats.
+  # Deletes a community; requires owner privileges.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @return [TD::Types::Ok]
+  def delete_community(community_id:)
+    broadcast('@type'        => 'deleteCommunity',
+              'community_id' => community_id)
+  end
+  
+  # Deletes the default background for chats.
   #
   # @param for_dark_theme [Boolean] Pass true if the background is deleted for a dark theme.
   # @return [TD::Types::Ok]
@@ -2121,7 +2442,7 @@ module TD::ClientMethods
   # Deletes all messages in the topic in a channel direct messages chat administered by the current user.
   #
   # @param chat_id [Integer] Chat identifier of the channel direct messages chat.
-  # @param topic_id [Integer] Identifier of the topic which messages will be deleted.
+  # @param topic_id [Integer] Identifier of the topic whose messages will be deleted.
   # @return [TD::Types::Ok]
   def delete_direct_messages_chat_topic_history(chat_id:, topic_id:)
     broadcast('@type'    => 'deleteDirectMessagesChatTopicHistory',
@@ -2134,7 +2455,7 @@ module TD::ClientMethods
   # Messages sent in the last 30 seconds will not be deleted.
   #
   # @param chat_id [Integer] Chat identifier of the channel direct messages chat.
-  # @param topic_id [Integer] Identifier of the topic which messages will be deleted.
+  # @param topic_id [Integer] Identifier of the topic whose messages will be deleted.
   # @param min_date [Integer] The minimum date of the messages to delete.
   # @param max_date [Integer] The maximum date of the messages to delete.
   # @return [TD::Types::Ok]
@@ -2144,6 +2465,19 @@ module TD::ClientMethods
               'topic_id' => topic_id,
               'min_date' => min_date,
               'max_date' => max_date)
+  end
+  
+  # Deletes an ephemeral message; for bots only.
+  #
+  # @param chat_id [Integer] Chat identifier.
+  # @param receiver_user_id [Integer] Identifier of the user who received the message.
+  # @param ephemeral_message_id [Integer] Identifier of the message to be deleted.
+  # @return [TD::Types::Ok]
+  def delete_ephemeral_message(chat_id:, receiver_user_id:, ephemeral_message_id:)
+    broadcast('@type'                => 'deleteEphemeralMessage',
+              'chat_id'              => chat_id,
+              'receiver_user_id'     => receiver_user_id,
+              'ephemeral_message_id' => ephemeral_message_id)
   end
   
   # Deletes a file from the TDLib file cache.
@@ -2156,7 +2490,7 @@ module TD::ClientMethods
   end
   
   # Deletes all messages from a topic in a forum supergroup chat or a chat with a bot with topics; requires
-  #   can_delete_messages administrator right in the supergroup unless the user is creator of the topic, the topic has no
+  #   can_delete_messages administrator right in the supergroup unless the user is the creator of the topic, the topic has no
   #   messages from other users and has at most 11 messages.
   #
   # @param chat_id [Integer] Identifier of the chat.
@@ -2166,6 +2500,20 @@ module TD::ClientMethods
     broadcast('@type'          => 'deleteForumTopic',
               'chat_id'        => chat_id,
               'forum_topic_id' => forum_topic_id)
+  end
+  
+  # Deletes a gift without receiving Telegram Stars for it.
+  # Use receivedGift.can_be_deleted or messageGift.can_be_deleted to check whether the gift can be deleted.
+  # The gift may be deleted even if it can still be sold using sellGift.
+  #
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   to send the request; for bots only.
+  # @param received_gift_id [TD::Types::String] Identifier of the gift.
+  # @return [TD::Types::Ok]
+  def delete_gift(business_connection_id:, received_gift_id:)
+    broadcast('@type'                  => 'deleteGift',
+              'business_connection_id' => business_connection_id,
+              'received_gift_id'       => received_gift_id)
   end
   
   # Deletes a gift collection.
@@ -2210,7 +2558,7 @@ module TD::ClientMethods
   end
   
   # Deletes all information about a language pack in the current localization target.
-  # The language pack which is currently in use (including base language pack) or is being synchronized can't be
+  # The language pack that is currently in use (including the base language pack) or is being synchronized can't be
   #   deleted.
   # Can be called before authorization.
   #
@@ -2219,6 +2567,17 @@ module TD::ClientMethods
   def delete_language_pack(language_pack_id:)
     broadcast('@type'            => 'deleteLanguagePack',
               'language_pack_id' => language_pack_id)
+  end
+  
+  # Removes the ephemeral content of a message and reverts the message state to the original.
+  #
+  # @param chat_id [Integer] The chat the message belongs to.
+  # @param message_id [Integer] Identifier of the message.
+  # @return [TD::Types::Ok]
+  def delete_message_ephemeral_content(chat_id:, message_id:)
+    broadcast('@type'      => 'deleteMessageEphemeralContent',
+              'chat_id'    => chat_id,
+              'message_id' => message_id)
   end
   
   # Deletes all reactions added by the specified sender on a message.
@@ -2242,7 +2601,7 @@ module TD::ClientMethods
   #   Use messageProperties.can_be_deleted_only_for_self and messageProperties.can_be_deleted_for_all_users to get
   #   suitable messages.
   # @param revoke [Boolean] Pass true to delete messages for all chat members.
-  #   Always true for supergroups, channels and secret chats.
+  #   Always true for supergroups, channels, and secret chats.
   # @return [TD::Types::Ok]
   def delete_messages(chat_id:, message_ids:, revoke:)
     broadcast('@type'       => 'deleteMessages',
@@ -2292,7 +2651,7 @@ module TD::ClientMethods
               'shortcut_id' => shortcut_id)
   end
   
-  # Deletes specified quick reply messages.
+  # Deletes the specified quick reply messages.
   #
   # @param shortcut_id [Integer] Unique identifier of the quick reply shortcut to which the messages belong.
   # @param message_ids [Array<Integer>] Unique identifiers of the messages.
@@ -2303,12 +2662,12 @@ module TD::ClientMethods
               'message_ids' => message_ids)
   end
   
-  # Deletes revoked chat invite links.
+  # Deletes a revoked chat invite link.
   # Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for
   #   other links.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param invite_link [TD::Types::String] Invite link to revoke.
+  # @param invite_link [TD::Types::String] Invite link to delete.
   # @return [TD::Types::Ok]
   def delete_revoked_chat_invite_link(chat_id:, invite_link:)
     broadcast('@type'       => 'deleteRevokedChatInviteLink',
@@ -2325,7 +2684,7 @@ module TD::ClientMethods
   
   # Deletes all messages in a Saved Messages topic.
   #
-  # @param saved_messages_topic_id [Integer] Identifier of Saved Messages topic which messages will be deleted.
+  # @param saved_messages_topic_id [Integer] Identifier of the Saved Messages topic whose messages will be deleted.
   # @return [TD::Types::Ok]
   def delete_saved_messages_topic_history(saved_messages_topic_id:)
     broadcast('@type'                   => 'deleteSavedMessagesTopicHistory',
@@ -2335,7 +2694,7 @@ module TD::ClientMethods
   # Deletes all messages between the specified dates in a Saved Messages topic.
   # Messages sent in the last 30 seconds will not be deleted.
   #
-  # @param saved_messages_topic_id [Integer] Identifier of Saved Messages topic which messages will be deleted.
+  # @param saved_messages_topic_id [Integer] Identifier of the Saved Messages topic whose messages will be deleted.
   # @param min_date [Integer] The minimum date of the messages to delete.
   # @param max_date [Integer] The maximum date of the messages to delete.
   # @return [TD::Types::Ok]
@@ -2397,10 +2756,21 @@ module TD::ClientMethods
               'name'  => name)
   end
   
+  # Deletes the current TON wallet of the user and creates a new one; can be used only if
+  #   getOption("can_use_ton_wallet").
+  #
+  # @param password [TD::Types::String] Password of the current user; pass an empty string unless an error with a
+  #   message "PASSWORD_MISSING" was received for a passwordless request.
+  # @return [TD::Types::Ok]
+  def delete_ton_wallet(password:)
+    broadcast('@type'    => 'deleteTonWallet',
+              'password' => password)
+  end
+  
   # Closes the TDLib instance, destroying all local data without a proper logout.
   # The current user session will remain in the list of all active sessions.
   # All local data will be destroyed.
-  # After the destruction completes updateAuthorizationState with authorizationStateClosed will be sent.
+  # After the destruction completes, updateAuthorizationState with authorizationStateClosed will be sent.
   # Can be called before authorization.
   #
   # @return [TD::Types::Ok]
@@ -2408,7 +2778,7 @@ module TD::ClientMethods
     broadcast('@type' => 'destroy')
   end
   
-  # Disables all active non-editable usernames of a supergroup or channel, requires owner privileges in the supergroup
+  # Disables all active non-editable usernames of a supergroup or channel; requires owner privileges in the supergroup
   #   or channel.
   #
   # @param supergroup_id [Integer] Identifier of the supergroup or channel.
@@ -2426,11 +2796,33 @@ module TD::ClientMethods
     broadcast('@type' => 'disableProxy')
   end
   
+  # Disables backup of the TON wallet of the user.
+  # Works only if tonWalletState.is_backup_enabled is true.
+  #
+  # @param password [TD::Types::String] Password of the current user; pass an empty string unless an error with a
+  #   message "PASSWORD_MISSING" was received for a passwordless request.
+  # @return [TD::Types::Ok]
+  def disable_ton_wallet_backup(password:)
+    broadcast('@type'    => 'disableTonWalletBackup',
+              'password' => password)
+  end
+  
+  # Disables backup of the TON wallet of the user using proof of wallet ownership instead of the password.
+  # Works only if tonWalletState.is_backup_enabled is true.
+  #
+  # @param proof [TD::Types::TonWalletOwnershipProof] Proof of the TON wallet ownership; use
+  #   getTonWalletOwnershipProofChallenge to get a challenge for the proof.
+  # @return [TD::Types::Ok]
+  def disable_ton_wallet_backup_with_proof(proof:)
+    broadcast('@type' => 'disableTonWalletBackupWithProof',
+              'proof' => proof)
+  end
+  
   # Discards a call.
   #
   # @param call_id [Integer] Call identifier.
   # @param is_disconnected [Boolean] Pass true if the user was disconnected.
-  # @param invite_link [TD::Types::String] If the call was upgraded to a group call, pass invite link to the group
+  # @param invite_link [TD::Types::String] If the call was upgraded to a group call, pass the invite link to the group
   #   call.
   # @param duration [Integer] The call duration, in seconds.
   # @param is_video [Boolean] Pass true if the call was a video call.
@@ -2465,13 +2857,48 @@ module TD::ClientMethods
     broadcast('@type' => 'disconnectAllWebsites')
   end
   
-  # Disconnects website from the current user's Telegram account.
+  # Closes a TON Connect session.
+  #
+  # @param session_id [Integer] Unique identifier of the TON Connect session to close.
+  # @param body [String, nil] Encrypted body of the disconnect event; may be empty if the session has already been
+  #   closed.
+  #   Use getTonConnectSessionNextEventId to get the event identifier for the event.
+  # @return [TD::Types::Ok]
+  def disconnect_ton_connect_session(session_id:, body: nil)
+    broadcast('@type'      => 'disconnectTonConnectSession',
+              'session_id' => session_id,
+              'body'       => body)
+  end
+  
+  # Disconnects a website from the current user's Telegram account.
   #
   # @param website_id [Integer] Website identifier.
   # @return [TD::Types::Ok]
   def disconnect_website(website_id:)
     broadcast('@type'      => 'disconnectWebsite',
               'website_id' => website_id)
+  end
+  
+  # Dismisses a received web token without consumption; for official Telegram apps only.
+  #
+  # @param token [TD::Types::String] The token to dismiss.
+  # @return [TD::Types::Ok]
+  def dismiss_web_token(token:)
+    broadcast('@type' => 'dismissWebToken',
+              'token' => token)
+  end
+  
+  # Shows an upgraded gift from the TON wallet of the current user on a profile page or hides it from all profile
+  #   pages; the gift remains in the wallet.
+  #
+  # @param owner_id [TD::Types::MessageSender] Identifier of the current user or a channel chat owned by the current
+  #   user on whose profile page the gift will be shown; pass null to hide the gift from all profile pages.
+  # @param name [TD::Types::String] Unique name of the upgraded gift.
+  # @return [TD::Types::Ok]
+  def display_upgraded_gift(owner_id:, name:)
+    broadcast('@type'    => 'displayUpgradedGift',
+              'owner_id' => owner_id,
+              'name'     => name)
   end
   
   # Downloads a file from the cloud.
@@ -2483,11 +2910,11 @@ module TD::ClientMethods
   #   If the priorities of two files are equal, then the last one for which downloadFile/addFileToDownloads was called
   #   will be downloaded first.
   # @param offset [Integer] The starting position from which the file needs to be downloaded.
-  # @param limit [Integer] Number of bytes which need to be downloaded starting from the "offset" position before the
+  # @param limit [Integer] Number of bytes that need to be downloaded starting from the "offset" position before the
   #   download will automatically be canceled; use 0 to download without a limit.
-  # @param synchronous [Boolean] Pass true to return response only after the file download has succeeded, has failed,
-  #   has been canceled, or a new downloadFile request with different offset/limit parameters was sent; pass false to return
-  #   file state immediately, just after the download has been started.
+  # @param synchronous [Boolean] Pass true to return the response only after the file download has succeeded, has
+  #   failed, has been canceled, or a new downloadFile request with different offset/limit parameters was sent; pass false to
+  #   return the file state immediately, just after the download has been started.
   # @return [TD::Types::File]
   def download_file(file_id:, priority:, offset:, limit:, synchronous:)
     broadcast('@type'       => 'downloadFile',
@@ -2498,10 +2925,10 @@ module TD::ClientMethods
               'synchronous' => synchronous)
   end
   
-  # Drops original details for an upgraded gift.
+  # Drops the original details for an upgraded gift.
   #
   # @param received_gift_id [TD::Types::String] Identifier of the gift.
-  # @param star_count [Integer] The Telegram Star amount required to pay for the operation.
+  # @param star_count [Integer] The Telegram Star amount that must be paid for the operation.
   # @return [TD::Types::Ok]
   def drop_gift_original_details(received_gift_id:, star_count:)
     broadcast('@type'            => 'dropGiftOriginalDetails',
@@ -2509,8 +2936,8 @@ module TD::ClientMethods
               'star_count'       => star_count)
   end
   
-  # Replaces media preview in the list of media previews of a bot.
-  # Returns the new preview after edit is completed server-side.
+  # Replaces a media preview in the list of media previews of a bot.
+  # Returns the new preview after the edit is completed server-side.
   #
   # @param bot_user_id [Integer] Identifier of the target bot.
   #   The bot must be owned and must have the main Web App.
@@ -2526,8 +2953,31 @@ module TD::ClientMethods
               'content'       => content)
   end
   
+  # Edits data of the profile widget of the bot that is specific to a user; for bots only.
+  #
+  # @param user_id [Integer] Identifier of the user.
+  # @param chat_data [TD::Types::String] New data of the widget that is specific to the user.
+  # @return [TD::Types::Ok]
+  def edit_bot_profile_widget_chat_data(user_id:, chat_data:)
+    broadcast('@type'     => 'editBotProfileWidgetChatData',
+              'user_id'   => user_id,
+              'chat_data' => chat_data)
+  end
+  
+  # Edits public data of the profile widget of the bot; for bots only.
+  #
+  # @param public_data [TD::Types::String] New public data of the widget.
+  # @param cache_time [Integer] Time during which the public data can be cached, in seconds; 5-3600.
+  #   Pass 0 to keep the current value, which is 30 by default.
+  # @return [TD::Types::Ok]
+  def edit_bot_profile_widget_data(public_data:, cache_time:)
+    broadcast('@type'       => 'editBotProfileWidgetData',
+              'public_data' => public_data,
+              'cache_time'  => cache_time)
+  end
+  
   # Edits a business chat link of the current account.
-  # Requires Telegram Business subscription.
+  # Requires a Telegram Business subscription.
   # Returns the edited link.
   #
   # @param link [TD::Types::String] The link to edit.
@@ -2541,12 +2991,12 @@ module TD::ClientMethods
   
   # Edits the caption of a message sent on behalf of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which the
-  #   message was sent.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   the message was sent.
   # @param chat_id [Integer] The chat the message belongs to.
   # @param message_id [Integer] Identifier of the message.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
-  # @param caption [TD::Types::FormattedText] New message content caption; pass null to remove caption;
+  # @param caption [TD::Types::FormattedText] New message content caption; pass null to remove the caption;
   #   0-getOption("message_caption_length_max") characters.
   # @param show_caption_above_media [Boolean] Pass true to show the caption above the media; otherwise, the caption
   #   will be shown below the media.
@@ -2565,8 +3015,8 @@ module TD::ClientMethods
   
   # Edits the content of a checklist in a message sent on behalf of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which the
-  #   message was sent.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   the message was sent.
   # @param chat_id [Integer] The chat the message belongs to.
   # @param message_id [Integer] Identifier of the message.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
@@ -2584,8 +3034,8 @@ module TD::ClientMethods
   
   # Edits the content of a live location in a message sent on behalf of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which the
-  #   message was sent.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   the message was sent.
   # @param chat_id [Integer] The chat the message belongs to.
   # @param message_id [Integer] Identifier of the message.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
@@ -2603,17 +3053,17 @@ module TD::ClientMethods
               'location'               => location)
   end
   
-  # Edits the media content of a message with a text, an animation, an audio, a document, a photo or a video in a
+  # Edits the media content of a message with a text, an animation, an audio, a document, a photo, or a video in a
   #   message sent on behalf of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which the
-  #   message was sent.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   the message was sent.
   # @param chat_id [Integer] The chat the message belongs to.
   # @param message_id [Integer] Identifier of the message.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none; for bots only.
   # @param input_message_content [TD::Types::InputMessageContent] New content of the message.
   #   Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageDocument,
-  #   {TD::Types::InputMessageContent::Photo} or inputMessageVideo.
+  #   inputMessagePhoto, or inputMessageVideo.
   # @return [TD::Types::BusinessMessage]
   def edit_business_message_media(business_connection_id:, chat_id:, message_id:, reply_markup:, input_message_content:)
     broadcast('@type'                  => 'editBusinessMessageMedia',
@@ -2626,8 +3076,8 @@ module TD::ClientMethods
   
   # Edits the reply markup of a message sent on behalf of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which the
-  #   message was sent.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   the message was sent.
   # @param chat_id [Integer] The chat the message belongs to.
   # @param message_id [Integer] Identifier of the message.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
@@ -2642,13 +3092,13 @@ module TD::ClientMethods
   
   # Edits the text of a text or game message sent on behalf of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which the
-  #   message was sent.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   the message was sent.
   # @param chat_id [Integer] The chat the message belongs to.
   # @param message_id [Integer] Identifier of the message.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
   # @param input_message_content [TD::Types::InputMessageContent] New text content of the message.
-  #   Must be of type {TD::Types::InputMessageContent::Text} or inputMessageRichMessage.
+  #   Must be of the type {TD::Types::InputMessageContent::Text} or inputMessageRichMessage.
   # @return [TD::Types::BusinessMessage]
   def edit_business_message_text(business_connection_id:, chat_id:, message_id:, reply_markup:, input_message_content:)
     broadcast('@type'                  => 'editBusinessMessageText',
@@ -2664,7 +3114,7 @@ module TD::ClientMethods
   # @param story_poster_chat_id [Integer] Identifier of the chat that posted the story.
   # @param story_id [Integer] Identifier of the story to edit.
   # @param content [TD::Types::InputStoryContent] New content of the story.
-  # @param areas [TD::Types::InputStoryAreas] New clickable rectangle areas to be shown on the story media.
+  # @param areas [TD::Types::InputStoryAreas] New clickable rectangular areas to be shown on the story media.
   # @param caption [TD::Types::FormattedText] New story caption.
   # @param privacy_settings [TD::Types::StoryPrivacySettings] The new privacy settings for the story.
   # @return [TD::Types::Story]
@@ -2678,7 +3128,7 @@ module TD::ClientMethods
               'privacy_settings'     => privacy_settings)
   end
   
-  # Edits existing chat folder.
+  # Edits an existing chat folder.
   # Returns information about the edited chat folder.
   #
   # @param chat_folder_id [Integer] Chat folder identifier.
@@ -2708,8 +3158,8 @@ module TD::ClientMethods
   end
   
   # Edits a non-primary invite link for a chat.
-  # Available for basic groups, supergroups, and channels.
-  # If the link creates a subscription, then expiration_date, member_limit and creates_join_request must not be used.
+  # Available in basic groups, supergroups, and channels.
+  # If the link creates a subscription, then expiration_date, member_limit, and creates_join_request must not be used.
   # Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for
   #   other links.
   #
@@ -2717,8 +3167,8 @@ module TD::ClientMethods
   # @param invite_link [TD::Types::String] Invite link to be edited.
   # @param name [TD::Types::String] Invite link name; 0-32 characters.
   # @param expiration_date [Integer] Point in time (Unix timestamp) when the link will expire; pass 0 if never.
-  # @param member_limit [Integer] The maximum number of chat members that can join the chat via the link
-  #   simultaneously; 0-99999; pass 0 if not limited.
+  # @param member_limit [Integer] The maximum number of chat members who can join the chat via the link simultaneously;
+  #   0-99999; pass 0 if not limited.
   # @param creates_join_request [Boolean] Pass true if users joining the chat via the link need to be approved by chat
   #   administrators.
   #   In this case, member_limit must be 0.
@@ -2747,6 +3197,22 @@ module TD::ClientMethods
               'name'        => name)
   end
   
+  # Edits a welcome message of a chat; requires can_send_welcome_messages administrator right in the chat.
+  #
+  # @param chat_id [Integer] The identifier of the chat.
+  # @param welcome_message_id [Integer] The identifier of the welcome message.
+  # @param input_message_content [TD::Types::InputMessageContent] New content of the message.
+  #   Must be one of the following types: inputMessageText, inputMessageAnimation, inputMessageAudio,
+  #   inputMessageDocument, inputMessagePhoto, inputMessageRichMessage, inputMessageSticker, inputMessageVideo,
+  #   inputMessageVideoNote, or inputMessageVoiceNote.
+  # @return [TD::Types::Ok]
+  def edit_chat_welcome_message(chat_id:, welcome_message_id:, input_message_content:)
+    broadcast('@type'                 => 'editChatWelcomeMessage',
+              'chat_id'               => chat_id,
+              'welcome_message_id'    => welcome_message_id,
+              'input_message_content' => input_message_content)
+  end
+  
   # Edits information about a custom local language pack in the current localization target.
   # Can be called before authorization.
   #
@@ -2757,19 +3223,63 @@ module TD::ClientMethods
               'info'  => info)
   end
   
-  # Edits title and icon of a topic in a forum supergroup chat or a chat with a bot with topics; for supergroup chats
-  #   requires can_manage_topics administrator right unless the user is creator of the topic.
+  # Edits the text, media, or reply markup of an ephemeral message sent by the bot; for bots only.
+  #
+  # @param chat_id [Integer] The chat the message belongs to.
+  # @param receiver_user_id [Integer] Identifier of the user who received the message.
+  # @param ephemeral_message_id [Integer] Identifier of the ephemeral message.
+  # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
+  # @param input_message_content [TD::Types::InputMessageContent] New content of the message; pass null to edit only
+  #   reply markup.
+  #   Must be one of the following types: inputMessageText, inputMessageAnimation, inputMessageAudio,
+  #   inputMessageDocument, inputMessagePhoto, inputMessageRichMessage, inputMessageSticker, inputMessageVideo,
+  #   inputMessageVideoNote, or inputMessageVoiceNote.
+  # @return [TD::Types::Ok]
+  def edit_ephemeral_message(chat_id:, receiver_user_id:, ephemeral_message_id:, reply_markup:, input_message_content:)
+    broadcast('@type'                 => 'editEphemeralMessage',
+              'chat_id'               => chat_id,
+              'receiver_user_id'      => receiver_user_id,
+              'ephemeral_message_id'  => ephemeral_message_id,
+              'reply_markup'          => reply_markup,
+              'input_message_content' => input_message_content)
+  end
+  
+  # Edits the caption and reply markup of an ephemeral message sent by the bot; for bots only.
+  #
+  # @param chat_id [Integer] The chat the message belongs to.
+  # @param receiver_user_id [Integer] Identifier of the user who received the message.
+  # @param ephemeral_message_id [Integer] Identifier of the ephemeral message.
+  # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
+  # @param caption [TD::Types::FormattedText] New message content caption; pass null to remove the caption;
+  #   0-getOption("message_caption_length_max") characters.
+  # @param show_caption_above_media [Boolean] Pass true to show the caption above the media; otherwise, the caption
+  #   will be shown below the media.
+  #   May be true only for animation, photo, and video messages.
+  # @return [TD::Types::Ok]
+  def edit_ephemeral_message_caption(chat_id:, receiver_user_id:, ephemeral_message_id:, reply_markup:, caption:,
+                                     show_caption_above_media:)
+    broadcast('@type'                    => 'editEphemeralMessageCaption',
+              'chat_id'                  => chat_id,
+              'receiver_user_id'         => receiver_user_id,
+              'ephemeral_message_id'     => ephemeral_message_id,
+              'reply_markup'             => reply_markup,
+              'caption'                  => caption,
+              'show_caption_above_media' => show_caption_above_media)
+  end
+  
+  # Edits the title and icon of a topic in a forum supergroup chat or a chat with a bot with topics; for supergroup
+  #   chats, requires can_manage_topics administrator right unless the user is the creator of the topic.
   #
   # @param chat_id [Integer] Identifier of the chat.
   # @param forum_topic_id [Integer] Forum topic identifier.
   # @param name [TD::Types::String, nil] New name of the topic; 0-128 characters.
   #   If empty, the previous topic name is kept.
   # @param edit_icon_custom_emoji [Boolean] Pass true to edit the icon of the topic.
-  #   Icon of the General topic can't be edited.
-  # @param icon_custom_emoji_id [Integer] Identifier of the new custom emoji for topic icon; pass 0 to remove the
+  #   The icon of the General topic can't be edited.
+  # @param icon_custom_emoji_id [Integer] Identifier of the new custom emoji for the topic icon; pass 0 to remove the
   #   custom emoji.
   #   Ignored if edit_icon_custom_emoji is false.
-  #   Telegram Premium users can use any custom emoji, other users can use only a custom emoji returned by
+  #   Telegram Premium users can use any custom emoji; other users can use only a custom emoji returned by
   #   getForumTopicDefaultIcons.
   # @return [TD::Types::Ok]
   def edit_forum_topic(chat_id:, forum_topic_id:, name: nil, edit_icon_custom_emoji:, icon_custom_emoji_id:)
@@ -2785,7 +3295,7 @@ module TD::ClientMethods
   #
   # @param inline_message_id [TD::Types::String] Inline message identifier.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
-  # @param caption [TD::Types::FormattedText] New message content caption; pass null to remove caption;
+  # @param caption [TD::Types::FormattedText] New message content caption; pass null to remove the caption;
   #   0-getOption("message_caption_length_max") characters.
   # @param show_caption_above_media [Boolean] Pass true to show the caption above the media; otherwise, the caption
   #   will be shown below the media.
@@ -2815,14 +3325,14 @@ module TD::ClientMethods
               'location'          => location)
   end
   
-  # Edits the media content of a message with a text, an animation, an audio, a document, a photo or a video in an
+  # Edits the media content of a message with a text, an animation, an audio, a document, a photo, or a video in an
   #   inline message sent via a bot; for bots only.
   #
   # @param inline_message_id [TD::Types::String] Inline message identifier.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none; for bots only.
   # @param input_message_content [TD::Types::InputMessageContent] New content of the message.
   #   Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageDocument,
-  #   {TD::Types::InputMessageContent::Photo} or inputMessageVideo.
+  #   inputMessagePhoto, or inputMessageVideo.
   # @return [TD::Types::Ok]
   def edit_inline_message_media(inline_message_id:, reply_markup:, input_message_content:)
     broadcast('@type'                 => 'editInlineMessageMedia',
@@ -2842,18 +3352,37 @@ module TD::ClientMethods
               'reply_markup'      => reply_markup)
   end
   
-  # Edits the text of an inline text or game message sent via a bot; for bots only.
+  # Edits the text of an inline text or game message sent via the bot; for bots only.
   #
   # @param inline_message_id [TD::Types::String] Inline message identifier.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
   # @param input_message_content [TD::Types::InputMessageContent] New text content of the message.
-  #   Must be of type {TD::Types::InputMessageContent::Text} or inputMessageRichMessage.
+  #   Must be of the type {TD::Types::InputMessageContent::Text} or inputMessageRichMessage; file upload isn't
+  #   supported.
   # @return [TD::Types::Ok]
   def edit_inline_message_text(inline_message_id:, reply_markup:, input_message_content:)
     broadcast('@type'                 => 'editInlineMessageText',
               'inline_message_id'     => inline_message_id,
               'reply_markup'          => reply_markup,
               'input_message_content' => input_message_content)
+  end
+  
+  # Edits data of a widget in an inline message sent via the bot; for bots only.
+  #
+  # @param inline_message_id [TD::Types::String] Inline message identifier.
+  # @param edit_public_data [Boolean] Pass true to edit public data of the widget.
+  # @param public_data [TD::Types::String] New public data of the widget; ignored if edit_public_data is false.
+  # @param edit_chat_data [Boolean] Pass true to edit data of the widget that is specific to the chat.
+  # @param chat_data [TD::Types::String] New data of the widget that is specific to the chat; ignored if edit_chat_data
+  #   is false.
+  # @return [TD::Types::Ok]
+  def edit_inline_message_widget_data(inline_message_id:, edit_public_data:, public_data:, edit_chat_data:, chat_data:)
+    broadcast('@type'             => 'editInlineMessageWidgetData',
+              'inline_message_id' => inline_message_id,
+              'edit_public_data'  => edit_public_data,
+              'public_data'       => public_data,
+              'edit_chat_data'    => edit_chat_data,
+              'chat_data'         => chat_data)
   end
   
   # Edits the message content caption.
@@ -2864,7 +3393,7 @@ module TD::ClientMethods
   #   Use messageProperties.can_be_edited to check whether the message can be edited.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none; for bots only.
   # @param caption [TD::Types::FormattedText] New message content caption; 0-getOption("message_caption_length_max")
-  #   characters; pass null to remove caption.
+  #   characters; pass null to remove the caption.
   # @param show_caption_above_media [Boolean] Pass true to show the caption above the media; otherwise, the caption
   #   will be shown below the media.
   #   May be true only for animation, photo, and video messages.
@@ -2917,10 +3446,10 @@ module TD::ClientMethods
               'location'     => location)
   end
   
-  # Edits the media content of a message, including message caption.
+  # Edits the media content of a message, including the message caption.
   # If only the caption needs to be edited, use editMessageCaption instead.
-  # The type of message content in an album can't be changed with exception of replacing a photo with a video or vice
-  #   versa.
+  # The type of message content in an album can't be changed with the exception of replacing a photo with a video or
+  #   vice versa.
   # Returns the edited message after the edit is completed on the server side.
   #
   # @param chat_id [Integer] The chat the message belongs to.
@@ -2929,7 +3458,7 @@ module TD::ClientMethods
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none; for bots only.
   # @param input_message_content [TD::Types::InputMessageContent] New content of the message.
   #   Must be one of the following types: inputMessageAnimation, inputMessageAudio, inputMessageDocument,
-  #   {TD::Types::InputMessageContent::Photo} or inputMessageVideo.
+  #   inputMessagePhoto, or inputMessageVideo.
   # @return [TD::Types::Message]
   def edit_message_media(chat_id:, message_id:, reply_markup:, input_message_content:)
     broadcast('@type'                 => 'editMessageMedia',
@@ -2955,7 +3484,7 @@ module TD::ClientMethods
   end
   
   # Edits the time when a scheduled message will be sent.
-  # Scheduling state of all messages in the same album or forwarded together with the message will be also changed.
+  # The scheduling state of all messages in the same album or forwarded together with the message will also be changed.
   #
   # @param chat_id [Integer] The chat the message belongs to.
   # @param message_id [Integer] Identifier of the message.
@@ -2971,7 +3500,7 @@ module TD::ClientMethods
               'scheduling_state' => scheduling_state)
   end
   
-  # Edits the text of a message (or a text of a game message).
+  # Edits the text of a message (or the text of a game message).
   # Returns the edited message after the edit is completed on the server side.
   #
   # @param chat_id [Integer] The chat the message belongs to.
@@ -2979,7 +3508,7 @@ module TD::ClientMethods
   #   Use messageProperties.can_be_edited to check whether the message can be edited.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none; for bots only.
   # @param input_message_content [TD::Types::InputMessageContent] New text content of the message.
-  #   Must be of type {TD::Types::InputMessageContent::Text} or inputMessageRichMessage.
+  #   Must be of the type {TD::Types::InputMessageContent::Text} or inputMessageRichMessage.
   # @return [TD::Types::Message]
   def edit_message_text(chat_id:, message_id:, reply_markup:, input_message_content:)
     broadcast('@type'                 => 'editMessageText',
@@ -2987,6 +3516,26 @@ module TD::ClientMethods
               'message_id'            => message_id,
               'reply_markup'          => reply_markup,
               'input_message_content' => input_message_content)
+  end
+  
+  # Edits data of a widget sent by the bot; for bots only.
+  #
+  # @param chat_id [Integer] The chat the message belongs to.
+  # @param message_id [Integer] Identifier of the widget message.
+  # @param edit_public_data [Boolean] Pass true to edit public data of the widget.
+  # @param public_data [TD::Types::String] New public data of the widget; ignored if edit_public_data is false.
+  # @param edit_chat_data [Boolean] Pass true to edit data of the widget that is specific to the chat.
+  # @param chat_data [TD::Types::String] New data of the widget that is specific to the chat; ignored if edit_chat_data
+  #   is false.
+  # @return [TD::Types::Ok]
+  def edit_message_widget_data(chat_id:, message_id:, edit_public_data:, public_data:, edit_chat_data:, chat_data:)
+    broadcast('@type'            => 'editMessageWidgetData',
+              'chat_id'          => chat_id,
+              'message_id'       => message_id,
+              'edit_public_data' => edit_public_data,
+              'public_data'      => public_data,
+              'edit_chat_data'   => edit_chat_data,
+              'chat_data'        => chat_data)
   end
   
   # Edits an existing proxy server for network requests.
@@ -3005,12 +3554,12 @@ module TD::ClientMethods
               'comment'  => comment)
   end
   
-  # Asynchronously edits the text, media or caption of a quick reply message.
+  # Asynchronously edits the text, media, or caption of a quick reply message.
   # Use quickReplyMessage.can_be_edited to check whether a message can be edited.
-  # Media message can be edited only to a media message.
+  # A media message can be edited only to a media message.
   # Checklist messages can be edited only to a checklist message.
-  # The type of message content in an album can't be changed with exception of replacing a photo with a video or vice
-  #   versa.
+  # The type of message content in an album can't be changed with the exception of replacing a photo with a video or
+  #   vice versa.
   #
   # @param shortcut_id [Integer] Unique identifier of the quick reply shortcut with the message.
   # @param message_id [Integer] Identifier of the message.
@@ -3025,7 +3574,7 @@ module TD::ClientMethods
               'input_message_content' => input_message_content)
   end
   
-  # Cancels or re-enables Telegram Star subscription.
+  # Cancels or re-enables a Telegram Star subscription.
   #
   # @param subscription_id [TD::Types::String] Identifier of the subscription to change.
   # @param is_canceled [Boolean] New value of is_canceled.
@@ -3036,15 +3585,15 @@ module TD::ClientMethods
               'is_canceled'     => is_canceled)
   end
   
-  # Changes content and caption of a story.
+  # Changes the content and caption of a story.
   # Can be called only if story.can_be_edited == true.
   #
   # @param story_poster_chat_id [Integer] Identifier of the chat that posted the story.
   # @param story_id [Integer] Identifier of the story to edit.
   # @param content [TD::Types::InputStoryContent] New content of the story; pass null to keep the current content.
-  # @param areas [TD::Types::InputStoryAreas] New clickable rectangle areas to be shown on the story media; pass null
+  # @param areas [TD::Types::InputStoryAreas] New clickable rectangular areas to be shown on the story media; pass null
   #   to keep the current areas.
-  #   Areas can't be edited if story content isn't changed.
+  #   Areas can't be edited if the story content isn't changed.
   # @param caption [TD::Types::FormattedText] New story caption; pass null to keep the current caption.
   # @return [TD::Types::Ok]
   def edit_story(story_poster_chat_id:, story_id:, content:, areas:, caption:)
@@ -3056,18 +3605,33 @@ module TD::ClientMethods
               'caption'              => caption)
   end
   
-  # Changes cover of a video story.
+  # Changes the cover of a video story.
   # Can be called only if story.can_be_edited == true and the story isn't being edited now.
   #
   # @param story_poster_chat_id [Integer] Identifier of the chat that posted the story.
   # @param story_id [Integer] Identifier of the story to edit.
-  # @param cover_frame_timestamp [Float] New timestamp of the frame, which will be used as video thumbnail.
+  # @param cover_frame_timestamp [Float] New timestamp of the frame that will be used as the video thumbnail.
   # @return [TD::Types::Ok]
   def edit_story_cover(story_poster_chat_id:, story_id:, cover_frame_timestamp:)
     broadcast('@type'                 => 'editStoryCover',
               'story_poster_chat_id'  => story_poster_chat_id,
               'story_id'              => story_id,
               'cover_frame_timestamp' => cover_frame_timestamp)
+  end
+  
+  # Changes the music attached to a story.
+  # Can be called only if story.can_be_edited == true and the story isn't being edited now.
+  #
+  # @param story_poster_chat_id [Integer] Identifier of the chat that posted the story.
+  # @param story_id [Integer] Identifier of the story to edit.
+  # @param music [TD::Types::InputAudio] The new music; pass null to remove music from the story.
+  #   The music can be up to 60 seconds long.
+  # @return [TD::Types::Ok]
+  def edit_story_music(story_poster_chat_id:, story_id:, music:)
+    broadcast('@type'                => 'editStoryMusic',
+              'story_poster_chat_id' => story_poster_chat_id,
+              'story_id'             => story_id,
+              'music'                => music)
   end
   
   # Edits a custom text composition style that was created by the current user.
@@ -3089,7 +3653,7 @@ module TD::ClientMethods
               'show_creator'    => show_creator)
   end
   
-  # Cancels or re-enables Telegram Star subscription for a user; for bots only.
+  # Cancels or re-enables a Telegram Star subscription for a user; for bots only.
   #
   # @param user_id [Integer] User identifier.
   # @param telegram_payment_charge_id [TD::Types::String] Telegram payment identifier of the subscription.
@@ -3100,6 +3664,20 @@ module TD::ClientMethods
               'user_id'                    => user_id,
               'telegram_payment_charge_id' => telegram_payment_charge_id,
               'is_canceled'                => is_canceled)
+  end
+  
+  # Edits public data of a shared widget created by the bot; for bots only.
+  #
+  # @param widget_id [Integer] Identifier of the shared widget.
+  # @param public_data [TD::Types::String] New public data of the widget.
+  # @param cache_time [Integer] Time during which the public data can be cached, in seconds; 5-3600.
+  #   Pass 0 to keep the current value, which is 30 by default.
+  # @return [TD::Types::Ok]
+  def edit_widget_data(widget_id:, public_data:, cache_time:)
+    broadcast('@type'       => 'editWidgetData',
+              'widget_id'   => widget_id,
+              'public_data' => public_data,
+              'cache_time'  => cache_time)
   end
   
   # Enables a proxy.
@@ -3113,13 +3691,27 @@ module TD::ClientMethods
               'proxy_id' => proxy_id)
   end
   
-  # Encrypts group call data before sending them over network using tgcalls.
+  # Enables backup of the TON wallet of the user.
+  # Works only if tonWalletState.can_enable_backup is true.
+  #
+  # @param secret_phrase [TD::Types::String] The secret phrase of the user's TON wallet as a space-separated list of
+  #   words.
+  # @param proof [TD::Types::TonWalletOwnershipProof] Proof of the TON wallet ownership; use
+  #   getTonWalletOwnershipProofChallenge to get a challenge for the proof.
+  # @return [TD::Types::Ok]
+  def enable_ton_wallet_backup(secret_phrase:, proof:)
+    broadcast('@type'         => 'enableTonWalletBackup',
+              'secret_phrase' => secret_phrase,
+              'proof'         => proof)
+  end
+  
+  # Encrypts group call data before sending it over the network using tgcalls.
   #
   # @param group_call_id [Integer] Group call identifier.
   #   The call must not be a video chat.
   # @param data_channel [TD::Types::GroupCallDataChannel] Data channel for which data is encrypted.
   # @param data [String] Data to encrypt.
-  # @param unencrypted_prefix_size [Integer] Size of data prefix that must be kept unencrypted.
+  # @param unencrypted_prefix_size [Integer] Size of the data prefix that must be kept unencrypted.
   # @return [TD::Types::Data]
   def encrypt_group_call_data(group_call_id:, data_channel:, data:, unencrypted_prefix_size:)
     broadcast('@type'                   => 'encryptGroupCallData',
@@ -3170,6 +3762,41 @@ module TD::ClientMethods
               'error'         => error)
   end
   
+  # Fixes a rich message with text received as a result of speech recognition using an AI model by correcting
+  #   recognition errors and adding punctuation.
+  # May return an error with a message "AICOMPOSE_FLOOD_PREMIUM" if Telegram Premium is required to send further
+  #   requests.
+  #
+  # @param message [TD::Types::InputRichMessage] The message with the recognized text.
+  # @return [TD::Types::RichMessage]
+  def fix_recognized_rich_message_with_ai(message:)
+    broadcast('@type'   => 'fixRecognizedRichMessageWithAi',
+              'message' => message)
+  end
+  
+  # Fixes text received as a result of speech recognition using an AI model by correcting recognition errors and adding
+  #   punctuation; must not be used in secret chats.
+  # May return an error with a message "AICOMPOSE_FLOOD_PREMIUM" if Telegram Premium is required to send further
+  #   requests.
+  #
+  # @param text [TD::Types::FormattedText] The recognized text.
+  # @return [TD::Types::FormattedText]
+  def fix_recognized_text_with_ai(text:)
+    broadcast('@type' => 'fixRecognizedTextWithAi',
+              'text'  => text)
+  end
+  
+  # Fixes a rich message using an AI model.
+  # May return an error with a message "AICOMPOSE_FLOOD_PREMIUM" if Telegram Premium is required to send further
+  #   requests.
+  #
+  # @param message [TD::Types::InputRichMessage] The original message.
+  # @return [TD::Types::RichMessage]
+  def fix_rich_message_with_ai(message:)
+    broadcast('@type'   => 'fixRichMessageWithAi',
+              'message' => message)
+  end
+  
   # Fixes text using an AI model; must not be used in secret chats.
   # May return an error with a message "AICOMPOSE_FLOOD_PREMIUM" if Telegram Premium is required to send further
   #   requests.
@@ -3195,7 +3822,7 @@ module TD::ClientMethods
   #   A message can be forwarded only if messageProperties.can_be_forwarded.
   # @param options [TD::Types::MessageSendOptions] Options to be used to send the messages; pass null to use default
   #   options.
-  # @param send_copy [Boolean] Pass true to copy content of the messages without reference to the original sender.
+  # @param send_copy [Boolean] Pass true to copy the content of the messages without reference to the original sender.
   #   Always true if the messages are forwarded to a secret chat or are local.
   #   Use messageProperties.can_be_copied and messageProperties.can_be_copied_to_secret_chat to check whether the
   #   message is suitable.
@@ -3228,6 +3855,15 @@ module TD::ClientMethods
     broadcast('@type' => 'getActiveSessions')
   end
   
+  # Returns information about a TON wallet with the given address; can be used only if getOption("can_use_ton_wallet").
+  #
+  # @param address [TD::Types::String] Address on the TON blockchain.
+  # @return [TD::Types::UserTonWalletAddress]
+  def get_address_ton_wallet(address:)
+    broadcast('@type'   => 'getAddressTonWallet',
+              'address' => address)
+  end
+  
   # Returns all available Telegram Passport elements.
   #
   # @param password [TD::Types::String] The 2-step verification password of the current user.
@@ -3237,14 +3873,13 @@ module TD::ClientMethods
               'password' => password)
   end
   
-  # Returns unique emoji that correspond to stickers to be found by the getStickers(sticker_type, query, 1000000,
-  #   chat_id).
+  # Returns unique emoji that correspond to stickers to be found by getStickers(sticker_type, query, 1000000, chat_id).
   #
   # @param sticker_type [TD::Types::StickerType] Type of the stickers to search for.
   # @param query [TD::Types::String] Search query.
   # @param chat_id [Integer] Chat identifier for which to find stickers.
-  # @param return_only_main_emoji [Boolean] Pass true if only main emoji for each found sticker must be included in the
-  #   result.
+  # @param return_only_main_emoji [Boolean] Pass true if only the main emoji for each found sticker must be included in
+  #   the result.
   # @return [TD::Types::Emojis]
   def get_all_sticker_emojis(sticker_type:, query:, chat_id:, return_only_main_emoji:)
     broadcast('@type'                  => 'getAllStickerEmojis',
@@ -3264,7 +3899,7 @@ module TD::ClientMethods
               'emoji' => emoji)
   end
   
-  # Returns application config, provided by the server.
+  # Returns the application config provided by the server.
   # Can be called before authorization.
   #
   # @return [TD::Types::JsonValue]
@@ -3272,15 +3907,15 @@ module TD::ClientMethods
     broadcast('@type' => 'getApplicationConfig')
   end
   
-  # Returns the link for downloading official Telegram application to be used when the current user invites friends to
-  #   Telegram.
+  # Returns the link for downloading the official Telegram application to be used when the current user invites friends
+  #   to Telegram.
   #
   # @return [TD::Types::HttpUrl]
   def get_application_download_link
     broadcast('@type' => 'getApplicationDownloadLink')
   end
   
-  # Returns settings for automatic moving of chats to and from the Archive chat lists.
+  # Returns settings for automatic moving of chats to and from the Archive chat list.
   #
   # @return [TD::Types::ArchiveChatListSettings]
   def get_archive_chat_list_settings
@@ -3311,7 +3946,7 @@ module TD::ClientMethods
               'file_id' => file_id)
   end
   
-  # Returns information about a bot that can be added to attachment or side menu.
+  # Returns information about a bot that can be added to the attachment or side menu.
   #
   # @param bot_user_id [Integer] Bot's user identifier.
   # @return [TD::Types::AttachmentMenuBot]
@@ -3320,7 +3955,7 @@ module TD::ClientMethods
               'bot_user_id' => bot_user_id)
   end
   
-  # Returns parameters for authentication using a passkey as JSON-serialized string.
+  # Returns parameters for authentication using a passkey as a JSON-serialized string.
   #
   # @return [TD::Types::Text]
   def get_authentication_passkey_parameters
@@ -3479,7 +4114,31 @@ module TD::ClientMethods
               'language_code' => language_code)
   end
   
-  # Returns approximate number of bots similar to the given bot.
+  # Returns the current public data of the profile widget of a bot.
+  # Must be called only if the widget is visible on the screen and asked to poll its public data.
+  #
+  # @param bot_user_id [Integer] Identifier of the bot.
+  # @return [TD::Types::WidgetPublicData]
+  def get_bot_profile_widget_public_data(bot_user_id:)
+    broadcast('@type'       => 'getBotProfileWidgetPublicData',
+              'bot_user_id' => bot_user_id)
+  end
+  
+  # Sends a profile widget query to a bot and returns an answer.
+  # Returns an error with code 502 if the bot fails to answer the query before the query timeout expires.
+  #
+  # @param bot_user_id [Integer] Identifier of the bot.
+  # @param query_type [TD::Types::WidgetQueryType] Type of the query.
+  # @param data [String] Data of the query.
+  # @return [TD::Types::WidgetQueryAnswer]
+  def get_bot_profile_widget_query_answer(bot_user_id:, query_type:, data:)
+    broadcast('@type'       => 'getBotProfileWidgetQueryAnswer',
+              'bot_user_id' => bot_user_id,
+              'query_type'  => query_type,
+              'data'        => data)
+  end
+  
+  # Returns the approximate number of bots similar to the given bot.
   #
   # @param bot_user_id [Integer] User identifier of the target bot.
   # @param return_local [Boolean] Pass true to get the number of bots without sending network requests, or -1 if the
@@ -3502,7 +4161,7 @@ module TD::ClientMethods
   
   # Returns the Telegram Star amount owned by a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection.
   # @return [TD::Types::StarAmount]
   def get_business_account_star_amount(business_connection_id:)
     broadcast('@type'                  => 'getBusinessAccountStarAmount',
@@ -3542,7 +4201,7 @@ module TD::ClientMethods
               'connection_id' => connection_id)
   end
   
-  # Returns information about features, available to Business users.
+  # Returns information about features available to Business users.
   #
   # @param source [TD::Types::BusinessFeature] Source of the request; pass null if the method is called from settings
   #   or some non-standard source.
@@ -3550,6 +4209,15 @@ module TD::ClientMethods
   def get_business_features(source:)
     broadcast('@type'  => 'getBusinessFeatures',
               'source' => source)
+  end
+  
+  # Returns a model for recovery of lost packets in calls.
+  #
+  # @param version [Integer] Version of the model supported by the application; currently, 1 can be passed.
+  # @return [TD::Types::CallPacketRecoveryModel]
+  def get_call_packet_recovery_model(version:)
+    broadcast('@type'   => 'getCallPacketRecoveryModel',
+              'version' => version)
   end
   
   # Sends a callback query to a bot and returns an answer.
@@ -3610,7 +4278,7 @@ module TD::ClientMethods
   
   # Returns the list of all stories posted by the given chat; requires can_edit_stories administrator right in the
   #   chat.
-  # The stories are returned in reverse chronological order (i.e., in order of decreasing story_id).
+  # The stories are returned in reverse chronological order (i.e., in order of decreasing story.id).
   # For optimal performance, the number of returned stories is chosen by TDLib.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -3627,7 +4295,7 @@ module TD::ClientMethods
               'limit'         => limit)
   end
   
-  # Returns the list of message sender identifiers, which can be used to send messages in a chat.
+  # Returns the list of message sender identifiers that can be used to send messages in a chat.
   #
   # @param chat_id [Integer] Chat identifier.
   # @return [TD::Types::ChatMessageSenders]
@@ -3636,7 +4304,7 @@ module TD::ClientMethods
               'chat_id' => chat_id)
   end
   
-  # Returns the list of message sender identifiers, which can be used to send a paid reaction in a chat.
+  # Returns the list of message sender identifiers that can be used to send a paid reaction in a chat.
   #
   # @param chat_id [Integer] Chat identifier.
   # @return [TD::Types::MessageSenders]
@@ -3702,7 +4370,7 @@ module TD::ClientMethods
   # @param chat_id [Integer] Identifier of the chat.
   # @param only_gift_codes [Boolean] Pass true to receive only boosts received from gift codes and giveaways created by
   #   the chat.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of boosts to be returned; up to 100.
   #   For optimal performance, the number of returned boosts can be smaller than the specified limit.
@@ -3716,9 +4384,9 @@ module TD::ClientMethods
   end
   
   # Returns a list of service actions taken by chat members and administrators in the last 48 hours.
-  # Available only for supergroups and channels.
+  # Available only in supergroups and channels.
   # Requires administrator rights.
-  # Returns results in reverse chronological order (i.e., in order of decreasing event_id).
+  # Returns results in reverse chronological order (i.e., in order of decreasing chatEvent.id).
   #
   # @param chat_id [Integer] Chat identifier.
   # @param query [TD::Types::String] Search query by which to filter events.
@@ -3749,7 +4417,7 @@ module TD::ClientMethods
               'chat_folder_id' => chat_folder_id)
   end
   
-  # Returns approximate number of chats in a being created chat folder.
+  # Returns the approximate number of chats in a chat folder being created.
   # Main and archive chat lists must be fully preloaded for this function to work correctly.
   #
   # @param folder [TD::Types::ChatFolder] The new chat folder.
@@ -3759,7 +4427,7 @@ module TD::ClientMethods
               'folder' => folder)
   end
   
-  # Returns identifiers of pinned or always included chats from a chat folder, which are suggested to be left when the
+  # Returns identifiers of pinned or always included chats from a chat folder that are suggested to be left when the
   #   chat folder is deleted.
   #
   # @param chat_folder_id [Integer] Chat folder identifier.
@@ -3769,7 +4437,7 @@ module TD::ClientMethods
               'chat_folder_id' => chat_folder_id)
   end
   
-  # Returns default icon name for a folder.
+  # Returns the default icon name for a folder.
   # Can be called synchronously.
   #
   # @param folder [TD::Types::ChatFolder] Chat folder.
@@ -3800,7 +4468,7 @@ module TD::ClientMethods
   end
   
   # Returns messages in a chat.
-  # The messages are returned in reverse chronological order (i.e., in order of decreasing message_id).
+  # The messages are returned in reverse chronological order (i.e., in order of decreasing message.id).
   # For optimal performance, the number of returned messages is chosen by TDLib.
   # This is an offline method if only_local is true.
   #
@@ -3838,7 +4506,7 @@ module TD::ClientMethods
               'invite_link' => invite_link)
   end
   
-  # Returns the list of chat administrators with number of their invite links.
+  # Returns the list of chat administrators with the number of their invite links.
   # Requires owner privileges in the chat.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -3848,14 +4516,14 @@ module TD::ClientMethods
               'chat_id' => chat_id)
   end
   
-  # Returns chat members joined a chat via an invite link.
+  # Returns chat members who joined a chat via an invite link.
   # Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for
   #   other links.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param invite_link [TD::Types::String] Invite link for which to return chat members.
   # @param only_with_expired_subscription [Boolean] Pass true if the link is a subscription link and only members with
-  #   expired subscription must be returned.
+  #   an expired subscription must be returned.
   # @param offset_member [TD::Types::ChatInviteLinkMember] A chat member from which to return next chat members; pass
   #   null to get results from the beginning.
   # @param limit [Integer] The maximum number of chat members to return; up to 100.
@@ -3869,17 +4537,17 @@ module TD::ClientMethods
               'limit'                          => limit)
   end
   
-  # Returns invite links for a chat created by specified administrator.
+  # Returns invite links for a chat created by the specified administrator.
   # Requires administrator privileges and can_invite_users right in the chat to get own links and owner privileges to
   #   get other links.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param creator_user_id [Integer] User identifier of a chat administrator.
-  #   Must be an identifier of the current user for non-owner.
-  # @param is_revoked [Boolean] Pass true if revoked links needs to be returned instead of active or expired.
+  #   Must be an identifier of the current user for non-owners.
+  # @param is_revoked [Boolean] Pass true if revoked links need to be returned instead of active or expired.
   # @param offset_date [Integer] Creation date of an invite link starting after which to return invite links; use 0 to
   #   get results from the beginning.
-  # @param offset_invite_link [TD::Types::String] Invite link starting after which to return invite links; use empty
+  # @param offset_invite_link [TD::Types::String] Invite link starting after which to return invite links; use an empty
   #   string to get results from the beginning.
   # @param limit [Integer] The maximum number of invite links to return; up to 100.
   # @return [TD::Types::ChatInviteLinks]
@@ -3900,8 +4568,8 @@ module TD::ClientMethods
   #   If empty, all join requests will be returned.
   #   Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for
   #   other links.
-  # @param query [TD::Types::String] A query to search for in the first names, last names and usernames of the users to
-  #   return.
+  # @param query [TD::Types::String] A query to search for in the first names, last names, and usernames of the users
+  #   to return.
   # @param offset_request [TD::Types::ChatJoinRequest] A chat join request from which to return next requests; pass
   #   null to get results from the beginning.
   # @param limit [Integer] The maximum number of requests to join the chat to return.
@@ -3937,7 +4605,7 @@ module TD::ClientMethods
   end
   
   # Returns the last message sent in a chat no later than the specified date.
-  # Returns a 404 error if such message doesn't exist.
+  # Returns a 404 error if such a message doesn't exist.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param date [Integer] Point in time (Unix timestamp) relative to which to search for messages.
@@ -3950,12 +4618,12 @@ module TD::ClientMethods
   
   # Returns information about the next messages of the specified type in the chat split by days.
   # Returns the results in reverse chronological order.
-  # Can return partial result for the last returned day.
-  # Behavior of this method depends on the value of the option "utc_time_offset".
+  # Can return a partial result for the last returned day.
+  # The behavior of this method depends on the value of the option "utc_time_offset".
   #
   # @param chat_id [Integer] Identifier of the chat in which to return information about messages.
-  # @param topic_id [TD::Types::MessageTopic] Pass topic identifier to get the result only in specific topic; pass null
-  #   to get the result in all topics; forum topics and message threads aren't supported.
+  # @param topic_id [TD::Types::MessageTopic] Pass a topic identifier to get the result only in a specific topic; pass
+  #   null to get the result in all topics; forum topics and message threads aren't supported.
   # @param filter [TD::Types::SearchMessagesFilter] Filter for message content.
   #   Filters searchMessagesFilterEmpty, searchMessagesFilterMention, searchMessagesFilterUnreadMention,
   #   searchMessagesFilterUnreadReaction, and {TD::Types::SearchMessagesFilter::UnreadPollVote} are unsupported in this
@@ -3971,11 +4639,11 @@ module TD::ClientMethods
               'from_message_id' => from_message_id)
   end
   
-  # Returns approximate number of messages of the specified type in the chat or its topic.
+  # Returns the approximate number of messages of the specified type in the chat or its topic.
   #
   # @param chat_id [Integer] Identifier of the chat in which to count messages.
-  # @param topic_id [TD::Types::MessageTopic] Pass topic identifier to get number of messages only in specific topic;
-  #   pass null to get number of messages in all topics; message threads aren't supported.
+  # @param topic_id [TD::Types::MessageTopic] Pass a topic identifier to get the number of messages only in a specific
+  #   topic; pass null to get the number of messages in all topics; message threads aren't supported.
   # @param filter [TD::Types::SearchMessagesFilter] Filter for message content;
   #   {TD::Types::SearchMessagesFilter::Empty} is unsupported in this function.
   # @param return_local [Boolean] Pass true to get the number of messages without sending network requests, or -1 if
@@ -3989,13 +4657,31 @@ module TD::ClientMethods
               'return_local' => return_local)
   end
   
-  # Returns approximate 1-based position of a message among messages, which can be found by the specified filter in the
-  #   chat and topic.
+  # Returns approximate numbers of messages of the specified types in the chat or its topic.
+  #
+  # @param chat_id [Integer] Identifier of the chat in which to count messages.
+  # @param topic_id [TD::Types::MessageTopic] Pass a topic identifier to get the numbers of messages only in a specific
+  #   topic; pass null to get the numbers of messages in all topics; message threads aren't supported.
+  # @param filters [Array<TD::Types::SearchMessagesFilter>] Filters for message content;
+  #   {TD::Types::SearchMessagesFilter::Empty} is unsupported in this function.
+  # @param return_local [Boolean] Pass true to get the numbers of messages without sending network requests; -1 is
+  #   returned for the numbers of messages, which are unknown locally.
+  # @return [TD::Types::ChatMessageCounts]
+  def get_chat_message_counts(chat_id:, topic_id:, filters:, return_local:)
+    broadcast('@type'        => 'getChatMessageCounts',
+              'chat_id'      => chat_id,
+              'topic_id'     => topic_id,
+              'filters'      => filters,
+              'return_local' => return_local)
+  end
+  
+  # Returns the approximate 1-based position of a message among messages that can be found by the specified filter in
+  #   the chat and topic.
   # Cannot be used in secret chats.
   #
-  # @param chat_id [Integer] Identifier of the chat in which to find message position.
-  # @param topic_id [TD::Types::MessageTopic] Pass topic identifier to get position among messages only in specific
-  #   topic; pass null to get position among all chat messages; message threads aren't supported.
+  # @param chat_id [Integer] Identifier of the chat in which to find the message position.
+  # @param topic_id [TD::Types::MessageTopic] Pass a topic identifier to get the position among messages only in a
+  #   specific topic; pass null to get the position among all chat messages; message threads aren't supported.
   # @param filter [TD::Types::SearchMessagesFilter] Filter for message content; searchMessagesFilterEmpty,
   #   searchMessagesFilterUnreadMention, searchMessagesFilterUnreadReaction, searchMessagesFilterUnreadPollVote, and
   #   {TD::Types::SearchMessagesFilter::FailedToSend} are unsupported in this function.
@@ -4023,7 +4709,7 @@ module TD::ClientMethods
   
   # Returns the user who will become the owner of the chat after 7 days if the current user does not return to the
   #   supergroup or channel during that period or immediately for basic groups; requires owner privileges in the chat.
-  # Available only for basic groups, supergroups, and channel chats.
+  # Available only in basic groups, supergroups, and channel chats.
   #
   # @param chat_id [Integer] Chat identifier.
   # @return [TD::Types::User]
@@ -4032,7 +4718,7 @@ module TD::ClientMethods
               'chat_id' => chat_id)
   end
   
-  # Returns information about a newest pinned message in the chat.
+  # Returns information about the newest pinned message in the chat.
   # Returns a 404 error if the message doesn't exist.
   #
   # @param chat_id [Integer] Identifier of the chat the message belongs to.
@@ -4042,9 +4728,9 @@ module TD::ClientMethods
               'chat_id' => chat_id)
   end
   
-  # Returns the list of stories that posted by the given chat to its chat page.
+  # Returns the list of stories that were posted by the given chat to its chat page.
   # If from_story_id == 0, then pinned stories are returned first.
-  # Then, stories are returned in reverse chronological order (i.e., in order of decreasing story_id).
+  # Then, stories are returned in reverse chronological order (i.e., in order of decreasing story.id).
   # For optimal performance, the number of returned stories is chosen by TDLib.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -4080,7 +4766,7 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Chat identifier.
   # @param offset [TD::Types::String] Offset of the first transaction to return as received from the previous request;
-  #   use empty string to get the first chunk of results.
+  #   use an empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of transactions to be returned; up to 100.
   # @return [TD::Types::ChatRevenueTransactions]
   def get_chat_revenue_transactions(chat_id:, offset:, limit:)
@@ -4105,7 +4791,7 @@ module TD::ClientMethods
   end
   
   # Returns all scheduled messages in a chat.
-  # The messages are returned in reverse chronological order (i.e., in order of decreasing message_id).
+  # The messages are returned in reverse chronological order (i.e., in order of decreasing message.id).
   #
   # @param chat_id [Integer] Chat identifier.
   # @return [TD::Types::Messages]
@@ -4114,7 +4800,7 @@ module TD::ClientMethods
               'chat_id' => chat_id)
   end
   
-  # Returns approximate number of chats similar to the given chat.
+  # Returns the approximate number of chats similar to the given chat.
   #
   # @param chat_id [Integer] Identifier of the target chat; must be an identifier of a channel chat.
   # @param return_local [Boolean] Pass true to get the number of chats without sending network requests, or -1 if the
@@ -4138,7 +4824,8 @@ module TD::ClientMethods
   # Returns sparse positions of messages of the specified type in the chat to be used for Shared Media scroll
   #   implementation.
   # Returns the results in reverse chronological order (i.e., in order of decreasing message_id).
-  # Cannot be used in secret chats or with searchMessagesFilterFailedToSend filter without an enabled message database.
+  # Cannot be used in secret chats or with the searchMessagesFilterFailedToSend filter without an enabled message
+  #   database.
   #
   # @param chat_id [Integer] Identifier of the chat in which to return information about message positions.
   # @param filter [TD::Types::SearchMessagesFilter] Filter for message content.
@@ -4147,7 +4834,7 @@ module TD::ClientMethods
   #   function.
   # @param from_message_id [Integer] The message identifier from which to return information about message positions.
   # @param limit [Integer] The expected number of message positions to be returned; 50-2000.
-  #   A smaller number of positions can be returned, if there are not enough appropriate messages.
+  #   A smaller number of positions can be returned if there are not enough appropriate messages.
   # @param saved_messages_topic_id [Integer] If not 0, only messages in the specified Saved Messages topic will be
   #   considered; pass 0 to consider all messages, or for chats other than Saved Messages.
   # @return [TD::Types::MessagePositions]
@@ -4192,7 +4879,7 @@ module TD::ClientMethods
   end
   
   # Returns interactions with a story posted in a chat.
-  # Can be used only if story is posted on behalf of a chat and the user is an administrator in the chat.
+  # Can be used only if the story is posted on behalf of a chat and the user is an administrator in the chat.
   #
   # @param story_poster_chat_id [Integer] The identifier of the poster of the story.
   # @param story_id [Integer] Story identifier.
@@ -4201,7 +4888,7 @@ module TD::ClientMethods
   #   {TD::Types::ReactionType::Paid} isn't supported.
   # @param prefer_forwards [Boolean] Pass true to get forwards and reposts first, then reactions, then other views;
   #   pass false to get interactions sorted just by interaction date.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of story interactions to return.
   # @return [TD::Types::StoryInteractions]
@@ -4275,10 +4962,72 @@ module TD::ClientMethods
               'language_code' => language_code)
   end
   
-  # Returns an affiliate program that was connected to the given affiliate by identifier of the bot that created the
-  #   program.
+  # Returns pending requests to add chats to a community.
+  # Administrators of the community with can_edit_chat_list administrator right receive all requests; other users
+  #   receive only requests sent by them.
   #
-  # @param affiliate [TD::Types::AffiliateType] The affiliate to which the affiliate program will be connected.
+  # @param community_id [Integer] Identifier of the community.
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
+  #   empty string to get the first chunk of results.
+  # @param limit [Integer] The maximum number of requests to return.
+  # @return [TD::Types::CommunityAddChatRequests]
+  def get_community_add_chat_requests(community_id:, offset:, limit:)
+    broadcast('@type'        => 'getCommunityAddChatRequests',
+              'community_id' => community_id,
+              'offset'       => offset,
+              'limit'        => limit)
+  end
+  
+  # Returns the list of administrators of a community; requires administrator privileges in the community.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @return [TD::Types::CommunityAdministrators]
+  def get_community_administrators(community_id:)
+    broadcast('@type'        => 'getCommunityAdministrators',
+              'community_id' => community_id)
+  end
+  
+  # Returns members banned in a community; requires can_ban_members administrator right in the community.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param query [TD::Types::String] Query to search for.
+  # @param offset [Integer] Number of members to skip.
+  # @param limit [Integer] The maximum number of members to be returned; up to 200.
+  # @return [TD::Types::CommunityBannedMembers]
+  def get_community_banned_members(community_id:, query:, offset:, limit:)
+    broadcast('@type'        => 'getCommunityBannedMembers',
+              'community_id' => community_id,
+              'query'        => query,
+              'offset'       => offset,
+              'limit'        => limit)
+  end
+  
+  # Returns full information about a community.
+  #
+  # @param community_id [Integer] Community identifier.
+  # @return [TD::Types::CommunityFullInfo]
+  def get_community_full_info(community_id:)
+    broadcast('@type'        => 'getCommunityFullInfo',
+              'community_id' => community_id)
+  end
+  
+  # Returns chats in a community that were joined by a member of the community; requires can_ban_members administrator
+  #   right in the community.
+  # Can be used to show chats that will be affected by the member ban.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param member_id [TD::Types::MessageSender] Identifier of the member.
+  # @return [TD::Types::CommunityMemberChats]
+  def get_community_member_chats(community_id:, member_id:)
+    broadcast('@type'        => 'getCommunityMemberChats',
+              'community_id' => community_id,
+              'member_id'    => member_id)
+  end
+  
+  # Returns an affiliate program that was connected to the given affiliate by the identifier of the bot that created
+  #   the program.
+  #
+  # @param affiliate [TD::Types::AffiliateType] The affiliate to which the affiliate program is connected.
   # @param bot_user_id [Integer] Identifier of the bot that created the program.
   # @return [TD::Types::ConnectedAffiliateProgram]
   def get_connected_affiliate_program(affiliate:, bot_user_id:)
@@ -4289,9 +5038,9 @@ module TD::ClientMethods
   
   # Returns affiliate programs that were connected to the given affiliate.
   #
-  # @param affiliate [TD::Types::AffiliateType] The affiliate to which the affiliate program were connected.
+  # @param affiliate [TD::Types::AffiliateType] The affiliate to which the affiliate programs were connected.
   # @param offset [TD::Types::String] Offset of the first affiliate program to return as received from the previous
-  #   request; use empty string to get the first chunk of results.
+  #   request; use an empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of affiliate programs to return.
   # @return [TD::Types::ConnectedAffiliatePrograms]
   def get_connected_affiliate_programs(affiliate:, offset:, limit:)
@@ -4301,7 +5050,7 @@ module TD::ClientMethods
               'limit'     => limit)
   end
   
-  # Returns all website where the current user used Telegram to log in.
+  # Returns all websites where the current user used Telegram to log in.
   #
   # @return [TD::Types::ConnectedWebsites]
   def get_connected_websites
@@ -4334,7 +5083,7 @@ module TD::ClientMethods
   end
   
   # Uses the current IP address to find the current country.
-  # Returns two-letter ISO 3166-1 alpha-2 country code.
+  # Returns a two-letter ISO 3166-1 alpha-2 country code.
   # Can be called before authorization.
   #
   # @return [TD::Types::Text]
@@ -4342,7 +5091,7 @@ module TD::ClientMethods
     broadcast('@type' => 'getCountryCode')
   end
   
-  # Returns an emoji for the given country.
+  # Returns an emoji for the flag of the given country.
   # Returns an empty string on failure.
   # Can be called synchronously.
   #
@@ -4362,8 +5111,15 @@ module TD::ClientMethods
               'type'  => type)
   end
   
-  # Returns all updates needed to restore current TDLib state, i.e.
-  # all actual updateAuthorizationState/updateUser/updateNewChat and others.
+  # Returns exchange rates of currencies to USD.
+  #
+  # @return [TD::Types::CurrencyExchangeRates]
+  def get_currency_exchange_rates
+    broadcast('@type' => 'getCurrencyExchangeRates')
+  end
+  
+  # Returns all updates needed to restore the current TDLib state, i.e., all actual
+  #   updateAuthorizationState/updateUser/updateNewChat and others.
   # This is especially useful if TDLib is run in a separate process.
   # Can be called before initialization.
   #
@@ -4419,7 +5175,7 @@ module TD::ClientMethods
               'link'  => link)
   end
   
-  # Returns default list of custom emoji stickers for reply background.
+  # Returns the default list of custom emoji stickers for reply background.
   #
   # @return [TD::Types::Stickers]
   def get_default_background_custom_emoji_stickers
@@ -4433,7 +5189,7 @@ module TD::ClientMethods
     broadcast('@type' => 'getDefaultChatEmojiStatuses')
   end
   
-  # Returns default list of custom emoji stickers for placing on a chat photo.
+  # Returns the default list of custom emoji stickers for placing on a chat photo.
   #
   # @return [TD::Types::Stickers]
   def get_default_chat_photo_custom_emoji_stickers
@@ -4447,14 +5203,14 @@ module TD::ClientMethods
     broadcast('@type' => 'getDefaultEmojiStatuses')
   end
   
-  # Returns default message auto-delete time setting for new chats.
+  # Returns the default message auto-delete time setting for new chats.
   #
   # @return [TD::Types::MessageAutoDeleteTime]
   def get_default_message_auto_delete_time
     broadcast('@type' => 'getDefaultMessageAutoDeleteTime')
   end
   
-  # Returns default list of custom emoji stickers for placing on a profile photo.
+  # Returns the default list of custom emoji stickers for placing on a profile photo.
   #
   # @return [TD::Types::Stickers]
   def get_default_profile_photo_custom_emoji_stickers
@@ -4473,10 +5229,10 @@ module TD::ClientMethods
   end
   
   # Returns messages in the topic in a channel direct messages chat administered by the current user.
-  # The messages are returned in reverse chronological order (i.e., in order of decreasing message_id).
+  # The messages are returned in reverse chronological order (i.e., in order of decreasing message.id).
   #
   # @param chat_id [Integer] Chat identifier of the channel direct messages chat.
-  # @param topic_id [Integer] Identifier of the topic which messages will be fetched.
+  # @param topic_id [Integer] Identifier of the topic whose messages will be fetched.
   # @param from_message_id [Integer] Identifier of the message starting from which messages must be fetched; use 0 to
   #   get results from the last message.
   # @param offset [Integer] Specify 0 to get results from exactly the message from_message_id or a negative number from
@@ -4500,7 +5256,7 @@ module TD::ClientMethods
   #   later than the specified date.
   #
   # @param chat_id [Integer] Chat identifier of the channel direct messages chat.
-  # @param topic_id [Integer] Identifier of the topic which messages will be fetched.
+  # @param topic_id [Integer] Identifier of the topic whose messages will be fetched.
   # @param date [Integer] Point in time (Unix timestamp) relative to which to search for messages.
   # @return [TD::Types::Message]
   def get_direct_messages_chat_topic_message_by_date(chat_id:, topic_id:, date:)
@@ -4549,7 +5305,7 @@ module TD::ClientMethods
               'emoji' => emoji)
   end
   
-  # Returns an HTTP URL which can be used to automatically log in to the translation platform and suggest new emoji
+  # Returns an HTTP URL that can be used to automatically log in to the translation platform and suggest new emoji
   #   replacements.
   # The URL will be valid for 30 seconds after generation.
   #
@@ -4560,14 +5316,14 @@ module TD::ClientMethods
               'language_code' => language_code)
   end
   
-  # Returns an HTTP URL which can be used to automatically authorize the current user on a website after clicking an
+  # Returns an HTTP URL that can be used to automatically authorize the current user on a website after clicking an
   #   HTTP link.
   # Use the method getExternalLinkInfo to find whether a prior user confirmation is needed.
   # May return an empty link if just a toast about successful login has to be shown.
   #
   # @param link [TD::Types::String] The HTTP link.
   # @param allow_write_access [Boolean] Pass true if the current user allowed the bot that was returned in
-  #   getExternalLinkInfo, to send them messages.
+  #   getExternalLinkInfo to send them messages.
   # @return [TD::Types::HttpUrl]
   def get_external_link(link:, allow_write_access:)
     broadcast('@type'              => 'getExternalLink',
@@ -4576,8 +5332,8 @@ module TD::ClientMethods
   end
   
   # Returns information about an action to be done when the current user clicks an external link.
-  # Don't use this method for links from secret chats if link preview is disabled in secret chats, and use directly
-  #   getLinkWebBrowserType.
+  # Don't use this method for links from secret chats if link preview is disabled in secret chats, and use
+  #   getLinkWebBrowserType directly.
   #
   # @param link [TD::Types::String] The link.
   # @return [TD::Types::LoginUrlInfo]
@@ -4603,10 +5359,10 @@ module TD::ClientMethods
               'file_id' => file_id)
   end
   
-  # Returns file downloaded prefix size from a given offset, in bytes.
+  # Returns the size of the downloaded prefix of a file from a given offset, in bytes.
   #
   # @param file_id [Integer] Identifier of the file.
-  # @param offset [Integer] Offset from which downloaded prefix size needs to be calculated.
+  # @param offset [Integer] Offset from which the downloaded prefix size needs to be calculated.
   # @return [TD::Types::FileDownloadedPrefixSize]
   def get_file_downloaded_prefix_size(file_id:, offset:)
     broadcast('@type'   => 'getFileDownloadedPrefixSize',
@@ -4647,7 +5403,7 @@ module TD::ClientMethods
               'forum_topic_id' => forum_topic_id)
   end
   
-  # Returns the list of custom emoji, which can be used as forum topic icon by all users.
+  # Returns the list of custom emoji that can be used as forum topic icon by all users.
   #
   # @return [TD::Types::Stickers]
   def get_forum_topic_default_icons
@@ -4655,7 +5411,7 @@ module TD::ClientMethods
   end
   
   # Returns messages in a topic in a forum supergroup chat or a chat with a bot with topics.
-  # The messages are returned in reverse chronological order (i.e., in order of decreasing message_id).
+  # The messages are returned in reverse chronological order (i.e., in order of decreasing message.id).
   # For optimal performance, the number of returned messages is chosen by TDLib.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -4679,7 +5435,7 @@ module TD::ClientMethods
               'limit'           => limit)
   end
   
-  # Returns an HTTPS link to a topic in a forum supergroup chat.
+  # Returns an HTTPS link to a topic in a forum supergroup chat or a chat with a bot.
   # This is an offline method.
   #
   # @param chat_id [Integer] Identifier of the chat.
@@ -4691,11 +5447,24 @@ module TD::ClientMethods
               'forum_topic_id' => forum_topic_id)
   end
   
+  # Returns the list of custom emoji that are most often used as icons of recent topics in a forum supergroup chat.
+  #
+  # @param chat_id [Integer] Identifier of the chat.
+  # @return [TD::Types::Stickers]
+  def get_forum_topic_popular_icons(chat_id:)
+    broadcast('@type'   => 'getForumTopicPopularIcons',
+              'chat_id' => chat_id)
+  end
+  
   # Returns found forum topics in a forum supergroup chat or a chat with a bot with topics.
-  # This is a temporary method for getting information about topic list from the server.
+  # This is a temporary method for getting information about the topic list from the server.
   #
   # @param chat_id [Integer] Identifier of the chat.
   # @param query [TD::Types::String] Query to search for in the forum topic's name.
+  # @param icon_custom_emoji_id [Integer] If non-zero, then only topics with the icon with the given custom emoji
+  #   identifier will be returned; must be 0 in chats with bots.
+  # @param exclude_open [Boolean] Pass true to exclude open topics; must be false in chats with bots.
+  # @param exclude_closed [Boolean] Pass true to exclude closed topics; must be false in chats with bots.
   # @param offset_date [Integer] The date starting from which the results need to be fetched.
   #   Use 0 or any date in the future to get results from the last topic.
   # @param offset_message_id [Integer] The message identifier of the last message in the last found topic, or 0 for the
@@ -4706,10 +5475,14 @@ module TD::ClientMethods
   #   For optimal performance, the number of returned forum topics is chosen by TDLib and can be smaller than the
   #   specified limit.
   # @return [TD::Types::ForumTopics]
-  def get_forum_topics(chat_id:, query:, offset_date:, offset_message_id:, offset_forum_topic_id:, limit:)
+  def get_forum_topics(chat_id:, query:, icon_custom_emoji_id:, exclude_open:, exclude_closed:, offset_date:,
+                       offset_message_id:, offset_forum_topic_id:, limit:)
     broadcast('@type'                 => 'getForumTopics',
               'chat_id'               => chat_id,
               'query'                 => query,
+              'icon_custom_emoji_id'  => icon_custom_emoji_id,
+              'exclude_open'          => exclude_open,
+              'exclude_closed'        => exclude_closed,
               'offset_date'           => offset_date,
               'offset_message_id'     => offset_message_id,
               'offset_forum_topic_id' => offset_forum_topic_id,
@@ -4718,7 +5491,7 @@ module TD::ClientMethods
   
   # Returns the full version of a rich message.
   #
-  # @param chat_id [Integer] Identifier of the chat the messages belong to.
+  # @param chat_id [Integer] Identifier of the chat the message belongs to.
   # @param message_id [Integer] Identifier of the message.
   # @return [TD::Types::RichMessage]
   def get_full_rich_message(chat_id:, message_id:)
@@ -4741,7 +5514,7 @@ module TD::ClientMethods
               'user_id'    => user_id)
   end
   
-  # Returns the gifts that were acquired by the current user on a gift auction.
+  # Returns the gifts that were acquired by the current user at a gift auction.
   #
   # @param gift_id [Integer] Identifier of the auctioned gift.
   # @return [TD::Types::GiftAuctionAcquiredGifts]
@@ -4750,7 +5523,7 @@ module TD::ClientMethods
               'gift_id' => gift_id)
   end
   
-  # Returns auction state for a gift.
+  # Returns the auction state for a gift.
   #
   # @param auction_id [TD::Types::String] Unique identifier of the auction.
   # @return [TD::Types::GiftAuctionState]
@@ -4759,9 +5532,9 @@ module TD::ClientMethods
               'auction_id' => auction_id)
   end
   
-  # Returns available to the current user gift chat themes.
+  # Returns gift chat themes available to the current user.
   #
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of chat themes to return.
   # @return [TD::Types::GiftChatThemes]
@@ -4780,6 +5553,87 @@ module TD::ClientMethods
               'owner_id' => owner_id)
   end
   
+  # Returns a URL for minting an upgraded gift as an NFT on the TON blockchain; requires owner privileges for gifts
+  #   owned by a chat.
+  # The user must have a valid temporary password; see createTemporaryPassword.
+  #
+  # @param received_gift_id [TD::Types::String] Identifier of the gift.
+  # @return [TD::Types::HttpUrl]
+  def get_gift_minting_url(received_gift_id:)
+    broadcast('@type'            => 'getGiftMintingUrl',
+              'received_gift_id' => received_gift_id)
+  end
+  
+  # Returns a transaction that must be sent from the TON wallet of the current user to cancel the on-chain sale of an
+  #   upgraded gift for which giftResaleParameters.can_be_managed is true; can be used only if
+  #   getOption("can_use_ton_wallet").
+  # The sale is canceled only after the transaction is executed on the TON blockchain.
+  # Then, the gift will be in the TON wallet of the current user.
+  #
+  # @param gift_name [TD::Types::String] Name of the upgraded gift.
+  # @return [TD::Types::GiftOnChainSaleTransaction]
+  def get_gift_on_chain_delisting_transaction(gift_name:)
+    broadcast('@type'     => 'getGiftOnChainDelistingTransaction',
+              'gift_name' => gift_name)
+  end
+  
+  # Returns a transaction that must be sent from the TON wallet of the current user to put an upgraded gift for which
+  #   upgradedGift.uses_on_chain_resale is true up for sale, or to change the price of a gift for which
+  #   giftResaleParameters.is_fixed_on_chain and giftResaleParameters.can_be_managed are true; can be used only if
+  #   getOption("can_use_ton_wallet").
+  # The type of the sale is chosen by the server.
+  # The gift is put up for sale only after the transaction is executed on the TON blockchain and the sale smart
+  #   contract confirms that it has received the gift.
+  # The price of the gift minus the fee specified in upgradedGift.fee_basis_points will be received by the TON wallet
+  #   of the current user when the gift is sold.
+  # If giftResaleParameters.is_fixed_on_chain is false, then the current sale must be canceled first using
+  #   getGiftOnChainDelistingTransaction to change the price of the gift.
+  #
+  # @param gift_name [TD::Types::String] Name of the upgraded gift.
+  # @param gram_amount [Integer] The price of the gift that the buyer will pay, in the smallest units of TON Grams.
+  #   The price in 1/100 of a Gram must be in the range
+  #   getOption("gift_resale_gram_cent_count_min")-getOption("gift_resale_gram_cent_count_max").
+  # @return [TD::Types::GiftOnChainSaleTransaction]
+  def get_gift_on_chain_listing_transaction(gift_name:, gram_amount:)
+    broadcast('@type'       => 'getGiftOnChainListingTransaction',
+              'gift_name'   => gift_name,
+              'gram_amount' => gram_amount)
+  end
+  
+  # Returns a transaction that must be sent from the TON wallet of the current user to buy an upgraded gift for which
+  #   upgradedGift.uses_on_chain_resale is true; can be used only if getOption("can_use_ton_wallet").
+  # Gifts for which giftResaleParameters.is_fixed_on_chain is true can be bought only if
+  #   getOption("can_buy_on_chain_fixed_price_gifts") is true, and other gifts can be bought only if
+  #   getOption("can_buy_on_chain_gifts") is true.
+  # The type of the returned transaction depends on the type of the sale.
+  # The gift will be received by the new owner after the transaction is executed on the TON blockchain.
+  # If the gift is bought for the current user, then it will be received by the TON wallet of the current user, and
+  #   will be shown on the user's profile page if it is still in the wallet.
+  #
+  # @param gift_name [TD::Types::String] Name of the upgraded gift.
+  # @param owner_id [TD::Types::MessageSender] Identifier of the user or the channel chat that will receive the gift;
+  #   must be the current user if giftResaleParameters.is_fixed_on_chain is false.
+  # @param gram_amount [Integer] The price of the gift, in the smallest units of TON Grams; must be equal to
+  #   giftResaleParameters.gram_amount.
+  #   The request fails with the error "STARGIFT_ONCHAIN_PRICE_CHANGED" if the price has changed.
+  #   The amount that will be paid can be greater than the price because of blockchain fees.
+  # @param text [TD::Types::FormattedText] Text to show along with the gift; 0-getOption("gift_text_length_max")
+  #   characters.
+  #   Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed.
+  #   Must be empty if the receiver enabled paid messages and the price of the gift is less than the price of a paid
+  #   message to the user.
+  # @param is_private [Boolean] Pass true to show the gift text and sender only to the gift receiver; otherwise,
+  #   everyone will be able to see them.
+  # @return [TD::Types::GiftOnChainSaleTransaction]
+  def get_gift_on_chain_purchase_transaction(gift_name:, owner_id:, gram_amount:, text:, is_private:)
+    broadcast('@type'       => 'getGiftOnChainPurchaseTransaction',
+              'gift_name'   => gift_name,
+              'owner_id'    => owner_id,
+              'gram_amount' => gram_amount,
+              'text'        => text,
+              'is_private'  => is_private)
+  end
+  
   # Returns examples of possible upgraded gifts for a regular gift.
   #
   # @param regular_gift_id [Integer] Identifier of the regular gift.
@@ -4789,10 +5643,10 @@ module TD::ClientMethods
               'regular_gift_id' => regular_gift_id)
   end
   
-  # Returns upgraded gifts of the current user who can be used to craft another gifts.
+  # Returns upgraded gifts of the current user that can be used to craft other gifts.
   #
   # @param regular_gift_id [Integer] Identifier of the regular gift that will be used for crafting.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of gifts to be returned; must be positive and can't be greater than 100.
   #   For optimal performance, the number of returned objects is chosen by TDLib and can be smaller than the specified
@@ -4807,13 +5661,32 @@ module TD::ClientMethods
   
   # Returns information about a giveaway.
   #
-  # @param chat_id [Integer] Identifier of the channel chat which started the giveaway.
+  # @param chat_id [Integer] Identifier of the channel chat that started the giveaway.
   # @param message_id [Integer] Identifier of the giveaway or a giveaway winners message in the chat.
   # @return [TD::Types::GiveawayInfo]
   def get_giveaway_info(chat_id:, message_id:)
     broadcast('@type'      => 'getGiveawayInfo',
               'chat_id'    => chat_id,
               'message_id' => message_id)
+  end
+  
+  # Returns detailed TON Gram revenue statistics of the current user.
+  #
+  # @param is_dark [Boolean] Pass true if a dark theme is used by the application.
+  # @return [TD::Types::GramRevenueStatistics]
+  def get_gram_revenue_statistics(is_dark:)
+    broadcast('@type'   => 'getGramRevenueStatistics',
+              'is_dark' => is_dark)
+  end
+  
+  # Returns a URL for TON Gram withdrawal from the current user's account.
+  # The user must have at least 10 Grams to withdraw and can withdraw up to 100000 Grams in one transaction.
+  #
+  # @param password [TD::Types::String] The 2-step verification password of the current user.
+  # @return [TD::Types::HttpUrl]
+  def get_gram_withdrawal_url(password:)
+    broadcast('@type'    => 'getGramWithdrawalUrl',
+              'password' => password)
   end
   
   # Returns greeting stickers from regular sticker sets that can be used for the start page of other users.
@@ -4823,9 +5696,9 @@ module TD::ClientMethods
     broadcast('@type' => 'getGreetingStickers')
   end
   
-  # Returns the most grossing Web App bots.
+  # Returns the highest-grossing Web App bots.
   #
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of bots to be returned; up to 100.
   # @return [TD::Types::FoundUsers]
@@ -4846,7 +5719,7 @@ module TD::ClientMethods
   
   # Returns information about participants of a non-joined group call that is not bound to a chat.
   #
-  # @param input_group_call [TD::Types::InputGroupCall] The group call which participants will be returned.
+  # @param input_group_call [TD::Types::InputGroupCall] The group call whose participants will be returned.
   # @param limit [Integer] The maximum number of participants to return; must be positive.
   # @return [TD::Types::GroupCallParticipants]
   def get_group_call_participants(input_group_call:, limit:)
@@ -4898,6 +5771,18 @@ module TD::ClientMethods
               'limit'          => limit)
   end
   
+  # Returns an HTTPS URL of a Web App of a guard bot to open after receiving chatJoinResultGuardBotApprovalRequired.
+  #
+  # @param query_id [Integer] Unique identifier of the join request as received in
+  #   chatJoinResultGuardBotApprovalRequired.
+  # @param parameters [TD::Types::WebAppOpenParameters] Parameters to use to open the Web App.
+  # @return [TD::Types::WebAppUrl]
+  def get_guard_bot_web_app_url(query_id:, parameters:)
+    broadcast('@type'      => 'getGuardBotWebAppUrl',
+              'query_id'   => query_id,
+              'parameters' => parameters)
+  end
+  
   # Returns the total number of imported contacts.
   #
   # @return [TD::Types::Count]
@@ -4906,7 +5791,7 @@ module TD::ClientMethods
   end
   
   # Returns a list of recently inactive supergroups and channels.
-  # Can be used when user reaches limit on the number of joined supergroups and channels and receives the error
+  # Can be used when the user reaches the limit on the number of joined supergroups and channels and receives the error
   #   "CHANNELS_TOO_MUCH".
   # Also, the limit can be increased with Telegram Premium.
   #
@@ -4931,11 +5816,11 @@ module TD::ClientMethods
   #
   # @param bot_user_id [Integer] Identifier of the target bot.
   # @param chat_id [Integer] Identifier of the chat where the query was sent.
-  # @param user_location [TD::Types::Location] Location of the user; pass null if unknown or the bot doesn't need
+  # @param user_location [TD::Types::Location] Location of the user; pass null if unknown or the bot doesn't need the
   #   user's location.
   # @param query [TD::Types::String] Text of the query.
-  # @param offset [TD::Types::String] Offset of the first entry to return; use empty string to get the first chunk of
-  #   results.
+  # @param offset [TD::Types::String] Offset of the first entry to return; use an empty string to get the first chunk
+  #   of results.
   # @return [TD::Types::InlineQueryResults]
   def get_inline_query_results(bot_user_id:, chat_id:, user_location:, query:, offset:)
     broadcast('@type'         => 'getInlineQueryResults',
@@ -4988,7 +5873,14 @@ module TD::ClientMethods
               'link'  => link)
   end
   
-  # Converts a JsonValue object to corresponding JSON-serialized string.
+  # Returns the list of communities joined by the current user.
+  #
+  # @return [TD::Types::Communities]
+  def get_joined_communities
+    broadcast('@type' => 'getJoinedCommunities')
+  end
+  
+  # Converts a JsonValue object to the corresponding JSON-serialized string.
   # Can be called synchronously.
   #
   # @param json_value [TD::Types::JsonValue] The {TD::Types::JsonValue} object.
@@ -4998,7 +5890,7 @@ module TD::ClientMethods
               'json_value' => json_value)
   end
   
-  # Converts a JSON-serialized string to corresponding JsonValue object.
+  # Converts a JSON-serialized string to the corresponding JsonValue object.
   # Can be called synchronously.
   #
   # @param json [TD::Types::String] The JSON-serialized string.
@@ -5010,7 +5902,7 @@ module TD::ClientMethods
   
   # Returns emojis matching the keyword.
   # Supported only if the file database is enabled.
-  # Order of results is unspecified.
+  # The order of results is unspecified.
   #
   # @param text [TD::Types::String] Text to search for.
   # @param input_language_codes [Array<TD::Types::String>, nil] List of possible IETF language tags of the user's input
@@ -5023,7 +5915,7 @@ module TD::ClientMethods
   end
   
   # Returns information about a language pack.
-  # Returned language pack identifier may be different from a provided one.
+  # The returned language pack identifier may be different from the provided one.
   # Can be called before authorization.
   #
   # @param language_pack_id [TD::Types::String] Language pack identifier.
@@ -5078,7 +5970,7 @@ module TD::ClientMethods
               'link_preview_options' => link_preview_options)
   end
   
-  # Returns a type of the web browser which must be used to open the link.
+  # Returns the type of the web browser that must be used to open the link.
   #
   # @param link [TD::Types::String] The HTTP link.
   # @return [TD::Types::WebBrowserType]
@@ -5087,7 +5979,7 @@ module TD::ClientMethods
               'link'  => link)
   end
   
-  # Returns the list of message sender identifiers, on whose behalf messages can be sent to a live story.
+  # Returns the list of message sender identifiers on whose behalf messages can be sent to a live story.
   #
   # @param group_call_id [Integer] Group call identifier.
   # @return [TD::Types::ChatMessageSenders]
@@ -5096,7 +5988,8 @@ module TD::ClientMethods
               'group_call_id' => group_call_id)
   end
   
-  # Returns RTMP URL for streaming to a live story; requires can_post_stories administrator right for channel chats.
+  # Returns the RTMP URL for streaming to a live story; requires can_post_stories administrator right for channel
+  #   chats.
   #
   # @param chat_id [Integer] Chat identifier.
   # @return [TD::Types::RtmpUrl]
@@ -5135,7 +6028,7 @@ module TD::ClientMethods
               'only_local' => only_local)
   end
   
-  # Returns information about currently used log stream for internal logging of TDLib.
+  # Returns information about the currently used log stream for internal logging of TDLib.
   # Can be called synchronously.
   #
   # @return [TD::Types::LogStream]
@@ -5143,10 +6036,10 @@ module TD::ClientMethods
     broadcast('@type' => 'getLogStream')
   end
   
-  # Returns current verbosity level for a specified TDLib internal log tag.
+  # Returns the current verbosity level for a specified TDLib internal log tag.
   # Can be called synchronously.
   #
-  # @param tag [TD::Types::String] Logging tag to change verbosity level.
+  # @param tag [TD::Types::String] Logging tag for which to change the verbosity level.
   # @return [TD::Types::LogVerbosityLevel]
   def get_log_tag_verbosity_level(tag:)
     broadcast('@type' => 'getLogTagVerbosityLevel',
@@ -5162,7 +6055,7 @@ module TD::ClientMethods
     broadcast('@type' => 'getLogTags')
   end
   
-  # Returns current verbosity level of the internal logging of TDLib.
+  # Returns the current verbosity level of the internal logging of TDLib.
   # Can be called synchronously.
   #
   # @return [TD::Types::LogVerbosityLevel]
@@ -5177,8 +6070,8 @@ module TD::ClientMethods
     broadcast('@type' => 'getLoginPasskeys')
   end
   
-  # Returns an HTTP URL which can be used to automatically authorize the user on a website after clicking an inline
-  #   button of type inlineKeyboardButtonTypeLoginUrl.
+  # Returns an HTTP URL that can be used to automatically authorize the user on a website after clicking an inline
+  #   button of the type inlineKeyboardButtonTypeLoginUrl.
   # Use the method getLoginUrlInfo to find whether a prior user confirmation is needed.
   # If an error is returned, then the button must be handled as an ordinary URL button.
   #
@@ -5196,7 +6089,7 @@ module TD::ClientMethods
               'allow_write_access' => allow_write_access)
   end
   
-  # Returns information about a button of type inlineKeyboardButtonTypeLoginUrl.
+  # Returns information about a button of the type inlineKeyboardButtonTypeLoginUrl.
   # The method needs to be called when the user presses the button.
   #
   # @param chat_id [Integer] Chat identifier of the message with the button.
@@ -5227,7 +6120,7 @@ module TD::ClientMethods
               'parameters'      => parameters)
   end
   
-  # Returns access settings of a managed bot; for bots only.
+  # Returns the access settings of a managed bot; for bots only.
   #
   # @param bot_user_id [Integer] Identifier of the managed bot.
   # @return [TD::Types::BotAccessSettings]
@@ -5236,7 +6129,7 @@ module TD::ClientMethods
               'bot_user_id' => bot_user_id)
   end
   
-  # Returns token of a managed bot; for bots only.
+  # Returns the token of a managed bot; for bots only.
   #
   # @param bot_user_id [Integer] Identifier of the managed bot.
   # @param revoke [Boolean] Pass true to revoke the current token and create a new one.
@@ -5248,7 +6141,7 @@ module TD::ClientMethods
   end
   
   # Returns information about a file with a map thumbnail in PNG format.
-  # Only map thumbnail files with size less than 1MB can be downloaded.
+  # Only map thumbnail files with a size of less than 1 MB can be downloaded.
   #
   # @param location [TD::Types::Location] Location of the map center.
   # @param zoom [Integer] Map zoom level; 13-20.
@@ -5286,7 +6179,7 @@ module TD::ClientMethods
     broadcast('@type' => 'getMe')
   end
   
-  # Returns menu button set by the bot for the given user; for bots only.
+  # Returns the menu button set by the bot for the given user; for bots only.
   #
   # @param user_id [Integer] Identifier of the user or 0 to get the default menu button.
   # @return [TD::Types::BotMenuButton]
@@ -5315,7 +6208,7 @@ module TD::ClientMethods
   #   for the message.
   # @param reaction_type [TD::Types::ReactionType] Type of the reactions to return; pass null to return all added
   #   reactions; {TD::Types::ReactionType::Paid} isn't supported.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of reactions to be returned; must be positive and can't be greater than
   #   100.
@@ -5329,7 +6222,7 @@ module TD::ClientMethods
               'limit'         => limit)
   end
   
-  # Returns information about actual author of a message sent on behalf of a channel.
+  # Returns information about the actual author of a message sent on behalf of a channel.
   # The method can be called if messageProperties.can_get_author == true.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -5341,13 +6234,13 @@ module TD::ClientMethods
               'message_id' => message_id)
   end
   
-  # Returns reactions, which can be added to a message.
+  # Returns reactions that can be added to a message.
   # The list can change after updateActiveEmojiReactions, updateChatAvailableReactions for the chat, or
   #   updateMessageInteractionInfo for the message.
   #
   # @param chat_id [Integer] Identifier of the chat to which the message belongs.
   # @param message_id [Integer] Identifier of the message.
-  # @param row_size [Integer] Number of reaction per row, 5-25.
+  # @param row_size [Integer] Number of reactions per row; 5-25.
   # @return [TD::Types::AvailableReactions]
   def get_message_available_reactions(chat_id:, message_id:, row_size:)
     broadcast('@type'      => 'getMessageAvailableReactions',
@@ -5366,12 +6259,12 @@ module TD::ClientMethods
               'effect_id' => effect_id)
   end
   
-  # Returns an HTML code for embedding the message.
+  # Returns HTML code for embedding the message.
   # Available only if messageProperties.can_get_embedding_code.
   #
   # @param chat_id [Integer] Identifier of the chat to which the message belongs.
   # @param message_id [Integer] Identifier of the message.
-  # @param for_album [Boolean] Pass true to return an HTML code for embedding of the whole media album.
+  # @param for_album [Boolean] Pass true to return HTML code for embedding the whole media album.
   # @return [TD::Types::Text]
   def get_message_embedding_code(chat_id:, message_id:, for_album:)
     broadcast('@type'      => 'getMessageEmbeddingCode',
@@ -5382,7 +6275,7 @@ module TD::ClientMethods
   
   # Returns information about a file with messages exported from another application.
   #
-  # @param message_file_head [TD::Types::String] Beginning of the message file; up to 100 first lines.
+  # @param message_file_head [TD::Types::String] Beginning of the message file; up to the first 100 lines.
   # @return [TD::Types::MessageFileType]
   def get_message_file_type(message_file_head:)
     broadcast('@type'             => 'getMessageFileType',
@@ -5438,8 +6331,8 @@ module TD::ClientMethods
               'url'   => url)
   end
   
-  # Returns information about a message, if it is available without sending network request.
-  # Returns a 404 error if message isn't available locally.
+  # Returns information about a message if it is available without sending a network request.
+  # Returns a 404 error if the message isn't available locally.
   # This is an offline method.
   #
   # @param chat_id [Integer] Identifier of the chat the message belongs to.
@@ -5469,7 +6362,7 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Chat identifier of the message.
   # @param message_id [Integer] Message identifier.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of messages and stories to be returned; must be positive and can't be
   #   greater than 100.
@@ -5484,7 +6377,7 @@ module TD::ClientMethods
               'limit'      => limit)
   end
   
-  # Returns read date of a recent outgoing message in a private chat.
+  # Returns the read date of a recent outgoing message in a private chat.
   # The method can be called if messageProperties.can_get_read_date == true.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -5524,12 +6417,12 @@ module TD::ClientMethods
   
   # Returns messages in a message thread of a message.
   # Can be used only if messageProperties.can_get_message_thread == true.
-  # Message thread of a channel message is in the channel's linked supergroup.
-  # The messages are returned in reverse chronological order (i.e., in order of decreasing message_id).
+  # The message thread of a channel message is in the channel's linked supergroup.
+  # The messages are returned in reverse chronological order (i.e., in order of decreasing message.id).
   # For optimal performance, the number of returned messages is chosen by TDLib.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param message_id [Integer] Message identifier, which thread history needs to be returned.
+  # @param message_id [Integer] Identifier of the message whose thread history needs to be returned.
   # @param from_message_id [Integer] Identifier of the message starting from which history must be fetched; use 0 to
   #   get results from the last message.
   # @param offset [Integer] Specify 0 to get results from exactly the message from_message_id or a negative number from
@@ -5550,7 +6443,7 @@ module TD::ClientMethods
   end
   
   # Returns viewers of a recent outgoing message in a basic group or a supergroup chat.
-  # For video notes and voice notes only users, opened content of the message, are returned.
+  # For video notes and voice notes, only users who opened the content of the message are returned.
   # The method can be called if messageProperties.can_get_viewers == true.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -5563,7 +6456,7 @@ module TD::ClientMethods
   end
   
   # Returns information about messages.
-  # If a message is not found, returns null on the corresponding position of the result.
+  # If a message is not found, returns null at the corresponding position of the result.
   #
   # @param chat_id [Integer] Identifier of the chat the messages belong to.
   # @param message_ids [Array<Integer>] Identifiers of the messages to get.
@@ -5591,8 +6484,60 @@ module TD::ClientMethods
     broadcast('@type' => 'getNewChatPrivacySettings')
   end
   
+  # Returns messages from the newsfeed in reverse chronological order.
+  # The newsfeed contains messages from all channels joined by the current user, including the channels hidden from
+  #   chat lists, or only from the channels in a chat folder.
+  # Can be used only if getOption("is_newsfeed_available").
+  # If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users.
+  #
+  # @param chat_folder_id [Integer] Identifier of the chat folder from whose channels messages must be returned; pass 0
+  #   to get messages from all joined channels.
+  # @param from_position [TD::Types::NewsfeedPosition] Position of the message starting from which messages must be
+  #   returned; pass null to get results from the newest message.
+  #   Ignored if from_read_position is true.
+  # @param from_read_position [Boolean] Pass true to get results starting from the position of the last read message.
+  # @param offset [Integer] Specify 0 to get results from exactly the specified position or a negative number from -99
+  #   to -1 to get additionally -offset newer messages.
+  # @param limit [Integer] The maximum number of messages to be returned; must be positive and can't be greater than
+  #   100.
+  #   If the offset is negative, then the limit must be greater than or equal to -offset.
+  #   For optimal performance, the number of returned messages is chosen by the server and can be smaller than the
+  #   specified limit.
+  # @return [TD::Types::Messages]
+  def get_newsfeed(chat_folder_id:, from_position:, from_read_position:, offset:, limit:)
+    broadcast('@type'              => 'getNewsfeed',
+              'chat_folder_id'     => chat_folder_id,
+              'from_position'      => from_position,
+              'from_read_position' => from_read_position,
+              'offset'             => offset,
+              'limit'              => limit)
+  end
+  
+  # Returns the list of interest categories, which are used to recommend messages for the newsfeed, and the categories
+  #   chosen by the current user.
+  #
+  # @return [TD::Types::NewsfeedInterestCategories]
+  def get_newsfeed_interest_categories
+    broadcast('@type' => 'getNewsfeedInterestCategories')
+  end
+  
+  # Returns sponsored messages to be shown in the newsfeed.
+  # If all received sponsored messages were shown, then the method must be called again to receive more sponsored
+  #   messages.
+  # If no sponsored messages were received, then the method must not be called again until the newsfeed is reopened.
+  # If no sponsored message was shown before the end of the newsfeed, then the first one must be shown after the last
+  #   message.
+  #
+  # @param for_recommendations [Boolean] Pass true to get sponsored messages for the newsfeed returned by
+  #   getRecommendedNewsfeed; pass false to get them for the newsfeed returned by getNewsfeed.
+  # @return [TD::Types::NewsfeedSponsoredMessages]
+  def get_newsfeed_sponsored_messages(for_recommendations:)
+    broadcast('@type'               => 'getNewsfeedSponsoredMessages',
+              'for_recommendations' => for_recommendations)
+  end
+  
   # Returns information about an OAuth deep link.
-  # Use checkOauthRequestMatchCode, acceptOauthRequest or declineOauthRequest to process the link.
+  # Use checkOauthRequestMatchCode, acceptOauthRequest, or declineOauthRequest to process the link.
   #
   # @param url [TD::Types::String] URL of the link.
   # @param in_app_origin [TD::Types::String] Origin of the OAuth request if the request was received from the in-app
@@ -5602,6 +6547,79 @@ module TD::ClientMethods
     broadcast('@type'         => 'getOauthLinkInfo',
               'url'           => url,
               'in_app_origin' => in_app_origin)
+  end
+  
+  # Returns the available on-ramp payment methods based on the current user location.
+  #
+  # @param provider_id [TD::Types::String] Unique identifier of the on-ramp provider.
+  # @param cryptocurrency [TD::Types::String] The cryptocurrency that will be bought.
+  # @param base_currency [TD::Types::String] ISO 4217 currency code of the currency that will be used for the purchase;
+  #   pass an empty string if unknown.
+  # @return [TD::Types::OnRampPaymentAvailability]
+  def get_on_ramp_payment_availability(provider_id:, cryptocurrency:, base_currency:)
+    broadcast('@type'          => 'getOnRampPaymentAvailability',
+              'provider_id'    => provider_id,
+              'cryptocurrency' => cryptocurrency,
+              'base_currency'  => base_currency)
+  end
+  
+  # Returns the limits for an on-ramp payment; only for providers that support limits retrieval.
+  #
+  # @param provider_id [TD::Types::String] Unique identifier of the on-ramp provider.
+  # @param cryptocurrency [TD::Types::String] The cryptocurrency that will be bought.
+  # @param base_currency [TD::Types::String] ISO 4217 currency code of the currency that will be used for the purchase.
+  # @param payment_method_name [TD::Types::String] Name of the chosen payment method; pass an empty string if none.
+  # @return [TD::Types::OnRampPaymentLimits]
+  def get_on_ramp_payment_limits(provider_id:, cryptocurrency:, base_currency:, payment_method_name:)
+    broadcast('@type'               => 'getOnRampPaymentLimits',
+              'provider_id'         => provider_id,
+              'cryptocurrency'      => cryptocurrency,
+              'base_currency'       => base_currency,
+              'payment_method_name' => payment_method_name)
+  end
+  
+  # Returns a quote for an on-ramp payment; only for providers that support quote retrieval.
+  #
+  # @param provider_id [TD::Types::String] Unique identifier of the on-ramp provider.
+  # @param cryptocurrency [TD::Types::String] The cryptocurrency that will be bought.
+  # @param base_currency [TD::Types::String] ISO 4217 currency code of the currency that will be used for the purchase.
+  # @param cryptocurrency_amount [TD::Types::String] The amount of the cryptocurrency to buy; pass an empty string if
+  #   the user selected base_currency_amount.
+  # @param base_currency_amount [TD::Types::String] The amount of the base currency to spend; pass an empty string if
+  #   the user selected cryptocurrency_amount.
+  # @param payment_method_name [TD::Types::String] Name of the chosen payment method; pass an empty string if none.
+  # @return [TD::Types::OnRampPaymentQuote]
+  def get_on_ramp_payment_quote(provider_id:, cryptocurrency:, base_currency:, cryptocurrency_amount:,
+                                base_currency_amount:, payment_method_name:)
+    broadcast('@type'                 => 'getOnRampPaymentQuote',
+              'provider_id'           => provider_id,
+              'cryptocurrency'        => cryptocurrency,
+              'base_currency'         => base_currency,
+              'cryptocurrency_amount' => cryptocurrency_amount,
+              'base_currency_amount'  => base_currency_amount,
+              'payment_method_name'   => payment_method_name)
+  end
+  
+  # Returns the list of fiat currencies supported by an on-ramp provider for the given cryptocurrency.
+  #
+  # @param provider_id [TD::Types::String] Unique identifier of the on-ramp provider; only for providers that support
+  #   base currencies.
+  # @param cryptocurrency [TD::Types::String] The cryptocurrency that will be bought.
+  # @return [TD::Types::Currencies]
+  def get_on_ramp_provider_base_currencies(provider_id:, cryptocurrency:)
+    broadcast('@type'          => 'getOnRampProviderBaseCurrencies',
+              'provider_id'    => provider_id,
+              'cryptocurrency' => cryptocurrency)
+  end
+  
+  # Returns available on-ramp providers.
+  #
+  # @param cryptocurrency [TD::Types::String] Pass a cryptocurrency to receive only providers that support it; pass an
+  #   empty string to receive all providers.
+  # @return [TD::Types::OnRampProviders]
+  def get_on_ramp_providers(cryptocurrency:)
+    broadcast('@type'          => 'getOnRampProviders',
+              'cryptocurrency' => cryptocurrency)
   end
   
   # Returns the value of an option by its name.
@@ -5647,7 +6665,7 @@ module TD::ClientMethods
               'user_id' => user_id)
   end
   
-  # Returns parameters for creating of a new passkey as JSON-serialized string.
+  # Returns parameters for creating a new passkey as a JSON-serialized string.
   #
   # @return [TD::Types::Text]
   def get_passkey_parameters
@@ -5671,7 +6689,7 @@ module TD::ClientMethods
   
   # Returns already available Telegram Passport elements suitable for completing a Telegram Passport authorization
   #   form.
-  # Result can be received only once for each authorization form.
+  # The result can be received only once for each authorization form.
   #
   # @param authorization_form_id [Integer] Authorization form identifier.
   # @param password [TD::Types::String] The 2-step verification password of the current user.
@@ -5701,8 +6719,8 @@ module TD::ClientMethods
   end
   
   # Returns an invoice payment form.
-  # This method must be called when the user presses inline button of the type inlineKeyboardButtonTypeBuy, or wants to
-  #   buy access to media in a messagePaidMedia message.
+  # This method must be called when the user presses an inline button of the type inlineKeyboardButtonTypeBuy, or wants
+  #   to buy access to media in a messagePaidMedia message.
   #
   # @param input_invoice [TD::Types::InputInvoice] The invoice.
   # @param theme [TD::Types::ThemeParameters] Preferred payment form theme; pass null to use the default theme.
@@ -5764,8 +6782,7 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Chat identifier.
   # @param message_id [Integer] Identifier of the message.
-  # @param poll_option_id [TD::Types::String] Unique identifier of the answer option, which properties will be
-  #   returned.
+  # @param poll_option_id [TD::Types::String] Unique identifier of the answer option whose properties will be returned.
   # @return [TD::Types::PollOptionProperties]
   def get_poll_option_properties(chat_id:, message_id:, poll_option_id:)
     broadcast('@type'          => 'getPollOptionProperties',
@@ -5788,7 +6805,7 @@ module TD::ClientMethods
               'is_dark'    => is_dark)
   end
   
-  # Returns message senders voted for the specified option in a poll; use poll.can_get_voters to check whether the
+  # Returns message senders who voted for the specified option in a poll; use poll.can_get_voters to check whether the
   #   method can be used.
   # For optimal performance, the number of returned users is chosen by TDLib.
   #
@@ -5820,7 +6837,7 @@ module TD::ClientMethods
               'country_code' => country_code)
   end
   
-  # Returns information about features, available to Premium users.
+  # Returns information about features available to Premium users.
   #
   # @param source [TD::Types::PremiumSource] Source of the request; pass null if the method is called from some
   #   non-standard source.
@@ -5837,11 +6854,11 @@ module TD::ClientMethods
     broadcast('@type' => 'getPremiumGiftPaymentOptions')
   end
   
-  # Returns available options for creating of Telegram Premium giveaway or manual distribution of Telegram Premium
-  #   among chat members.
+  # Returns available options for creating a Telegram Premium giveaway or manual distribution of Telegram Premium among
+  #   chat members.
   #
-  # @param boosted_chat_id [Integer] Identifier of the supergroup or channel chat, which will be automatically boosted
-  #   by receivers of the gift codes and which is administered by the user.
+  # @param boosted_chat_id [Integer] Identifier of the supergroup or channel chat that will be automatically boosted by
+  #   receivers of the gift codes and that is administered by the user.
   # @return [TD::Types::PremiumGiveawayPaymentOptions]
   def get_premium_giveaway_payment_options(boosted_chat_id:)
     broadcast('@type'           => 'getPremiumGiveawayPaymentOptions',
@@ -5857,7 +6874,7 @@ module TD::ClientMethods
               'month_count' => month_count)
   end
   
-  # Returns information about a limit, increased for Premium users.
+  # Returns information about a limit increased for Premium users.
   # Returns a 404 error if the limit is unknown.
   #
   # @param limit_type [TD::Types::PremiumLimitType] Type of the limit.
@@ -5867,7 +6884,7 @@ module TD::ClientMethods
               'limit_type' => limit_type)
   end
   
-  # Returns state of Telegram Premium subscription and promotion videos for Premium features.
+  # Returns the state of the Telegram Premium subscription and promotion videos for Premium features.
   #
   # @return [TD::Types::PremiumState]
   def get_premium_state
@@ -5890,7 +6907,7 @@ module TD::ClientMethods
               'limit' => limit)
   end
   
-  # Saves an inline message to be sent by the given user.
+  # Returns an inline message prepared by a bot to be sent by the current user.
   #
   # @param bot_user_id [Integer] Identifier of the bot that created the message.
   # @param prepared_message_id [TD::Types::String] Identifier of the prepared message.
@@ -5914,6 +6931,14 @@ module TD::ClientMethods
               'prepared_button_id' => prepared_button_id)
   end
   
+  # Returns the list of backdrops that can be used as a background of a theme of the screen for sharing a link to a
+  #   user or a chat.
+  #
+  # @return [TD::Types::ProfileShareThemeBackdrops]
+  def get_profile_share_theme_backdrops
+    broadcast('@type' => 'getProfileShareThemeBackdrops')
+  end
+  
   # Returns the list of proxies that are currently set up.
   # Can be called before authorization.
   #
@@ -5931,7 +6956,7 @@ module TD::ClientMethods
               'query' => query)
   end
   
-  # Returns a globally unique push notification subscription identifier for identification of an account, which has
+  # Returns a globally unique push notification subscription identifier for identification of an account that has
   #   received a push notification.
   # Can be called synchronously.
   #
@@ -5960,25 +6985,25 @@ module TD::ClientMethods
   
   # Returns gifts received by the given user or chat.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which to
-  #   send the request; for bots only.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   to send the request; for bots only.
   # @param owner_id [TD::Types::MessageSender] Identifier of the gift receiver.
-  # @param collection_id [Integer] Pass collection identifier to get gifts only from the specified collection; pass 0
+  # @param collection_id [Integer] Pass a collection identifier to get gifts only from the specified collection; pass 0
   #   to get gifts regardless of collections.
   # @param exclude_unsaved [Boolean] Pass true to exclude gifts that aren't saved to the chat's profile page.
   #   Always true for gifts received by other users and channel chats without can_post_messages administrator right.
   # @param exclude_saved [Boolean] Pass true to exclude gifts that are saved to the chat's profile page.
   #   Always false for gifts received by other users and channel chats without can_post_messages administrator right.
-  # @param exclude_unlimited [Boolean] Pass true to exclude gifts that can be purchased unlimited number of times.
-  # @param exclude_upgradable [Boolean] Pass true to exclude gifts that can be purchased limited number of times and
+  # @param exclude_unlimited [Boolean] Pass true to exclude gifts that can be purchased an unlimited number of times.
+  # @param exclude_upgradable [Boolean] Pass true to exclude gifts that can be purchased a limited number of times and
   #   can be upgraded.
-  # @param exclude_non_upgradable [Boolean] Pass true to exclude gifts that can be purchased limited number of times
+  # @param exclude_non_upgradable [Boolean] Pass true to exclude gifts that can be purchased a limited number of times
   #   and can't be upgraded.
   # @param exclude_upgraded [Boolean] Pass true to exclude upgraded gifts.
   # @param exclude_without_colors [Boolean] Pass true to exclude gifts that can't be used in setUpgradedGiftColors.
   # @param exclude_hosted [Boolean] Pass true to exclude gifts that are just hosted and are not owned by the owner.
   # @param sort_by_price [Boolean] Pass true to sort results by gift price instead of send date.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of gifts to be returned; must be positive and can't be greater than 100.
   #   For optimal performance, the number of returned objects is chosen by TDLib and can be smaller than the specified
@@ -6062,6 +7087,19 @@ module TD::ClientMethods
     broadcast('@type' => 'getRecommendedChats')
   end
   
+  # Returns recommended messages from channels for the newsfeed.
+  # Can be used only if getOption("is_newsfeed_available").
+  # If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users.
+  #
+  # @param limit [Integer] The maximum number of messages to be returned; 1-200.
+  # @param refresh [Boolean] Pass true if the user explicitly requested to refresh the recommendations.
+  # @return [TD::Types::NewsfeedRecommendations]
+  def get_recommended_newsfeed(limit:, refresh:)
+    broadcast('@type'   => 'getRecommendedNewsfeed',
+              'limit'   => limit,
+              'refresh' => refresh)
+  end
+  
   # Returns a 2-step verification recovery email address that was previously set up.
   # This method can be used to verify a password provided by the user.
   #
@@ -6074,9 +7112,10 @@ module TD::ClientMethods
   
   # Returns information about a file by its remote identifier.
   # This is an offline method.
-  # Can be used to register a URL as a file for further uploading, or sending as a message.
-  # Even the request succeeds, the file can be used only if it is still accessible to the user.
-  # For example, if the file is from a message, then the message must be not deleted and accessible to the user.
+  # Can be used to register a URL as a file for further uploading or sending as a message.
+  # Even if the request succeeds, the file can be used only if it is still accessible to the user.
+  # For example, if the file is from a message, then the message must not be deleted and must be accessible to the
+  #   user.
   # If the file database is disabled, then the corresponding object with the file must be preloaded by the application.
   #
   # @param remote_file_id [TD::Types::String] Remote identifier of the file to get.
@@ -6088,17 +7127,17 @@ module TD::ClientMethods
               'file_type'      => file_type)
   end
   
-  # Returns information about a non-bundled message that is replied by a given message.
-  # Also, returns the pinned message for messagePinMessage, the game message for messageGameScore, the invoice message
+  # Returns information about a non-bundled message that is replied to by a given message.
+  # Also returns the pinned message for messagePinMessage, the game message for messageGameScore, the invoice message
   #   for messagePaymentSuccessful, the message with a previously set same background for messageChatSetBackground, the
-  #   giveaway message for messageGiveawayCompleted, the checklist message for messageChecklistTasksDone,
+  #   giveaway message for messageGiveawayCompleted, the checklist message for messageChecklistTasksDone and
   #   messageChecklistTasksAdded, the message with suggested post information for messageSuggestedPostApprovalFailed,
-  #   messageSuggestedPostApproved, messageSuggestedPostDeclined, messageSuggestedPostPaid, messageSuggestedPostRefunded, the
-  #   message with the regular gift that was upgraded for messageUpgradedGift with origin of the type
-  #   upgradedGiftOriginUpgrade, the message with gift purchase offer for messageUpgradedGiftPurchaseOfferRejected, the
-  #   message with the request to disable content protection for messageChatHasProtectedContentToggled, the message with the
-  #   poll for messagePollOptionAdded and messagePollOptionDeleted, and the topic creation message for topic messages without
-  #   non-bundled replied message.
+  #   messageSuggestedPostApproved, messageSuggestedPostDeclined, messageSuggestedPostPaid, and messageSuggestedPostRefunded,
+  #   the message with the regular gift that was upgraded for messageUpgradedGift with origin of the type
+  #   upgradedGiftOriginUpgrade, the message with the gift purchase offer for messageUpgradedGiftPurchaseOfferRejected and
+  #   messageUpgradedGiftOnChainPurchaseOffer, the message with the request to disable content protection for
+  #   messageChatHasProtectedContentToggled, the message with the poll for messagePollOptionAdded and
+  #   messagePollOptionDeleted, and the topic creation message for topic messages without a non-bundled replied-to message.
   # Returns a 404 error if the message doesn't exist.
   #
   # @param chat_id [Integer] Identifier of the chat the message belongs to.
@@ -6119,8 +7158,8 @@ module TD::ClientMethods
   
   # Returns tags used in Saved Messages or a Saved Messages topic.
   #
-  # @param saved_messages_topic_id [Integer] Identifier of Saved Messages topic which tags will be returned; pass 0 to
-  #   get all Saved Messages tags.
+  # @param saved_messages_topic_id [Integer] Identifier of the Saved Messages topic whose tags will be returned; pass 0
+  #   to get all Saved Messages tags.
   # @return [TD::Types::SavedMessagesTags]
   def get_saved_messages_tags(saved_messages_topic_id:)
     broadcast('@type'                   => 'getSavedMessagesTags',
@@ -6128,9 +7167,9 @@ module TD::ClientMethods
   end
   
   # Returns messages in a Saved Messages topic.
-  # The messages are returned in reverse chronological order (i.e., in order of decreasing message_id).
+  # The messages are returned in reverse chronological order (i.e., in order of decreasing message.id).
   #
-  # @param saved_messages_topic_id [Integer] Identifier of Saved Messages topic which messages will be fetched.
+  # @param saved_messages_topic_id [Integer] Identifier of the Saved Messages topic whose messages will be fetched.
   # @param from_message_id [Integer] Identifier of the message starting from which messages must be fetched; use 0 to
   #   get results from the last message.
   # @param offset [Integer] Specify 0 to get results from exactly the message from_message_id or a negative number from
@@ -6151,7 +7190,7 @@ module TD::ClientMethods
   
   # Returns the last message sent in a Saved Messages topic no later than the specified date.
   #
-  # @param saved_messages_topic_id [Integer] Identifier of Saved Messages topic which message will be returned.
+  # @param saved_messages_topic_id [Integer] Identifier of the Saved Messages topic whose message will be returned.
   # @param date [Integer] Point in time (Unix timestamp) relative to which to search for messages.
   # @return [TD::Types::Message]
   def get_saved_messages_topic_message_by_date(saved_messages_topic_id:, date:)
@@ -6160,7 +7199,7 @@ module TD::ClientMethods
               'date'                    => date)
   end
   
-  # Returns saved notification sound by its identifier.
+  # Returns a saved notification sound by its identifier.
   # Returns a 404 error if there is no saved notification sound with the specified identifier.
   #
   # @param notification_sound_id [Integer] Identifier of the notification sound.
@@ -6171,7 +7210,7 @@ module TD::ClientMethods
   end
   
   # Returns the list of saved notification sounds.
-  # If a sound isn't in the list, then default sound needs to be used.
+  # If a sound isn't in the list, then the default sound needs to be used.
   #
   # @return [TD::Types::NotificationSounds]
   def get_saved_notification_sounds
@@ -6226,6 +7265,29 @@ module TD::ClientMethods
               'secret_chat_id' => secret_chat_id)
   end
   
+  # Returns the 1-3 most probable languages of speech in voice notes.
+  #
+  # @param chat_id [Integer] Identifier of the chat; pass 0 if none.
+  # @return [TD::Types::SpeechRecognitionLanguages]
+  def get_speech_recognition_languages(chat_id:)
+    broadcast('@type'   => 'getSpeechRecognitionLanguages',
+              'chat_id' => chat_id)
+  end
+  
+  # Returns the newest models for on-device speech recognition supported by the given version of the speech recognition
+  #   library, including models for speech language and voice activity detection.
+  # If the request fails or no models are returned, then built-in models or recognizeSpeech must be used instead.
+  # The method is supposed to be called after an application update, before the first on-device speech recognition, and
+  #   from application settings.
+  # On-device speech recognition can be used only if getOption("can_recognize_speech") is true.
+  #
+  # @param version [Integer] Version of the speech recognition library built into the application; must be positive.
+  # @return [TD::Types::SpeechRecognitionModels]
+  def get_speech_recognition_models(version:)
+    broadcast('@type'   => 'getSpeechRecognitionModels',
+              'version' => version)
+  end
+  
   # Returns the current state of stake dice.
   #
   # @return [TD::Types::StakeDiceState]
@@ -6236,8 +7298,8 @@ module TD::ClientMethods
   # Returns a URL for a Telegram Ad platform account that can be used to set up advertisements for the chat paid in the
   #   owned Telegram Stars.
   #
-  # @param owner_id [TD::Types::MessageSender] Identifier of the owner of the Telegram Stars; can be identifier of an
-  #   owned bot, or identifier of an owned channel chat.
+  # @param owner_id [TD::Types::MessageSender] Identifier of the owner of the Telegram Stars; can be an identifier of
+  #   an owned bot, or an identifier of an owned channel chat.
   # @return [TD::Types::HttpUrl]
   def get_star_ad_account_url(owner_id:)
     broadcast('@type'    => 'getStarAdAccountUrl',
@@ -6270,9 +7332,9 @@ module TD::ClientMethods
   
   # Returns detailed Telegram Star revenue statistics.
   #
-  # @param owner_id [TD::Types::MessageSender] Identifier of the owner of the Telegram Stars; can be identifier of the
-  #   current user, an owned bot, or a supergroup or a channel chat with supergroupFullInfo.can_get_star_revenue_statistics
-  #   == true.
+  # @param owner_id [TD::Types::MessageSender] Identifier of the owner of the Telegram Stars; can be an identifier of
+  #   the current user, an owned bot, or a supergroup or a channel chat with
+  #   supergroupFullInfo.can_get_star_revenue_statistics == true.
   # @param is_dark [Boolean] Pass true if a dark theme is used by the application.
   # @return [TD::Types::StarRevenueStatistics]
   def get_star_revenue_statistics(owner_id:, is_dark:)
@@ -6283,10 +7345,10 @@ module TD::ClientMethods
   
   # Returns the list of Telegram Star subscriptions for the current user.
   #
-  # @param only_expiring [Boolean] Pass true to receive only expiring subscriptions for which there are no enough
+  # @param only_expiring [Boolean] Pass true to receive only expiring subscriptions for which there aren't enough
   #   Telegram Stars to extend.
   # @param offset [TD::Types::String] Offset of the first subscription to return as received from the previous request;
-  #   use empty string to get the first chunk of results.
+  #   use an empty string to get the first chunk of results.
   # @return [TD::Types::StarSubscriptions]
   def get_star_subscriptions(only_expiring:, offset:)
     broadcast('@type'         => 'getStarSubscriptions',
@@ -6297,14 +7359,14 @@ module TD::ClientMethods
   # Returns the list of Telegram Star transactions for the specified owner.
   #
   # @param owner_id [TD::Types::MessageSender] Identifier of the owner of the Telegram Stars; can be the identifier of
-  #   the current user, identifier of an owned bot, or identifier of a supergroup or a channel chat with
+  #   the current user, an identifier of an owned bot, or an identifier of a supergroup or a channel chat with
   #   supergroupFullInfo.can_get_star_revenue_statistics == true.
   # @param subscription_id [TD::Types::String] If non-empty, only transactions related to the Star Subscription will be
   #   returned.
   # @param direction [TD::Types::TransactionDirection] Direction of the transactions to receive; pass null to get all
   #   transactions.
   # @param offset [TD::Types::String] Offset of the first transaction to return as received from the previous request;
-  #   use empty string to get the first chunk of results.
+  #   use an empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of transactions to return.
   # @return [TD::Types::StarTransactions]
   def get_star_transactions(owner_id:, subscription_id:, direction:, offset:, limit:)
@@ -6318,8 +7380,8 @@ module TD::ClientMethods
   
   # Returns a URL for Telegram Star withdrawal.
   #
-  # @param owner_id [TD::Types::MessageSender] Identifier of the owner of the Telegram Stars; can be identifier of the
-  #   current user, an owned bot, or an owned supergroup or channel chat.
+  # @param owner_id [TD::Types::MessageSender] Identifier of the owner of the Telegram Stars; can be an identifier of
+  #   the current user, an owned bot, or an owned supergroup or channel chat.
   # @param star_count [Integer] The number of Telegram Stars to withdraw; must be between
   #   getOption("star_withdrawal_count_min") and getOption("star_withdrawal_count_max").
   # @param password [TD::Types::String] The 2-step verification password of the current user.
@@ -6331,11 +7393,11 @@ module TD::ClientMethods
               'password'   => password)
   end
   
-  # Loads an asynchronous or a zoomed in statistical graph.
+  # Loads an asynchronous or a zoomed-in statistical graph.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param token [TD::Types::String] The token for graph loading.
-  # @param x [Integer] X-value for zoomed in graph or 0 otherwise.
+  # @param x [Integer] X-value for a zoomed-in graph or 0 otherwise.
   # @return [TD::Types::StatisticalGraph]
   def get_statistical_graph(chat_id:, token:, x:)
     broadcast('@type'   => 'getStatisticalGraph',
@@ -6355,14 +7417,14 @@ module TD::ClientMethods
               'sticker' => sticker)
   end
   
-  # Returns outline of a sticker.
+  # Returns the outline of a sticker.
   # This is an offline method.
   # Returns a 404 error if the outline isn't known.
   #
   # @param sticker_file_id [Integer] File identifier of the sticker.
   # @param for_animated_emoji [Boolean] Pass true to get the outline scaled for animated emoji.
-  # @param for_clicked_animated_emoji_message [Boolean] Pass true to get the outline scaled for clicked animated emoji
-  #   message.
+  # @param for_clicked_animated_emoji_message [Boolean] Pass true to get the outline scaled for a clicked animated
+  #   emoji message.
   # @return [TD::Types::Outline]
   def get_sticker_outline(sticker_file_id:, for_animated_emoji:, for_clicked_animated_emoji_message:)
     broadcast('@type'                              => 'getStickerOutline',
@@ -6371,14 +7433,14 @@ module TD::ClientMethods
               'for_clicked_animated_emoji_message' => for_clicked_animated_emoji_message)
   end
   
-  # Returns outline of a sticker as an SVG path.
+  # Returns the outline of a sticker as an SVG path.
   # This is an offline method.
   # Returns an empty string if the outline isn't known.
   #
   # @param sticker_file_id [Integer] File identifier of the sticker.
   # @param for_animated_emoji [Boolean] Pass true to get the outline scaled for animated emoji.
-  # @param for_clicked_animated_emoji_message [Boolean] Pass true to get the outline scaled for clicked animated emoji
-  #   message.
+  # @param for_clicked_animated_emoji_message [Boolean] Pass true to get the outline scaled for a clicked animated
+  #   emoji message.
   # @return [TD::Types::Text]
   def get_sticker_outline_svg_path(sticker_file_id:, for_animated_emoji:, for_clicked_animated_emoji_message:)
     broadcast('@type'                              => 'getStickerOutlineSvgPath',
@@ -6396,7 +7458,7 @@ module TD::ClientMethods
               'set_id' => set_id)
   end
   
-  # Returns name of a sticker set by its identifier.
+  # Returns the name of a sticker set by its identifier.
   #
   # @param set_id [Integer] Identifier of the sticker set.
   # @return [TD::Types::Text]
@@ -6407,7 +7469,7 @@ module TD::ClientMethods
   
   # Returns stickers from the installed sticker sets that correspond to any of the given emoji or can be found by
   #   sticker-specific keywords.
-  # If the query is non-empty, then favorite, recently used or trending stickers may also be returned.
+  # If the query is non-empty, then favorite, recently used, or trending stickers may also be returned.
   #
   # @param sticker_type [TD::Types::StickerType] Type of the stickers to return.
   # @param query [TD::Types::String, nil] Search query; a space-separated list of emojis or a keyword prefix.
@@ -6476,9 +7538,9 @@ module TD::ClientMethods
               'limit'          => limit)
   end
   
-  # Returns reactions, which can be chosen for a story.
+  # Returns reactions that can be chosen for a story.
   #
-  # @param row_size [Integer] Number of reaction per row, 5-25.
+  # @param row_size [Integer] Number of reactions per row; 5-25.
   # @return [TD::Types::AvailableReactions]
   def get_story_available_reactions(row_size:)
     broadcast('@type'    => 'getStoryAvailableReactions',
@@ -6489,16 +7551,16 @@ module TD::ClientMethods
   # The method can be called only for stories posted on behalf of the current user.
   #
   # @param story_id [Integer] Story identifier.
-  # @param query [TD::Types::String, nil] Query to search for in names, usernames and titles; may be empty to get all
+  # @param query [TD::Types::String, nil] Query to search for in names, usernames, and titles; may be empty to get all
   #   relevant interactions.
   # @param only_contacts [Boolean] Pass true to get only interactions by contacts; pass false to get all relevant
   #   interactions.
   # @param prefer_forwards [Boolean] Pass true to get forwards and reposts first, then reactions, then other views;
   #   pass false to get interactions sorted just by interaction date.
-  # @param prefer_with_reaction [Boolean] Pass true to get interactions with reaction first; pass false to get
+  # @param prefer_with_reaction [Boolean] Pass true to get interactions with a reaction first; pass false to get
   #   interactions sorted just by interaction date.
   #   Ignored if prefer_forwards == true.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of story interactions to return.
   # @return [TD::Types::StoryInteractions]
@@ -6527,7 +7589,7 @@ module TD::ClientMethods
   #
   # @param story_poster_chat_id [Integer] The identifier of the poster of the story.
   # @param story_id [Integer] The identifier of the story.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of messages and stories to be returned; must be positive and can't be
   #   greater than 100.
@@ -6556,7 +7618,7 @@ module TD::ClientMethods
               'is_dark'  => is_dark)
   end
   
-  # Returns suggested name for saving a file in a given directory.
+  # Returns a suggested name for saving a file in a given directory.
   #
   # @param file_id [Integer] Identifier of the file.
   # @param directory [TD::Types::String] Directory in which the file is expected to be saved.
@@ -6576,8 +7638,15 @@ module TD::ClientMethods
               'title' => title)
   end
   
-  # Returns a list of basic group and supergroup chats, which can be used as a discussion group for a channel.
-  # Returned basic group chats must be first upgraded to supergroups before they can be set as a discussion group.
+  # Returns a list of supergroup and channel chats owned by the current user that can be added to a community.
+  #
+  # @return [TD::Types::Chats]
+  def get_suitable_community_chats
+    broadcast('@type' => 'getSuitableCommunityChats')
+  end
+  
+  # Returns a list of basic group and supergroup chats that can be used as a discussion group for a channel.
+  # Returned basic group chats must first be upgraded to supergroups before they can be set as a discussion group.
   # To set a returned supergroup as a discussion group, access to its old messages must be enabled using
   #   toggleSupergroupIsAllHistoryAvailable first.
   #
@@ -6586,7 +7655,7 @@ module TD::ClientMethods
     broadcast('@type' => 'getSuitableDiscussionChats')
   end
   
-  # Returns a list of channel chats, which can be used as a personal chat.
+  # Returns a list of channel chats that can be used as a personal chat.
   #
   # @return [TD::Types::Chats]
   def get_suitable_personal_chats
@@ -6630,7 +7699,7 @@ module TD::ClientMethods
               'limit'         => limit)
   end
   
-  # Returns localized name of the Telegram support user; for Telegram support only.
+  # Returns the localized name of the Telegram support user; for Telegram support only.
   #
   # @return [TD::Types::Text]
   def get_support_name
@@ -6663,8 +7732,18 @@ module TD::ClientMethods
               'example_number' => example_number)
   end
   
-  # Returns all entities (mentions, hashtags, cashtags, bot commands, bank card numbers, URLs, and email addresses)
-  #   found in the text.
+  # Returns positions of all emoji found in the text in order of their appearance.
+  # Can be called synchronously.
+  #
+  # @param text [TD::Types::String] The text in which to look for emoji.
+  # @return [TD::Types::TextRanges]
+  def get_text_emoji_ranges(text:)
+    broadcast('@type' => 'getTextEmojiRanges',
+              'text'  => text)
+  end
+  
+  # Returns all entities (mentions, hashtags, cashtags, bot commands, bank card numbers, TON blockchain addresses,
+  #   URLs, and email addresses) found in the text.
   # Can be called synchronously.
   #
   # @param text [TD::Types::String] The text in which to look for entities.
@@ -6674,7 +7753,7 @@ module TD::ClientMethods
               'text'  => text)
   end
   
-  # Converts a themeParameters object to corresponding JSON-serialized string.
+  # Converts a themeParameters object to the corresponding JSON-serialized string.
   # Can be called synchronously.
   #
   # @param theme [TD::Types::ThemeParameters] Theme parameters to convert to JSON.
@@ -6684,14 +7763,14 @@ module TD::ClientMethods
               'theme' => theme)
   end
   
-  # Returns up to 8 emoji statuses, which must be shown in the emoji status list for chats.
+  # Returns up to 8 emoji statuses that must be shown in the emoji status list for chats.
   #
   # @return [TD::Types::EmojiStatusCustomEmojis]
   def get_themed_chat_emoji_statuses
     broadcast('@type' => 'getThemedChatEmojiStatuses')
   end
   
-  # Returns up to 8 emoji statuses, which must be shown right after the default Premium Badge in the emoji status list
+  # Returns up to 8 emoji statuses that must be shown right after the default Premium badge in the emoji status list
   #   for self status.
   #
   # @return [TD::Types::EmojiStatusCustomEmojis]
@@ -6706,21 +7785,53 @@ module TD::ClientMethods
     broadcast('@type' => 'getTimeZones')
   end
   
-  # Returns detailed Toncoin revenue statistics of the current user.
+  # Returns a URL for the TON Center Streaming API.
   #
-  # @param is_dark [Boolean] Pass true if a dark theme is used by the application.
-  # @return [TD::Types::TonRevenueStatistics]
-  def get_ton_revenue_statistics(is_dark:)
-    broadcast('@type'   => 'getTonRevenueStatistics',
-              'is_dark' => is_dark)
+  # @return [TD::Types::TonCenterStreamingApiUrl]
+  def get_ton_center_streaming_api_url
+    broadcast('@type' => 'getTonCenterStreamingApiUrl')
   end
   
-  # Returns the list of Toncoin transactions of the current user.
+  # Returns pending requests with a dApp through TON Connect.
+  #
+  # @param dapp_client_id [TD::Types::String] Hex-encoded public X25519 key of the dApp.
+  # @return [TD::Types::TonConnectRequests]
+  def get_ton_connect_d_app_pending_requests(dapp_client_id:)
+    broadcast('@type'          => 'getTonConnectDAppPendingRequests',
+              'dapp_client_id' => dapp_client_id)
+  end
+  
+  # Returns the next event identifier for the given TON Connect session.
+  #
+  # @param session_id [Integer] Unique identifier of the TON Connect session.
+  # @return [TD::Types::TonConnectSessionEventId]
+  def get_ton_connect_session_next_event_id(session_id:)
+    broadcast('@type'      => 'getTonConnectSessionNextEventId',
+              'session_id' => session_id)
+  end
+  
+  # Returns pending requests in a TON Connect session.
+  #
+  # @param session_id [Integer] Unique identifier of the session.
+  # @return [TD::Types::TonConnectRequests]
+  def get_ton_connect_session_pending_requests(session_id:)
+    broadcast('@type'      => 'getTonConnectSessionPendingRequests',
+              'session_id' => session_id)
+  end
+  
+  # Returns active TON Connect sessions; can be used only if getOption("can_use_ton_wallet").
+  #
+  # @return [TD::Types::TonConnectSessions]
+  def get_ton_connect_sessions
+    broadcast('@type' => 'getTonConnectSessions')
+  end
+  
+  # Returns the list of TON Gram transactions of the current user.
   #
   # @param direction [TD::Types::TransactionDirection] Direction of the transactions to receive; pass null to get all
   #   transactions.
   # @param offset [TD::Types::String] Offset of the first transaction to return as received from the previous request;
-  #   use empty string to get the first chunk of results.
+  #   use an empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of transactions to return.
   # @return [TD::Types::TonTransactions]
   def get_ton_transactions(direction:, offset:, limit:)
@@ -6730,14 +7841,120 @@ module TD::ClientMethods
               'limit'     => limit)
   end
   
-  # Returns a URL for Toncoin withdrawal from the current user's account.
-  # The user must have at least 10 toncoins to withdraw and can withdraw up to 100000 Toncoins in one transaction.
+  # Returns names of upgraded gift collections whose NFTs can be used as background_nft_address in
+  #   setTonWalletCardStickers; can be used only if getOption("can_use_ton_wallet").
   #
-  # @param password [TD::Types::String] The 2-step verification password of the current user.
-  # @return [TD::Types::HttpUrl]
-  def get_ton_withdrawal_url(password:)
-    broadcast('@type'    => 'getTonWithdrawalUrl',
+  # @return [TD::Types::UpgradedGiftCollectionNames]
+  def get_ton_wallet_card_background_gift_collection_names
+    broadcast('@type' => 'getTonWalletCardBackgroundGiftCollectionNames')
+  end
+  
+  # Returns NFTs stored on the TON wallet of the user; can be used only if getOption("can_use_ton_wallet").
+  # The result also includes NFTs of the user that are put up for sale using a fixed-price sale contract.
+  #
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
+  #   empty string to get the first chunk of results.
+  # @param limit [Integer] The maximum number of NFTs to be returned; must be positive and can't be greater than 20.
+  # @return [TD::Types::TonNfts]
+  def get_ton_wallet_nfts(offset:, limit:)
+    broadcast('@type'  => 'getTonWalletNfts',
+              'offset' => offset,
+              'limit'  => limit)
+  end
+  
+  # Returns a challenge that may be used to prove ownership of a TON wallet; can be used only if
+  #   getOption("can_use_ton_wallet").
+  #
+  # @return [TD::Types::TonWalletOwnershipProofChallenge]
+  def get_ton_wallet_ownership_proof_challenge
+    broadcast('@type' => 'getTonWalletOwnershipProofChallenge')
+  end
+  
+  # Returns the secret phrase of the user's TON wallet.
+  # Works only if tonWalletState.can_export_phrase is true.
+  #
+  # @param password [TD::Types::String] Password of the current user; pass an empty string unless an error with a
+  #   message "PASSWORD_MISSING" was received for a passwordless request.
+  # @return [TD::Types::TonWalletSecretPhrase]
+  def get_ton_wallet_secret_phrase(password:)
+    broadcast('@type'    => 'getTonWalletSecretPhrase',
               'password' => password)
+  end
+  
+  # Returns a transaction for staking of TON Grams from the TON wallet of the current user; can be used only if
+  #   getOption("can_use_ton_wallet_staking").
+  # The staked amount is 1000000000 less than the amount attached to the transaction; the rest will be returned to the
+  #   wallet.
+  #
+  # @param amount [Integer] The amount to be attached to the transaction, in the smallest units of TON Grams; must be
+  #   greater than 1000000000.
+  #   Ignored if stake_all is true.
+  # @param stake_all [Boolean] Pass true to stake the whole balance of the wallet except the amount reserved for a
+  #   future withdrawal.
+  # @return [TD::Types::TonWalletStakingTransaction]
+  def get_ton_wallet_stake_transaction(amount:, stake_all:)
+    broadcast('@type'     => 'getTonWalletStakeTransaction',
+              'amount'    => amount,
+              'stake_all' => stake_all)
+  end
+  
+  # Returns information about staking of TON Grams from the TON wallet of the current user; can be used only if
+  #   getOption("can_use_ton_wallet_staking").
+  # The information may be up to 2 minutes old.
+  # The method must be called again 3-5 seconds after a staking transaction is sent.
+  #
+  # @return [TD::Types::TonWalletStakingInfo]
+  def get_ton_wallet_staking_info
+    broadcast('@type' => 'getTonWalletStakingInfo')
+  end
+  
+  # Returns a TON wallet transaction by its identifier.
+  #
+  # @param transaction_id [TD::Types::String] Identifier of the transaction.
+  # @return [TD::Types::TonWalletTransaction]
+  def get_ton_wallet_transaction(transaction_id:)
+    broadcast('@type'          => 'getTonWalletTransaction',
+              'transaction_id' => transaction_id)
+  end
+  
+  # Returns a TON wallet transaction by its msg_hash; returns an error if the transaction isn't finalized yet.
+  #
+  # @param msg_hash [TD::Types::String] Value of msg_hash of the transaction.
+  # @return [TD::Types::TonWalletTransaction]
+  def get_ton_wallet_transaction_by_msg_hash(msg_hash:)
+    broadcast('@type'    => 'getTonWalletTransactionByMsgHash',
+              'msg_hash' => msg_hash)
+  end
+  
+  # Returns the list of TON wallet transactions of the current user; can be used only if
+  #   getOption("can_use_ton_wallet").
+  #
+  # @param direction [TD::Types::TransactionDirection] Direction of the transactions to receive; pass null to get all
+  #   transactions.
+  # @param offset [TD::Types::String] Offset of the first transaction to return as received from the previous request;
+  #   use an empty string to get the first chunk of results.
+  # @param limit [Integer] The maximum number of transactions to return.
+  # @return [TD::Types::TonWalletTransactions]
+  def get_ton_wallet_transactions(direction:, offset:, limit:)
+    broadcast('@type'     => 'getTonWalletTransactions',
+              'direction' => direction,
+              'offset'    => offset,
+              'limit'     => limit)
+  end
+  
+  # Returns a transaction for withdrawal of staked TON Grams to the TON wallet of the current user; can be used only if
+  #   getOption("can_use_ton_wallet_staking").
+  # The withdrawn TON Grams are either received immediately or added to tonWalletStakingInfo.pending_amount and
+  #   received automatically after the end of the current staking round.
+  #
+  # @param amount [Integer] The amount to withdraw, in the smallest units of TON Grams.
+  #   Ignored if withdraw_all is true.
+  # @param withdraw_all [Boolean] Pass true to withdraw all staked TON Grams.
+  # @return [TD::Types::TonWalletStakingTransaction]
+  def get_ton_wallet_unstake_transaction(amount:, withdraw_all:)
+    broadcast('@type'        => 'getTonWalletUnstakeTransaction',
+              'amount'       => amount,
+              'withdraw_all' => withdraw_all)
   end
   
   # Returns a list of frequently used chats.
@@ -6776,6 +7993,23 @@ module TD::ClientMethods
               'name'  => name)
   end
   
+  # Returns information needed to deposit an upgraded gift from the TON wallet of the current user to a Telegram
+  #   account.
+  # Use sendTonWalletTransaction to complete the transfer of the gift.
+  # The gift will be received by the new owner with a message about the gift after the transfer is confirmed on the
+  #   blockchain.
+  #
+  # @param owner_id [TD::Types::MessageSender] Identifier of the user or the channel chat that will receive the gift.
+  # @param name [TD::Types::String] Unique name of the upgraded gift.
+  # @param hide_sender [Boolean] Pass true to hide the sender of the gift in the message received by the new owner.
+  # @return [TD::Types::UpgradedGiftDepositInfo]
+  def get_upgraded_gift_deposit_info(owner_id:, name:, hide_sender:)
+    broadcast('@type'       => 'getUpgradedGiftDepositInfo',
+              'owner_id'    => owner_id,
+              'name'        => name,
+              'hide_sender' => hide_sender)
+  end
+  
   # Returns available upgraded gift emoji statuses for self status.
   #
   # @return [TD::Types::EmojiStatuses]
@@ -6783,7 +8017,7 @@ module TD::ClientMethods
     broadcast('@type' => 'getUpgradedGiftEmojiStatuses')
   end
   
-  # Returns information about value of an upgraded gift by its name.
+  # Returns information about the value of an upgraded gift by its name.
   #
   # @param name [TD::Types::String] Unique name of the upgraded gift.
   # @return [TD::Types::UpgradedGiftValueInfo]
@@ -6806,19 +8040,7 @@ module TD::ClientMethods
               'return_craft_models'   => return_craft_models)
   end
   
-  # Returns a URL for upgraded gift withdrawal in the TON blockchain as an NFT; requires owner privileges for gifts
-  #   owned by a chat.
-  #
-  # @param received_gift_id [TD::Types::String] Identifier of the gift.
-  # @param password [TD::Types::String] The 2-step verification password of the current user.
-  # @return [TD::Types::HttpUrl]
-  def get_upgraded_gift_withdrawal_url(received_gift_id:, password:)
-    broadcast('@type'            => 'getUpgradedGiftWithdrawalUrl',
-              'received_gift_id' => received_gift_id,
-              'password'         => password)
-  end
-  
-  # Returns promotional animation for upgraded gifts.
+  # Returns the promotional animation for upgraded gifts.
   #
   # @return [TD::Types::Animation]
   def get_upgraded_gifts_promotional_animation
@@ -6856,11 +8078,23 @@ module TD::ClientMethods
               'user_id' => user_id)
   end
   
-  # Returns an HTTPS link, which can be used to get information about the current user.
+  # Returns an HTTPS link that can be used to get information about the current user.
   #
+  # @param remove_messages_fee [Boolean] Pass true to get a link that allows other users to send unpaid messages to the
+  #   current user.
+  #   By default, a temporary link is returned in this case.
+  # @param return_permanent_link [Boolean] Pass true to get a permanent link; ignored if remove_messages_fee is false.
+  #   Can be used only if can_get_permanent_link is true in a previously received userLink.
+  # @param revoke_previous_links [Boolean] Pass true to revoke previously created links that allow other users to send
+  #   unpaid messages to the current user; ignored if remove_messages_fee is false.
+  #   If return_permanent_link is true, then the permanent link is revoked too; otherwise, only temporary links are
+  #   revoked.
   # @return [TD::Types::UserLink]
-  def get_user_link
-    broadcast('@type' => 'getUserLink')
+  def get_user_link(remove_messages_fee:, return_permanent_link:, revoke_previous_links:)
+    broadcast('@type'                 => 'getUserLink',
+              'remove_messages_fee'   => remove_messages_fee,
+              'return_permanent_link' => return_permanent_link,
+              'revoke_previous_links' => revoke_previous_links)
   end
   
   # Returns the current privacy settings.
@@ -6886,7 +8120,7 @@ module TD::ClientMethods
   end
   
   # Returns the profile photos of a user.
-  # Personal and public photo aren't returned.
+  # Personal and public photos aren't returned.
   #
   # @param user_id [Integer] User identifier.
   # @param offset [Integer] The number of photos to skip; must be non-negative.
@@ -6908,7 +8142,17 @@ module TD::ClientMethods
               'user_id' => user_id)
   end
   
-  # Returns the list of participant identifiers, on whose behalf a video chat in the chat can be joined.
+  # Returns TON wallet addresses of the specified users; can be used only if getOption("can_use_ton_wallet").
+  #
+  # @param user_ids [Array<Integer>] Identifiers of the users whose wallet addresses have to be returned.
+  #   If a user has no TON wallet, it will be skipped in the result.
+  # @return [TD::Types::UserTonWalletAddresses]
+  def get_user_ton_wallet_addresses(user_ids:)
+    broadcast('@type'    => 'getUserTonWalletAddresses',
+              'user_ids' => user_ids)
+  end
+  
+  # Returns the list of participant identifiers on whose behalf a video chat in the chat can be joined.
   #
   # @param chat_id [Integer] Chat identifier.
   # @return [TD::Types::MessageSenders]
@@ -6917,7 +8161,7 @@ module TD::ClientMethods
               'chat_id' => chat_id)
   end
   
-  # Returns invite link to a video chat in a public chat.
+  # Returns an invite link to a video chat in a public chat.
   #
   # @param group_call_id [Integer] Group call identifier.
   # @param can_self_unmute [Boolean] Pass true if the invite link needs to contain an invite hash, passing which to
@@ -6930,7 +8174,8 @@ module TD::ClientMethods
               'can_self_unmute' => can_self_unmute)
   end
   
-  # Returns RTMP URL for streaming to the video chat of a chat; requires can_manage_video_chats administrator right.
+  # Returns the RTMP URL for streaming to the video chat of a chat; requires can_manage_video_chats administrator
+  #   right.
   #
   # @param chat_id [Integer] Chat identifier.
   # @return [TD::Types::RtmpUrl]
@@ -7011,10 +8256,40 @@ module TD::ClientMethods
               'only_local' => only_local)
   end
   
-  # Allows to buy a Telegram Premium subscription for another user with payment in Telegram Stars; for bots only.
+  # Returns the current public data of a widget.
+  # Must be called only if the widget is visible on the screen and asked to poll its public data.
   #
-  # @param user_id [Integer] Identifier of the user which will receive Telegram Premium.
-  # @param star_count [Integer] The number of Telegram Stars to pay for subscription.
+  # @param chat_id [Integer] Identifier of the chat with the message.
+  # @param message_id [Integer] Identifier of the widget message.
+  #   The message must not be scheduled.
+  # @return [TD::Types::WidgetPublicData]
+  def get_widget_public_data(chat_id:, message_id:)
+    broadcast('@type'      => 'getWidgetPublicData',
+              'chat_id'    => chat_id,
+              'message_id' => message_id)
+  end
+  
+  # Sends a widget query to a bot and returns an answer.
+  # Returns an error with code 502 if the bot fails to answer the query before the query timeout expires.
+  #
+  # @param chat_id [Integer] Identifier of the chat with the message.
+  # @param message_id [Integer] Identifier of the widget message from which the query originated.
+  #   The message must not be scheduled.
+  # @param query_type [TD::Types::WidgetQueryType] Type of the query.
+  # @param data [String] Data of the query.
+  # @return [TD::Types::WidgetQueryAnswer]
+  def get_widget_query_answer(chat_id:, message_id:, query_type:, data:)
+    broadcast('@type'      => 'getWidgetQueryAnswer',
+              'chat_id'    => chat_id,
+              'message_id' => message_id,
+              'query_type' => query_type,
+              'data'       => data)
+  end
+  
+  # Allows buying a Telegram Premium subscription for another user with payment in Telegram Stars; for bots only.
+  #
+  # @param user_id [Integer] Identifier of the user who will receive Telegram Premium.
+  # @param star_count [Integer] The number of Telegram Stars to pay for a subscription.
   # @param month_count [Integer] Number of months the Telegram Premium subscription will be active for the user.
   # @param text [TD::Types::FormattedText] Text to show to the user receiving Telegram Premium;
   #   0-getOption("gift_text_length_max") characters.
@@ -7028,7 +8303,7 @@ module TD::ClientMethods
               'text'        => text)
   end
   
-  # Hides the list of contacts that have close birthdays for 24 hours.
+  # Hides the list of contacts who have close birthdays for 24 hours.
   #
   # @return [TD::Types::Ok]
   def hide_contact_close_birthdays
@@ -7072,7 +8347,7 @@ module TD::ClientMethods
               'attached_files' => attached_files)
   end
   
-  # Increases a bid for an auction gift without changing gift text and receiver.
+  # Increases a bid for an auction gift without changing the gift text and receiver.
   #
   # @param gift_id [Integer] Identifier of the gift to put the bid on.
   # @param star_count [Integer] The number of Telegram Stars to put in the bid.
@@ -7098,6 +8373,21 @@ module TD::ClientMethods
               'is_video'      => is_video)
   end
   
+  # Invites users to private chats with a bot owned by the current user.
+  # Can be called only if userTypeBot.can_be_edited == true.
+  # Each invited user will receive a message of the type messageBotInvite, and the bot will be able to send messages to
+  #   that user.
+  # The request succeeds if at least one user was invited.
+  #
+  # @param bot_user_id [Integer] Identifier of the bot.
+  # @param user_ids [Array<Integer>] Identifiers of the users to invite; 1-10 different users.
+  # @return [TD::Types::Ok]
+  def invite_users_to_bot(bot_user_id:, user_ids:)
+    broadcast('@type'       => 'inviteUsersToBot',
+              'bot_user_id' => bot_user_id,
+              'user_ids'    => user_ids)
+  end
+  
   # Invites users to an active video chat.
   # Sends a service message of the type messageInviteVideoChatParticipants to the chat bound to the group call.
   #
@@ -7111,7 +8401,7 @@ module TD::ClientMethods
               'user_ids'      => user_ids)
   end
   
-  # Checks whether the current user is required to set login email address.
+  # Checks whether the current user is required to set a login email address.
   #
   # @return [TD::Types::Ok]
   def is_login_email_address_required
@@ -7159,7 +8449,7 @@ module TD::ClientMethods
   end
   
   # Joins a group call of an active live story.
-  # Returns join response payload for tgcalls.
+  # Returns the join response payload for tgcalls.
   #
   # @param group_call_id [Integer] Group call identifier.
   # @param join_parameters [TD::Types::GroupCallJoinParameters] Parameters to join the call.
@@ -7171,10 +8461,10 @@ module TD::ClientMethods
   end
   
   # Joins an active video chat.
-  # Returns join response payload for tgcalls.
+  # Returns the join response payload for tgcalls.
   #
   # @param group_call_id [Integer] Group call identifier.
-  # @param participant_id [TD::Types::MessageSender] Identifier of a group call participant, which will be used to join
+  # @param participant_id [TD::Types::MessageSender] Identifier of a group call participant that will be used to join
   #   the call; pass null to join as self.
   # @param join_parameters [TD::Types::GroupCallJoinParameters] Parameters to join the call.
   # @param invite_hash [TD::Types::String] Invite hash as received from internalLinkTypeVideoChat.
@@ -7191,7 +8481,7 @@ module TD::ClientMethods
   #
   # @param giveaway_id [Integer] Unique identifier of the prepaid giveaway.
   # @param parameters [TD::Types::GiveawayParameters] Giveaway parameters.
-  # @param winner_count [Integer] The number of users to receive giveaway prize.
+  # @param winner_count [Integer] The number of users to receive a giveaway prize.
   # @param star_count [Integer] The number of Telegram Stars to be distributed through the giveaway; pass 0 for
   #   Telegram Premium giveaways.
   # @return [TD::Types::Ok]
@@ -7222,10 +8512,10 @@ module TD::ClientMethods
               'group_call_id' => group_call_id)
   end
   
-  # Informs TDLib that an audio was listened by the user.
+  # Informs TDLib that an audio file was listened to by the user.
   #
-  # @param audio_file_id [Integer] Identifier of the file with an audio.
-  # @param duration [Integer] Duration of the listening to the audio, in seconds.
+  # @param audio_file_id [Integer] Identifier of the file with the audio.
+  # @param duration [Integer] Duration of listening to the audio, in seconds.
   # @return [TD::Types::Ok]
   def listen_to_audio(audio_file_id:, duration:)
     broadcast('@type'         => 'listenToAudio',
@@ -7235,8 +8525,7 @@ module TD::ClientMethods
   
   # Loads more active stories from a story list.
   # The loaded stories will be sent through updates.
-  # Active stories are sorted by the pair (active_stories.order, active_stories.story_poster_chat_id) in descending
-  #   order.
+  # Active stories are sorted by the pair (active_stories.order, active_stories.chat_id) in descending order.
   # Returns a 404 error if all active stories have been loaded.
   #
   # @param story_list [TD::Types::StoryList] The story list in which to load active stories.
@@ -7246,9 +8535,19 @@ module TD::ClientMethods
               'story_list' => story_list)
   end
   
+  # Loads welcome messages of a chat; requires can_send_welcome_messages administrator right in the chat.
+  # The loaded messages will be sent through updateChatWelcomeMessages.
+  #
+  # @param chat_id [Integer] The identifier of the chat.
+  # @return [TD::Types::Ok]
+  def load_chat_welcome_messages(chat_id:)
+    broadcast('@type'   => 'loadChatWelcomeMessages',
+              'chat_id' => chat_id)
+  end
+  
   # Loads more chats from a chat list.
   # The loaded chats and their positions in the chat list will be sent through updates.
-  # Chats are sorted by the pair (chat.position.order, chat.id) in descending order.
+  # Chats are sorted by the pair (chatPosition.order, chat.id) in descending order.
   # Returns a 404 error if all chats have been loaded.
   #
   # @param chat_list [TD::Types::ChatList] The chat list in which to load chats; pass null to load chats from the main
@@ -7325,6 +8624,21 @@ module TD::ClientMethods
               'limit' => limit)
   end
   
+  # Loads or reloads the current state of gasless transfers for the current user; can be used only if
+  #   getOption("can_use_ton_wallet").
+  #
+  # @return [TD::Types::Ok]
+  def load_ton_wallet_gasless_transfers_info
+    broadcast('@type' => 'loadTonWalletGaslessTransfersInfo')
+  end
+  
+  # Loads the state of the TON wallet of the current user; can be used only if getOption("can_use_ton_wallet").
+  #
+  # @return [TD::Types::Ok]
+  def load_ton_wallet_state
+    broadcast('@type' => 'loadTonWalletState')
+  end
+  
   # Closes the TDLib instance after a proper logout.
   # Requires an available network connection.
   # All local data will be destroyed.
@@ -7335,7 +8649,17 @@ module TD::ClientMethods
     broadcast('@type' => 'logOut')
   end
   
-  # Adds tasks of a checklist in a message as done or not done.
+  # Removes the spam mark from a chat that was automatically marked as spam.
+  # The chat is moved to the main chat list and its notification settings are reset to the default.
+  #
+  # @param chat_id [Integer] Chat identifier.
+  # @return [TD::Types::Ok]
+  def mark_chat_as_not_spam(chat_id:)
+    broadcast('@type'   => 'markChatAsNotSpam',
+              'chat_id' => chat_id)
+  end
+  
+  # Marks tasks of a checklist in a message as done or not done.
   #
   # @param chat_id [Integer] Identifier of the chat with the message.
   # @param message_id [Integer] Identifier of the message containing the checklist.
@@ -7351,9 +8675,26 @@ module TD::ClientMethods
               'marked_as_not_done_task_ids' => marked_as_not_done_task_ids)
   end
   
+  # Mints an upgraded gift as an NFT on the TON blockchain and sends the NFT directly to the TON wallet of the current
+  #   user, which is created automatically if the user has no wallet yet; requires owner privileges for gifts owned by a
+  #   chat.
+  # The user must have a valid temporary password; see createTemporaryPassword.
+  # Minting is irreversible.
+  # The NFT will be received by the wallet in a few seconds after the request succeeds.
+  #
+  # @param received_gift_id [TD::Types::String] Identifier of the gift.
+  # @param keep_on_profile [Boolean] Pass true to keep the gift displayed on the user's or the chat's profile page
+  #   after minting.
+  # @return [TD::Types::Ok]
+  def mint_gift(received_gift_id:, keep_on_profile:)
+    broadcast('@type'            => 'mintGift',
+              'received_gift_id' => received_gift_id,
+              'keep_on_profile'  => keep_on_profile)
+  end
+  
   # Informs TDLib that a bot was opened from the list of similar bots.
   #
-  # @param bot_user_id [Integer] Identifier of the original bot, which similar bots were requested.
+  # @param bot_user_id [Integer] Identifier of the original bot for which similar bots were requested.
   # @param opened_bot_user_id [Integer] Identifier of the opened bot.
   # @return [TD::Types::Ok]
   def open_bot_similar_bot(bot_user_id:, opened_bot_user_id:)
@@ -7363,8 +8704,8 @@ module TD::ClientMethods
   end
   
   # Informs TDLib that the chat is opened by the user.
-  # Many useful activities depend on the chat being opened or closed (e.g., in supergroups and channels all updates are
-  #   received only for opened chats).
+  # Many useful activities depend on the chat being opened or closed (e.g., in supergroups and channels, all updates
+  #   are received only for opened chats).
   #
   # @param chat_id [Integer] Chat identifier.
   # @return [TD::Types::Ok]
@@ -7374,9 +8715,9 @@ module TD::ClientMethods
   end
   
   # Informs TDLib that a chat was opened from the list of similar chats.
-  # The method is independent of openChat and closeChat methods.
+  # The method is independent of the openChat and closeChat methods.
   #
-  # @param chat_id [Integer] Identifier of the original chat, which similar chats were requested.
+  # @param chat_id [Integer] Identifier of the original chat for which similar chats were requested.
   # @param opened_chat_id [Integer] Identifier of the opened chat.
   # @return [TD::Types::Ok]
   def open_chat_similar_chat(chat_id:, opened_chat_id:)
@@ -7387,7 +8728,7 @@ module TD::ClientMethods
   
   # Informs TDLib that a gift auction was opened by the user.
   #
-  # @param gift_id [Integer] Identifier of the gift, which auction was opened.
+  # @param gift_id [Integer] Identifier of the gift whose auction was opened.
   # @return [TD::Types::Ok]
   def open_gift_auction(gift_id:)
     broadcast('@type'   => 'openGiftAuction',
@@ -7395,7 +8736,7 @@ module TD::ClientMethods
   end
   
   # Informs TDLib that the message content has been opened (e.g., the user has opened a photo, video, document,
-  #   location or venue, or has listened to an audio file or voice note message).
+  #   location, or venue, or has listened to an audio file or voice note message).
   # An updateMessageContentOpened update will be generated if something has changed.
   #
   # @param chat_id [Integer] Chat identifier of the message.
@@ -7433,13 +8774,13 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Identifier of the chat in which the Web App is opened.
   #   The Web App can't be opened in secret chats.
-  # @param bot_user_id [Integer] Identifier of the bot, providing the Web App.
+  # @param bot_user_id [Integer] Identifier of the bot providing the Web App.
   #   If the bot is restricted for the current user, then show an error instead of calling the method.
   # @param url [TD::Types::String] The URL from an {TD::Types::InlineKeyboardButtonType::WebApp} button, a
   #   {TD::Types::BotMenuButton} button, an {TD::Types::InternalLinkType::AttachmentMenuBot} link, or an empty string
   #   otherwise.
   # @param topic_id [TD::Types::MessageTopic] Topic in which the message will be sent; pass null if none.
-  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message or story to be replied in the
+  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message or story to be replied to in the
   #   message sent by the Web App; pass null if none.
   # @param parameters [TD::Types::WebAppOpenParameters] Parameters to use to open the Web App.
   # @return [TD::Types::WebAppInfo]
@@ -7453,8 +8794,7 @@ module TD::ClientMethods
               'parameters'  => parameters)
   end
   
-  # Optimizes storage usage, i.e.
-  # deletes some files and returns new storage usage statistics.
+  # Optimizes storage usage, i.e., deletes some files and returns new storage usage statistics.
   # Secret thumbnails can't be deleted.
   #
   # @param size [Integer] Limit on the total size of files after deletion, in bytes.
@@ -7468,7 +8808,7 @@ module TD::ClientMethods
   #   in seconds.
   #   Pass -1 to use the default value.
   # @param file_types [Array<TD::Types::FileType>] If non-empty, only files with the given types are considered.
-  #   By default, all types except thumbnails, profile photos, stickers and wallpapers are deleted.
+  #   By default, all types except thumbnails, profile photos, stickers, and wallpapers are deleted.
   # @param chat_ids [Array<Integer>] If non-empty, only files from the given chats are considered.
   #   Use 0 as chat identifier to delete files not belonging to any chat (e.g., profile photos).
   # @param exclude_chat_ids [Array<Integer>] If non-empty, files from the given chats are excluded.
@@ -7535,7 +8875,7 @@ module TD::ClientMethods
               'only_for_self'        => only_for_self)
   end
   
-  # Computes time needed to receive a response from a Telegram server through a proxy.
+  # Computes the time needed to receive a response from a Telegram server through a proxy.
   # Can be called before authorization.
   #
   # @param proxy [TD::Types::Proxy] The proxy to test; pass null to ping a Telegram server without a proxy.
@@ -7554,8 +8894,8 @@ module TD::ClientMethods
   #   characters.
   #   Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed.
   #   Must be empty if the receiver enabled paid messages.
-  # @param is_private [Boolean] Pass true to show gift text and sender only to the gift receiver; otherwise, everyone
-  #   will be able to see them.
+  # @param is_private [Boolean] Pass true to show the gift text and sender only to the gift receiver; otherwise,
+  #   everyone will be able to see them.
   # @return [TD::Types::Ok]
   def place_gift_auction_bid(gift_id:, star_count:, user_id:, text:, is_private:)
     broadcast('@type'      => 'placeGiftAuctionBid',
@@ -7571,32 +8911,36 @@ module TD::ClientMethods
   # Returns a temporary story.
   #
   # @param chat_id [Integer] Identifier of the chat that will post the story.
-  #   Pass Saved Messages chat identifier when posting a story on behalf of the current user.
+  #   Pass the Saved Messages chat identifier when posting a story on behalf of the current user.
   # @param content [TD::Types::InputStoryContent] Content of the story.
-  # @param areas [TD::Types::InputStoryAreas] Clickable rectangle areas to be shown on the story media; pass null if
+  # @param areas [TD::Types::InputStoryAreas] Clickable rectangular areas to be shown on the story media; pass null if
   #   none.
   # @param caption [TD::Types::FormattedText] Story caption; pass null to use an empty caption;
   #   0-getOption("story_caption_length_max") characters; can have entities only if
   #   getOption("can_use_text_entities_in_story_caption").
+  # @param music [TD::Types::InputAudio] Music to be attached to the story; pass null if none.
+  #   The music can be up to 60 seconds long.
+  #   The bot getOption("audio_search_bot_username") can be used to find the music files.
   # @param privacy_settings [TD::Types::StoryPrivacySettings] The privacy settings for the story; ignored for stories
   #   posted on behalf of supergroup and channel chats.
   # @param album_ids [Array<Integer>] Identifiers of story albums to which the story will be added upon posting.
   #   An album can have up to getOption("story_album_size_max") stories.
-  # @param active_period [Integer] Period after which the story is moved to archive, in seconds; must be one of 6 *
+  # @param active_period [Integer] Period after which the story is moved to the archive, in seconds; must be one of 6 *
   #   3600, 12 * 3600, 86400, or 2 * 86400 for Telegram Premium users, and 86400 otherwise.
-  # @param from_story_full_id [TD::Types::StoryFullId] Full identifier of the original story, which content was used to
-  #   create the story; pass null if the story isn't repost of another story.
+  # @param from_story_full_id [TD::Types::StoryFullId] Full identifier of the original story whose content was used to
+  #   create the story; pass null if the story isn't a repost of another story.
   # @param is_posted_to_chat_page [Boolean] Pass true to keep the story accessible after expiration.
   # @param protect_content [Boolean] Pass true if the content of the story must be protected from forwarding and
   #   screenshotting.
   # @return [TD::Types::Story]
-  def post_story(chat_id:, content:, areas:, caption:, privacy_settings:, album_ids:, active_period:,
+  def post_story(chat_id:, content:, areas:, caption:, music:, privacy_settings:, album_ids:, active_period:,
                  from_story_full_id:, is_posted_to_chat_page:, protect_content:)
     broadcast('@type'                  => 'postStory',
               'chat_id'                => chat_id,
               'content'                => content,
               'areas'                  => areas,
               'caption'                => caption,
+              'music'                  => music,
               'privacy_settings'       => privacy_settings,
               'album_ids'              => album_ids,
               'active_period'          => active_period,
@@ -7605,9 +8949,9 @@ module TD::ClientMethods
               'protect_content'        => protect_content)
   end
   
-  # Preliminarily uploads a file to the cloud before sending it in a message, which can be useful for uploading of
-  #   being recorded voice and video notes.
-  # In all other cases there is no need to preliminary upload a file.
+  # Preliminarily uploads a file to the cloud before sending it in a message, which can be useful for uploading voice
+  #   and video notes that are being recorded.
+  # In all other cases, there is no need to upload a file in advance.
   # Updates updateFile will be used to notify about upload progress.
   # The upload will not be completed until the file is sent in a message.
   #
@@ -7625,10 +8969,10 @@ module TD::ClientMethods
               'priority'  => priority)
   end
   
-  # Process new chats added to a shareable chat folder by its owner.
+  # Processes new chats added to a shareable chat folder by its owner.
   #
   # @param chat_folder_id [Integer] Chat folder identifier.
-  # @param added_chat_ids [Array<Integer>] Identifiers of the new chats, which are added to the chat folder.
+  # @param added_chat_ids [Array<Integer>] Identifiers of the new chats that are added to the chat folder.
   #   The chats are automatically joined if they aren't joined yet.
   # @return [TD::Types::Ok]
   def process_chat_folder_new_chats(chat_folder_id:, added_chat_ids:)
@@ -7637,11 +8981,11 @@ module TD::ClientMethods
               'added_chat_ids' => added_chat_ids)
   end
   
-  # Processes request to disable has_protected_content in a chat.
+  # Processes a request to disable has_protected_content in a chat.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param request_message_id [Integer] Identifier of the message with the request.
-  #   The message must be incoming and has content of the type messageChatHasProtectedContentDisableRequested.
+  #   The message must be incoming and have content of the type messageChatHasProtectedContentDisableRequested.
   # @param approve [Boolean] Pass true to approve the request; pass false to reject the request.
   # @return [TD::Types::Ok]
   def process_chat_has_protected_content_disable_request(chat_id:, request_message_id:, approve:)
@@ -7680,6 +9024,36 @@ module TD::ClientMethods
               'approve'     => approve)
   end
   
+  # Handles a pending request to add a chat to a community; requires can_edit_chat_list administrator right in the
+  #   community.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param chat_id [Integer] Identifier of the chat from the request.
+  # @param approve [Boolean] Pass true to approve the request and add the chat to the community; pass false to decline
+  #   it.
+  #   If the community already has the maximum number of chats, then approval fails with the error
+  #   "COMMUNITY_PEERS_TOO_MUCH".
+  # @return [TD::Types::Ok]
+  def process_community_add_chat_request(community_id:, chat_id:, approve:)
+    broadcast('@type'        => 'processCommunityAddChatRequest',
+              'community_id' => community_id,
+              'chat_id'      => chat_id,
+              'approve'      => approve)
+  end
+  
+  # Handles all pending requests to add chats to a community; requires can_edit_chat_list administrator right in the
+  #   community.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param approve [Boolean] Pass true to approve all requests and add the chats to the community; pass false to
+  #   decline them.
+  # @return [TD::Types::Ok]
+  def process_community_add_chat_requests(community_id:, approve:)
+    broadcast('@type'        => 'processCommunityAddChatRequests',
+              'community_id' => community_id,
+              'approve'      => approve)
+  end
+  
   # Handles a pending gift purchase offer.
   #
   # @param message_id [Integer] Identifier of the message with the gift purchase offer.
@@ -7692,8 +9066,8 @@ module TD::ClientMethods
   end
   
   # Handles a push notification.
-  # Returns error with code 406 if the push notification is not supported and connection to the server is required to
-  #   fetch new data.
+  # Returns an error with code 406 if the push notification is not supported and a connection to the server is required
+  #   to fetch new data.
   # Can be called before authorization.
   #
   # @param payload [TD::Types::String] JSON-encoded push notification payload with all fields sent by the server, and
@@ -7702,6 +9076,19 @@ module TD::ClientMethods
   def process_push_notification(payload:)
     broadcast('@type'   => 'processPushNotification',
               'payload' => payload)
+  end
+  
+  # Passes a message, which the page of a web proxy carrier passed to postMessage of the bridge object, to TDLib.
+  # Must be called in the order in which the messages were passed.
+  # Can be called before authorization.
+  #
+  # @param carrier_id [Integer] Identifier of the carrier.
+  # @param message [TD::Types::WebProxyCarrierMessage] The received message.
+  # @return [TD::Types::Ok]
+  def process_web_proxy_carrier_message(carrier_id:, message:)
+    broadcast('@type'      => 'processWebProxyCarrierMessage',
+              'carrier_id' => carrier_id,
+              'message'    => message)
   end
   
   # Rates recognized speech in a video note or a voice note message.
@@ -7758,7 +9145,7 @@ module TD::ClientMethods
   # Marks all mentions in a topic in a forum supergroup chat as read.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param forum_topic_id [Integer] Forum topic identifier in which mentions are marked as read.
+  # @param forum_topic_id [Integer] Identifier of the forum topic in which mentions are marked as read.
   # @return [TD::Types::Ok]
   def read_all_forum_topic_mentions(chat_id:, forum_topic_id:)
     broadcast('@type'          => 'readAllForumTopicMentions',
@@ -7769,7 +9156,7 @@ module TD::ClientMethods
   # Marks all poll votes in a topic in a forum supergroup chat as read.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param forum_topic_id [Integer] Forum topic identifier in which poll votes are marked as read.
+  # @param forum_topic_id [Integer] Identifier of the forum topic in which poll votes are marked as read.
   # @return [TD::Types::Ok]
   def read_all_forum_topic_poll_votes(chat_id:, forum_topic_id:)
     broadcast('@type'          => 'readAllForumTopicPollVotes',
@@ -7780,7 +9167,7 @@ module TD::ClientMethods
   # Marks all reactions in a topic in a forum supergroup chat or a chat with a bot with topics as read.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param forum_topic_id [Integer] Forum topic identifier in which reactions are marked as read.
+  # @param forum_topic_id [Integer] Identifier of the forum topic in which reactions are marked as read.
   # @return [TD::Types::Ok]
   def read_all_forum_topic_reactions(chat_id:, forum_topic_id:)
     broadcast('@type'          => 'readAllForumTopicReactions',
@@ -7790,7 +9177,7 @@ module TD::ClientMethods
   
   # Reads a message on behalf of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection through which the
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection through which the
   #   message was received.
   # @param chat_id [Integer] The chat the message belongs to.
   # @param message_id [Integer] Identifier of the message.
@@ -7811,7 +9198,7 @@ module TD::ClientMethods
               'chat_list' => chat_list)
   end
   
-  # Reads a part of a file from the TDLib file cache and returns read bytes.
+  # Reads a part of a file from the TDLib file cache and returns the read bytes.
   # This method is intended to be used only if the application has no direct access to TDLib's file system, because it
   #   is usually slower than a direct read from the file.
   #
@@ -7829,15 +9216,27 @@ module TD::ClientMethods
               'count'   => count)
   end
   
-  # Readds quick reply messages which failed to add.
-  # Can be called only for messages for which messageSendingStateFailed.can_retry is true and after specified in
-  #   messageSendingStateFailed.retry_after time passed.
-  # If a message is readded, the corresponding failed to send message is deleted.
+  # Marks messages in the newsfeed as read up to the specified position.
+  #
+  # @param chat_folder_id [Integer] Identifier of the chat folder whose newsfeed is read; pass 0 to read the newsfeed
+  #   of all joined channels.
+  # @param position [TD::Types::NewsfeedPosition] Position of the last read message in the newsfeed.
+  # @return [TD::Types::Ok]
+  def read_newsfeed(chat_folder_id:, position:)
+    broadcast('@type'          => 'readNewsfeed',
+              'chat_folder_id' => chat_folder_id,
+              'position'       => position)
+  end
+  
+  # Re-adds quick reply messages that failed to add.
+  # Can be called only for messages for which messageSendingStateFailed.can_retry is true and after the time specified
+  #   in messageSendingStateFailed.retry_after has passed.
+  # If a message is re-added, the corresponding message that failed to send is deleted.
   # Returns the sent messages in the same order as the message identifiers passed in message_ids.
-  # If a message can't be readded, null will be returned instead of the message.
+  # If a message can't be re-added, null will be returned instead of the message.
   #
   # @param shortcut_name [TD::Types::String] Name of the target shortcut.
-  # @param message_ids [Array<Integer>] Identifiers of the quick reply messages to readd.
+  # @param message_ids [Array<Integer>] Identifiers of the quick reply messages to re-add.
   #   Message identifiers must be in a strictly increasing order.
   # @return [TD::Types::QuickReplyMessages]
   def readd_quick_reply_shortcut_messages(shortcut_name:, message_ids:)
@@ -7856,6 +9255,21 @@ module TD::ClientMethods
     broadcast('@type'      => 'recognizeSpeech',
               'chat_id'    => chat_id,
               'message_id' => message_id)
+  end
+  
+  # Recognizes speech in an audio file and returns the recognized text; for Telegram Premium users only, unless a
+  #   speech recognition trial is available; must not be used in secret chats.
+  # The file must be in OGG format with the Opus codec and must have a size of up to 1 MB.
+  #
+  # @param audio_file [TD::Types::InputFile] The audio file.
+  # @param recognition_id [Integer] Unique identifier of the speech recognition, which will be used in
+  #   {TD::Types::Update::SpeechRecognitionInFile} to send partially recognized text; pass 0 if partial results aren't
+  #   needed.
+  # @return [TD::Types::Text]
+  def recognize_speech_in_file(audio_file:, recognition_id:)
+    broadcast('@type'          => 'recognizeSpeechInFile',
+              'audio_file'     => audio_file,
+              'recognition_id' => recognition_id)
   end
   
   # Recovers the 2-step verification password with a password recovery code sent to an email address that was
@@ -7889,9 +9303,9 @@ module TD::ClientMethods
               'new_hint'      => new_hint)
   end
   
-  # Refunds a previously done payment in Telegram Stars; for bots only.
+  # Refunds a previously made payment in Telegram Stars; for bots only.
   #
-  # @param user_id [Integer] Identifier of the user who did the payment.
+  # @param user_id [Integer] Identifier of the user who made the payment.
   # @param telegram_payment_charge_id [TD::Types::String] Telegram payment identifier.
   # @return [TD::Types::Ok]
   def refund_star_payment(user_id:, telegram_payment_charge_id:)
@@ -7918,7 +9332,7 @@ module TD::ClientMethods
   # @param first_name [TD::Types::String] The first name of the user; 1-64 characters.
   # @param last_name [TD::Types::String] The last name of the user; 0-64 characters.
   # @param disable_notification [Boolean] Pass true to disable notification about the current user joining Telegram for
-  #   other users that added them to contact list.
+  #   other users who added them to the contact list.
   # @return [TD::Types::Ok]
   def register_user(first_name:, last_name:, disable_notification:)
     broadcast('@type'                => 'registerUser',
@@ -7965,6 +9379,20 @@ module TD::ClientMethods
               'chat_id' => chat_id)
   end
   
+  # Removes a chat from a community.
+  # Members of the chat who aren't members of other chats in the community will be removed from the community.
+  # Requires owner privileges in the supergroup or channel chat, or ownership of the bot for chats with bots, or
+  #   can_edit_chat_list administrator right in the community.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param chat_id [Integer] Identifier of the chat to remove.
+  # @return [TD::Types::Ok]
+  def remove_community_chat(community_id:, chat_id:)
+    broadcast('@type'        => 'removeCommunityChat',
+              'community_id' => community_id,
+              'chat_id'      => chat_id)
+  end
+  
   # Removes users from the contact list.
   #
   # @param user_ids [Array<Integer>] Identifiers of users to be deleted.
@@ -8001,7 +9429,7 @@ module TD::ClientMethods
   #
   # @param owner_id [TD::Types::MessageSender] Identifier of the user or the channel chat that owns the collection.
   # @param collection_id [Integer] Identifier of the gift collection.
-  # @param received_gift_ids [Array<TD::Types::String>] Identifier of the gifts to remove from the collection.
+  # @param received_gift_ids [Array<TD::Types::String>] Identifiers of the gifts to remove from the collection.
   # @return [TD::Types::GiftCollection]
   def remove_gift_collection_gifts(owner_id:, collection_id:, received_gift_ids:)
     broadcast('@type'             => 'removeGiftCollectionGifts',
@@ -8010,7 +9438,7 @@ module TD::ClientMethods
               'received_gift_ids' => received_gift_ids)
   end
   
-  # Removes background from the list of installed backgrounds.
+  # Removes a background from the list of installed backgrounds.
   #
   # @param background_id [Integer] The background identifier.
   # @return [TD::Types::Ok]
@@ -8045,8 +9473,8 @@ module TD::ClientMethods
   
   # Removes the verification status of a user or a chat by an owned bot.
   #
-  # @param bot_user_id [Integer] Identifier of the owned bot, which verified the user or the chat.
-  # @param verified_id [TD::Types::MessageSender] Identifier of the user or the supergroup or channel chat, which
+  # @param bot_user_id [Integer] Identifier of the owned bot that verified the user or the chat.
+  # @param verified_id [TD::Types::MessageSender] Identifier of the user or the supergroup or channel chat whose
   #   verification is removed.
   # @return [TD::Types::Ok]
   def remove_message_sender_bot_verification(bot_user_id:, verified_id:)
@@ -8055,11 +9483,11 @@ module TD::ClientMethods
               'verified_id' => verified_id)
   end
   
-  # Removes an active notification from notification list.
+  # Removes an active notification from the notification list.
   # Needs to be called only if the notification is removed by the current user.
   #
-  # @param notification_group_id [Integer] Identifier of notification group to which the notification belongs.
-  # @param notification_id [Integer] Identifier of removed notification.
+  # @param notification_group_id [Integer] Identifier of the notification group to which the notification belongs.
+  # @param notification_id [Integer] Identifier of the removed notification.
   # @return [TD::Types::Ok]
   def remove_notification(notification_group_id:, notification_id:)
     broadcast('@type'                 => 'removeNotification',
@@ -8192,7 +9620,7 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Identifier of the chat that owns the stories.
   # @param story_album_id [Integer] Identifier of the story album.
-  # @param story_ids [Array<Integer>] Identifier of the stories to remove from the album.
+  # @param story_ids [Array<Integer>] Identifiers of the stories to remove from the album.
   # @return [TD::Types::StoryAlbum]
   def remove_story_album_stories(chat_id:, story_album_id:, story_ids:)
     broadcast('@type'          => 'removeStoryAlbumStories',
@@ -8201,7 +9629,7 @@ module TD::ClientMethods
               'story_ids'      => story_ids)
   end
   
-  # Removes a custom text composition style from the list of used by the user styles.
+  # Removes a custom text composition style from the list of styles used by the user.
   # If the style was created by the current user, then it can only be deleted.
   #
   # @param name [TD::Types::String] Name of the style.
@@ -8223,7 +9651,7 @@ module TD::ClientMethods
               'chat_id'  => chat_id)
   end
   
-  # Removes a special handling for the opening of the specified URL.
+  # Removes special handling for the opening of the specified URL.
   #
   # @param url [TD::Types::String] URL of the website.
   # @return [TD::Types::Ok]
@@ -8232,7 +9660,7 @@ module TD::ClientMethods
               'url'   => url)
   end
   
-  # Changes order of active usernames of the current user.
+  # Changes the order of active usernames of the current user.
   #
   # @param usernames [Array<TD::Types::String>] The new order of active usernames.
   #   All currently active usernames must be specified.
@@ -8242,7 +9670,7 @@ module TD::ClientMethods
               'usernames' => usernames)
   end
   
-  # Changes order of active usernames of a bot.
+  # Changes the order of active usernames of a bot.
   # Can be called only if userTypeBot.can_be_edited == true.
   #
   # @param bot_user_id [Integer] Identifier of the target bot.
@@ -8255,7 +9683,7 @@ module TD::ClientMethods
               'usernames'   => usernames)
   end
   
-  # Changes order of media previews in the list of media previews of a bot.
+  # Changes the order of media previews in the list of media previews of a bot.
   #
   # @param bot_user_id [Integer] Identifier of the target bot.
   #   The bot must be owned and must have the main Web App.
@@ -8272,7 +9700,7 @@ module TD::ClientMethods
   # Changes the order of chat folders.
   #
   # @param chat_folder_ids [Array<Integer>] Identifiers of chat folders in the new correct order.
-  # @param main_chat_list_position [Integer] Position of the main chat list among chat folders, 0-based.
+  # @param main_chat_list_position [Integer] Position of the main chat list among chat folders; 0-based.
   #   Can be non-zero only for Premium users.
   # @return [TD::Types::Ok]
   def reorder_chat_folders(chat_folder_ids:, main_chat_list_position:)
@@ -8281,14 +9709,14 @@ module TD::ClientMethods
               'main_chat_list_position' => main_chat_list_position)
   end
   
-  # Changes order of gifts in a collection.
+  # Changes the order of gifts in a collection.
   # If the collection is owned by a channel chat, then requires can_post_messages administrator right in the channel
   #   chat.
   # Returns the changed collection.
   #
   # @param owner_id [TD::Types::MessageSender] Identifier of the user or the channel chat that owns the collection.
   # @param collection_id [Integer] Identifier of the gift collection.
-  # @param received_gift_ids [Array<TD::Types::String>] Identifier of the gifts to move to the beginning of the
+  # @param received_gift_ids [Array<TD::Types::String>] Identifiers of the gifts to move to the beginning of the
   #   collection.
   #   All other gifts are placed in the current order after the specified gifts.
   # @return [TD::Types::GiftCollection]
@@ -8299,7 +9727,7 @@ module TD::ClientMethods
               'received_gift_ids' => received_gift_ids)
   end
   
-  # Changes order of gift collections.
+  # Changes the order of gift collections.
   # If the collections are owned by a channel chat, then requires can_post_messages administrator right in the channel
   #   chat.
   #
@@ -8332,14 +9760,14 @@ module TD::ClientMethods
               'shortcut_ids' => shortcut_ids)
   end
   
-  # Changes order of stories in an album.
+  # Changes the order of stories in an album.
   # If the album is owned by a supergroup or a channel chat, then requires can_edit_stories administrator right in the
   #   chat.
   # Returns the changed album.
   #
   # @param chat_id [Integer] Identifier of the chat that owns the stories.
   # @param story_album_id [Integer] Identifier of the story album.
-  # @param story_ids [Array<Integer>] Identifier of the stories to move to the beginning of the album.
+  # @param story_ids [Array<Integer>] Identifiers of the stories to move to the beginning of the album.
   #   All other stories are placed in the current order after the specified stories.
   # @return [TD::Types::StoryAlbum]
   def reorder_story_album_stories(chat_id:, story_album_id:, story_ids:)
@@ -8349,7 +9777,7 @@ module TD::ClientMethods
               'story_ids'      => story_ids)
   end
   
-  # Changes order of story albums.
+  # Changes the order of story albums.
   # If the albums are owned by a supergroup or a channel chat, then requires can_edit_stories administrator right in
   #   the chat.
   #
@@ -8362,7 +9790,7 @@ module TD::ClientMethods
               'story_album_ids' => story_album_ids)
   end
   
-  # Changes order of active usernames of a supergroup or channel, requires owner privileges in the supergroup or
+  # Changes the order of active usernames of a supergroup or channel; requires owner privileges in the supergroup or
   #   channel.
   #
   # @param supergroup_id [Integer] Identifier of the supergroup or channel.
@@ -8384,8 +9812,8 @@ module TD::ClientMethods
               'chat_id' => chat_id)
   end
   
-  # Replaces current primary invite link for a chat with a new primary invite link.
-  # Available for basic groups, supergroups, and channels.
+  # Replaces the current primary invite link for a chat with a new primary invite link.
+  # Available in basic groups, supergroups, and channels.
   # Requires administrator privileges and can_invite_users right.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -8395,14 +9823,14 @@ module TD::ClientMethods
               'chat_id' => chat_id)
   end
   
-  # Replaces existing sticker in a set.
+  # Replaces an existing sticker in a set.
   # The function is equivalent to removeStickerFromSet, then addStickerToSet, then setStickerPositionInSet.
   #
   # @param user_id [Integer] Sticker set owner; ignored for regular users.
   # @param name [TD::Types::String] Sticker set name.
   #   The sticker set must be owned by the current user.
   # @param old_sticker [TD::Types::InputFile] Sticker to remove from the set.
-  # @param new_sticker [TD::Types::InputSticker] Sticker to add to the set.
+  # @param new_sticker [TD::Types::NewSticker] Sticker to add to the set.
   # @return [TD::Types::Ok]
   def replace_sticker_in_set(user_id:, name:, old_sticker:, new_sticker:)
     broadcast('@type'       => 'replaceStickerInSet',
@@ -8410,6 +9838,22 @@ module TD::ClientMethods
               'name'        => name,
               'old_sticker' => old_sticker,
               'new_sticker' => new_sticker)
+  end
+  
+  # Replaces the current TON wallet with another existing v6r2 wallet or changes the private key of the current TON
+  #   wallet; can be used only if getOption("can_use_ton_wallet").
+  #
+  # @param password [TD::Types::String] Password of the current user; pass an empty string unless an error with a
+  #   message "PASSWORD_MISSING" was received for a passwordless request.
+  # @param anchor_public_key [String] Original public key of the new TON wallet.
+  # @param proof [TD::Types::TonWalletOwnershipProof] Proof of ownership of the new private key of the TON wallet; use
+  #   getTonWalletOwnershipProofChallenge to get a challenge for the proof.
+  # @return [TD::Types::Ok]
+  def replace_ton_wallet(password:, anchor_public_key:, proof:)
+    broadcast('@type'             => 'replaceTonWallet',
+              'password'          => password,
+              'anchor_public_key' => anchor_public_key,
+              'proof'             => proof)
   end
   
   # Replaces the current RTMP URL for streaming to the video chat of a chat; requires owner privileges in the chat.
@@ -8421,7 +9865,31 @@ module TD::ClientMethods
               'chat_id' => chat_id)
   end
   
-  # Reports that authentication code wasn't delivered via SMS; for official mobile applications only.
+  # Replies to a callback query with an ephemeral message; for bots only.
+  # Returns the sent message.
+  #
+  # @param callback_query_id [Integer] Identifier of the callback query.
+  # @param replace_callback_query_message [Boolean] Pass true if the ephemeral message must replace the message from
+  #   which the callback query originated.
+  # @param protect_content [Boolean] Pass true if the content of the message must be protected from forwarding and
+  #   saving.
+  # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
+  # @param input_message_content [TD::Types::InputMessageContent] New content of the message.
+  #   Must be one of the following types: inputMessageText, inputMessageAnimation, inputMessageAudio,
+  #   inputMessageDocument, inputMessagePhoto, inputMessageRichMessage, inputMessageSticker, inputMessageVideo,
+  #   inputMessageVideoNote, inputMessageVoiceNote, inputMessageLocation, inputMessageVenue, or inputMessageContact.
+  # @return [TD::Types::Message]
+  def reply_to_callback_query_with_ephemeral_message(callback_query_id:, replace_callback_query_message:,
+                                                     protect_content:, reply_markup:, input_message_content:)
+    broadcast('@type'                          => 'replyToCallbackQueryWithEphemeralMessage',
+              'callback_query_id'              => callback_query_id,
+              'replace_callback_query_message' => replace_callback_query_message,
+              'protect_content'                => protect_content,
+              'reply_markup'                   => reply_markup,
+              'input_message_content'          => input_message_content)
+  end
+  
+  # Reports that the authentication code wasn't delivered via SMS; for official mobile applications only.
   # Works only when the current authorization state is authorizationStateWaitCode.
   #
   # @param mobile_network_code [TD::Types::String] Current mobile network code.
@@ -8432,12 +9900,14 @@ module TD::ClientMethods
   end
   
   # Reports a chat to the Telegram moderators.
-  # A chat can be reported only from the chat action bar, or if chat.can_be_reported.
+  # A chat can be reported only from the chat action bar, if chat.can_be_reported, or if
+  #   messageProperties.can_report_chat.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param option_id [String, nil] Option identifier chosen by the user; leave empty for the initial request.
   # @param message_ids [Array<Integer>] Identifiers of reported messages.
   #   Use messageProperties.can_report_chat to check whether the message can be reported.
+  #   Ephemeral messages must be reported separately.
   # @param text [TD::Types::String, nil] Additional report details if asked by the server; 0-1024 characters; leave
   #   empty for the initial request.
   # @return [TD::Types::ReportChatResult]
@@ -8484,7 +9954,7 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Chat identifier.
   # @param message_id [Integer] Message identifier.
-  # @param sender_id [TD::Types::MessageSender] Identifier of the sender, which added the reaction.
+  # @param sender_id [TD::Types::MessageSender] Identifier of the sender who added the reaction.
   # @return [TD::Types::Ok]
   def report_message_reactions(chat_id:, message_id:, sender_id:)
     broadcast('@type'      => 'reportMessageReactions',
@@ -8493,7 +9963,18 @@ module TD::ClientMethods
               'sender_id'  => sender_id)
   end
   
-  # Reports that authentication code wasn't delivered via SMS to the specified phone number; for official mobile
+  # Reports a sponsored message from the newsfeed to Telegram moderators.
+  #
+  # @param message_id [Integer] Identifier of the sponsored message.
+  # @param option_id [String, nil] Option identifier chosen by the user; leave empty for the initial request.
+  # @return [TD::Types::ReportSponsoredResult]
+  def report_newsfeed_sponsored_message(message_id:, option_id: nil)
+    broadcast('@type'      => 'reportNewsfeedSponsoredMessage',
+              'message_id' => message_id,
+              'option_id'  => option_id)
+  end
+  
+  # Reports that the authentication code wasn't delivered via SMS to the specified phone number; for official mobile
   #   applications only.
   #
   # @param mobile_network_code [TD::Types::String] Current mobile network code.
@@ -8566,6 +10047,19 @@ module TD::ClientMethods
               'option_id'               => option_id)
   end
   
+  # Reports that a web proxy carrier failed.
+  # TDLib closes the carrier and decides whether and when to request a new one.
+  # Can be called before authorization.
+  #
+  # @param carrier_id [Integer] Identifier of the carrier.
+  # @param error [TD::Types::WebProxyCarrierError] The error.
+  # @return [TD::Types::Ok]
+  def report_web_proxy_carrier_error(carrier_id:, error:)
+    broadcast('@type'      => 'reportWebProxyCarrierError',
+              'carrier_id' => carrier_id,
+              'error'      => error)
+  end
+  
   # Requests to send a 2-step verification password recovery code to an email address that was previously set up.
   # Works only when the current authorization state is authorizationStateWaitPassword.
   #
@@ -8581,7 +10075,7 @@ module TD::ClientMethods
     broadcast('@type' => 'requestPasswordRecovery')
   end
   
-  # Requests QR code authentication by scanning a QR code on another logged in device.
+  # Requests QR code authentication by scanning a QR code on another logged-in device.
   # Works only when the current authorization state is authorizationStateWaitPhoneNumber, or if there is no pending
   #   authentication query and the current authorization state is authorizationStateWaitPremiumPurchase,
   #   authorizationStateWaitEmailAddress, authorizationStateWaitEmailCode, authorizationStateWaitCode,
@@ -8595,11 +10089,11 @@ module TD::ClientMethods
   end
   
   # Resends an authentication code to the user.
-  # Works only when the current authorization state is authorizationStateWaitCode, the next_code_type of the result is
-  #   not null and the server-specified timeout has passed, or when the current authorization state is
-  #   authorizationStateWaitEmailCode.
+  # Works only when the current authorization state is authorizationStateWaitCode,
+  #   authorization_state.code_info.next_type is not null, and the server-specified timeout has passed, or when the current
+  #   authorization state is authorizationStateWaitEmailCode.
   #
-  # @param reason [TD::Types::ResendCodeReason] Reason of code resending; pass null if unknown.
+  # @param reason [TD::Types::ResendCodeReason] Reason for code resending; pass null if unknown.
   # @return [TD::Types::Ok]
   def resend_authentication_code(reason:)
     broadcast('@type'  => 'resendAuthenticationCode',
@@ -8620,17 +10114,17 @@ module TD::ClientMethods
     broadcast('@type' => 'resendLoginEmailAddressCode')
   end
   
-  # Resends messages which failed to send.
-  # Can be called only for messages for which messageSendingStateFailed.can_retry is true and after specified in
-  #   messageSendingStateFailed.retry_after time passed.
-  # If a message is re-sent, the corresponding failed to send message is deleted.
+  # Resends messages that failed to send.
+  # Can be called only for messages for which messageSendingStateFailed.can_retry is true and after the time specified
+  #   in messageSendingStateFailed.retry_after has passed.
+  # If a message is re-sent, the corresponding message that failed to send is deleted.
   # Returns the sent messages in the same order as the message identifiers passed in message_ids.
   # If a message can't be re-sent, null will be returned instead of the message.
   #
-  # @param chat_id [Integer] Identifier of the chat to send messages.
+  # @param chat_id [Integer] Identifier of the chat to which to send messages.
   # @param message_ids [Array<Integer>] Identifiers of the messages to resend.
   #   Message identifiers must be in a strictly increasing order.
-  # @param quote [TD::Types::InputTextQuote] New manually chosen quote from the message to be replied; pass null if
+  # @param quote [TD::Types::InputTextQuote] New manually chosen quote from the message to be replied to; pass null if
   #   none.
   #   Ignored if more than one message is re-sent, or if messageSendingStateFailed.need_another_reply_quote == false.
   # @param paid_message_star_count [Integer] The number of Telegram Stars the user agreed to pay to send the messages.
@@ -8645,10 +10139,10 @@ module TD::ClientMethods
   end
   
   # Resends the authentication code sent to a phone number.
-  # Works only if the previously received authenticationCodeInfo next_code_type was not null and the server-specified
+  # Works only if the previously received authenticationCodeInfo.next_type was not null and the server-specified
   #   timeout has passed.
   #
-  # @param reason [TD::Types::ResendCodeReason] Reason of code resending; pass null if unknown.
+  # @param reason [TD::Types::ResendCodeReason] Reason for code resending; pass null if unknown.
   # @return [TD::Types::AuthenticationCodeInfo]
   def resend_phone_number_code(reason:)
     broadcast('@type'  => 'resendPhoneNumberCode',
@@ -8671,16 +10165,16 @@ module TD::ClientMethods
   end
   
   # Resets the login email address.
-  # May return an error with a message "TASK_ALREADY_EXISTS" if reset is still pending.
+  # May return an error with a message "TASK_ALREADY_EXISTS" if the reset is still pending.
   # Works only when the current authorization state is authorizationStateWaitEmailCode and
-  #   authorization_state.can_reset_email_address == true.
+  #   authorization_state.email_address_reset_state != null.
   #
   # @return [TD::Types::Ok]
   def reset_authentication_email_address
     broadcast('@type' => 'resetAuthenticationEmailAddress')
   end
   
-  # Resets list of installed backgrounds to its default value.
+  # Resets the list of installed backgrounds to its default value.
   #
   # @return [TD::Types::Ok]
   def reset_installed_backgrounds
@@ -8695,7 +10189,7 @@ module TD::ClientMethods
     broadcast('@type' => 'resetNetworkStatistics')
   end
   
-  # Removes 2-step verification password without previous password and access to recovery email address.
+  # Removes the 2-step verification password without the previous password and access to the recovery email address.
   # The password can't be reset immediately and the request needs to be repeated after the specified time.
   #
   # @return [TD::Types::ResetPasswordResult]
@@ -8712,11 +10206,11 @@ module TD::ClientMethods
               'subscription_id' => subscription_id)
   end
   
-  # Revokes invite link for a chat.
-  # Available for basic groups, supergroups, and channels.
+  # Revokes an invite link for a chat.
+  # Available in basic groups, supergroups, and channels.
   # Requires administrator privileges and can_invite_users right in the chat for own links and owner privileges for
   #   other links.
-  # If a primary link is revoked, then additionally to the revoked link returns new primary link.
+  # If a primary link is revoked, then, in addition to the revoked link, the new primary link is returned.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param invite_link [TD::Types::String] Invite link to be revoked.
@@ -8727,7 +10221,7 @@ module TD::ClientMethods
               'invite_link' => invite_link)
   end
   
-  # Revokes invite link for a group call.
+  # Revokes an invite link for a group call.
   # Requires groupCall.can_be_managed right for video chats or groupCall.is_owned otherwise.
   #
   # @param group_call_id [Integer] Group call identifier.
@@ -8737,11 +10231,11 @@ module TD::ClientMethods
               'group_call_id' => group_call_id)
   end
   
-  # Saves application log event on the server.
+  # Saves an application log event on the server.
   # Can be called before authorization.
   #
   # @param type [TD::Types::String] Event type.
-  # @param chat_id [Integer] Optional chat identifier, associated with the event.
+  # @param chat_id [Integer] Optional chat identifier associated with the event.
   # @param data [TD::Types::JsonValue] The log event data.
   # @return [TD::Types::Ok]
   def save_application_log_event(type:, chat_id:, data:)
@@ -8776,12 +10270,12 @@ module TD::ClientMethods
               'button'  => button)
   end
   
-  # Searches affiliate programs that can be connected to the given affiliate.
+  # Searches for affiliate programs that can be connected to the given affiliate.
   #
-  # @param affiliate [TD::Types::AffiliateType] The affiliate for which affiliate programs are searched for.
+  # @param affiliate [TD::Types::AffiliateType] The affiliate for which affiliate programs are searched.
   # @param sort_order [TD::Types::AffiliateProgramSortOrder] Sort order for the results.
   # @param offset [TD::Types::String] Offset of the first affiliate program to return as received from the previous
-  #   request; use empty string to get the first chunk of results.
+  #   request; use an empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of affiliate programs to return.
   # @return [TD::Types::FoundAffiliatePrograms]
   def search_affiliate_programs(affiliate:, sort_order:, offset:, limit:)
@@ -8802,10 +10296,10 @@ module TD::ClientMethods
   end
   
   # Searches for call and group call messages.
-  # Returns the results in reverse chronological order (i.e., in order of decreasing message_id).
+  # Returns the results in reverse chronological order (i.e., in order of decreasing message.id).
   # For optimal performance, the number of returned messages is chosen by TDLib.
   #
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of messages to be returned; up to 100.
   #   For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified
@@ -8819,7 +10313,7 @@ module TD::ClientMethods
               'only_missed' => only_missed)
   end
   
-  # Searches a chat with an affiliate program.
+  # Searches for a chat with an affiliate program.
   # Returns the chat if found and the program is active.
   #
   # @param username [TD::Types::String] Username of the chat.
@@ -8831,7 +10325,7 @@ module TD::ClientMethods
               'referrer' => referrer)
   end
   
-  # Searches for a specified query in the first name, last name and usernames of the members of a specified chat.
+  # Searches for a specified query in the first name, last name, and usernames of the members of a specified chat.
   # Requires administrator rights if the chat is a channel.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -8849,17 +10343,16 @@ module TD::ClientMethods
   end
   
   # Searches for messages with given words in the chat.
-  # Returns the results in reverse chronological order, i.e.
-  # in order of decreasing message_id.
+  # Returns the results in reverse chronological order, i.e., in order of decreasing message.id.
   # Cannot be used in secret chats with a non-empty query (searchSecretMessages must be used instead), or without an
   #   enabled message database.
   # For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified
   #   limit.
-  # A combination of query, sender_id, filter and topic_id search criteria is expected to be supported, only if it is
-  #   required for Telegram official application implementation.
+  # A combination of query, sender_id, filter, and topic_id search criteria is expected to be supported only if it is
+  #   required for the official Telegram application implementation.
   #
   # @param chat_id [Integer] Identifier of the chat in which to search messages.
-  # @param topic_id [TD::Types::MessageTopic] Pass topic identifier to search messages only in specific topic; pass
+  # @param topic_id [TD::Types::MessageTopic] Pass a topic identifier to search messages only in a specific topic; pass
   #   null to search for messages in all topics.
   # @param query [TD::Types::String] Query to search for.
   # @param sender_id [TD::Types::MessageSender] Identifier of the sender of messages to search for; pass null to search
@@ -8907,8 +10400,8 @@ module TD::ClientMethods
   #
   # @param query [TD::Types::String] Query to search for.
   #   If the query is empty, returns up to 50 recently found chats.
-  # @param type_filter [TD::Types::SearchChatTypeFilter] Additional filter for type of the chats to be returned; pass
-  #   null to search for chats of all types.
+  # @param type_filter [TD::Types::SearchChatTypeFilter] Additional filter for the type of the chats to be returned;
+  #   pass null to search for chats of all types.
   # @param limit [Integer] The maximum number of chats to be returned.
   # @return [TD::Types::Chats]
   def search_chats(query:, type_filter:, limit:)
@@ -8918,12 +10411,12 @@ module TD::ClientMethods
               'limit'       => limit)
   end
   
-  # Searches for the specified query in the title and username of already known chats via request to the server.
+  # Searches for the specified query in the title and username of already known chats via a request to the server.
   # Returns chats in the order seen in the main chat list.
   #
   # @param query [TD::Types::String] Query to search for.
-  # @param type_filter [TD::Types::SearchChatTypeFilter] Additional filter for type of the chats to be returned; pass
-  #   null to search for chats of all types.
+  # @param type_filter [TD::Types::SearchChatTypeFilter] Additional filter for the type of the chats to be returned;
+  #   pass null to search for chats of all types.
   # @param limit [Integer] The maximum number of chats to be returned.
   # @return [TD::Types::Chats]
   def search_chats_on_server(query:, type_filter:, limit:)
@@ -8933,7 +10426,7 @@ module TD::ClientMethods
               'limit'       => limit)
   end
   
-  # Searches for the specified query in the first names, last names and usernames of the known user contacts.
+  # Searches for the specified query in the first names, last names, and usernames of the known user contacts.
   #
   # @param query [TD::Types::String, nil] Query to search for; may be empty to return all contacts.
   # @param limit [Integer] The maximum number of users to be returned.
@@ -8946,7 +10439,7 @@ module TD::ClientMethods
   
   # Searches for emojis by keywords.
   # Supported only if the file database is enabled.
-  # Order of results is unspecified.
+  # The order of results is unspecified.
   #
   # @param text [TD::Types::String] Text to search for.
   # @param input_language_codes [Array<TD::Types::String>, nil] List of possible IETF language tags of the user's input
@@ -8963,7 +10456,7 @@ module TD::ClientMethods
   # @param query [TD::Types::String, nil] Query to search for; may be empty to return all downloaded files.
   # @param only_active [Boolean] Pass true to search only for active downloads, including paused.
   # @param only_completed [Boolean] Pass true to search only for completed downloads.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of files to be returned.
   # @return [TD::Types::FoundFileDownloads]
@@ -8976,28 +10469,55 @@ module TD::ClientMethods
               'limit'          => limit)
   end
   
-  # Returns upgraded gifts that can be bought from other owners using sendResoldGift.
+  # Returns upgraded gifts that can be bought from other owners using sendResoldGift or
+  #   getGiftOnChainPurchaseTransaction.
+  # If more than one gift identifier is specified, then the rarity of the attributes in giftsForResale.models,
+  #   giftsForResale.symbols, and giftsForResale.backdrops is upgradedGiftAttributeRarityPerMille with per_mille == 0 and
+  #   must not be shown.
   #
-  # @param gift_id [Integer] Identifier of the regular gift that was upgraded to a unique gift.
+  # @param gift_ids [Array<Integer>] Identifiers of the regular gifts that were upgraded to unique gifts;
+  #   1-getOption("gift_resale_search_gift_count_max") identifiers.
+  # @param query [TD::Types::String, nil] Query to search for in names of models, symbols, and backdrops of the gifts;
+  #   may be empty to return all gifts.
   # @param order [TD::Types::GiftForResaleOrder] Order in which the results will be sorted.
-  # @param for_crafting [Boolean] Pass true to get only gifts suitable for crafting.
-  # @param for_stars [Boolean] Pass true to get only gifts that can be bought using Telegram Stars.
-  # @param attributes [Array<TD::Types::UpgradedGiftAttributeId>] Attributes used to filter received gifts.
+  # @param reverse_order [Boolean] Pass true to sort the results in the reverse order.
+  # @param for_crafting [Boolean] Pass true to get only gifts suitable for crafting; must be false if more than one
+  #   gift identifier is specified, query is non-empty, or reverse_order is true.
+  # @param for_stars [Boolean] Pass true to get gifts that can be bought using Telegram Stars.
+  #   If none of for_stars, for_grams, and for_fragment is true, then gifts that can be bought using Telegram Stars or
+  #   TON Grams are returned, except gifts sold on-chain.
+  #   The filter must be shown only if getOption("show_gift_resale_star_filter") is true and must be selected by
+  #   default if getOption("select_gift_resale_star_filter_by_default") is true.
+  # @param for_grams [Boolean] Pass true to get gifts that can be bought using TON Grams, including gifts sold on-chain
+  #   using a fixed-price sale contract if getOption("can_buy_on_chain_fixed_price_gifts") is true.
+  #   The filter must be shown only if getOption("show_gift_resale_gram_filter") is true and must be selected by
+  #   default if getOption("select_gift_resale_gram_filter_by_default") is true.
+  # @param for_fragment [Boolean] Pass true to get gifts sold on-chain on Fragment; may be true only if
+  #   getOption("can_buy_on_chain_gifts") is true.
+  #   Must be false if for_crafting is true or if the gift will be bought for another user or a channel chat.
+  #   Must be false if more than one gift identifier is specified, query is non-empty, or reverse_order is true.
+  # @param attributes [Array<TD::Types::UpgradedGiftAttributeId>] Attributes used to filter gifts.
   #   If multiple attributes of the same type are specified, then all of them are allowed.
-  #   If none attributes of specific type are specified, then all values for this attribute type are allowed.
+  #   If no attributes of a specific type are specified, then all values for this attribute type are allowed.
+  #   Model attributes must not be specified if more than one gift identifier is specified.
   # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request with
-  #   the same order and attributes; use empty string to get the first chunk of results.
+  #   the same order and attributes; use an empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of gifts to return.
   # @return [TD::Types::GiftsForResale]
-  def search_gifts_for_resale(gift_id:, order:, for_crafting:, for_stars:, attributes:, offset:, limit:)
-    broadcast('@type'        => 'searchGiftsForResale',
-              'gift_id'      => gift_id,
-              'order'        => order,
-              'for_crafting' => for_crafting,
-              'for_stars'    => for_stars,
-              'attributes'   => attributes,
-              'offset'       => offset,
-              'limit'        => limit)
+  def search_gifts_for_resale(gift_ids:, query: nil, order:, reverse_order:, for_crafting:, for_stars:, for_grams:,
+                              for_fragment:, attributes:, offset:, limit:)
+    broadcast('@type'         => 'searchGiftsForResale',
+              'gift_ids'      => gift_ids,
+              'query'         => query,
+              'order'         => order,
+              'reverse_order' => reverse_order,
+              'for_crafting'  => for_crafting,
+              'for_stars'     => for_stars,
+              'for_grams'     => for_grams,
+              'for_fragment'  => for_fragment,
+              'attributes'    => attributes,
+              'offset'        => offset,
+              'limit'         => limit)
   end
   
   # Searches for recently used hashtags by their prefix.
@@ -9011,7 +10531,7 @@ module TD::ClientMethods
               'limit'  => limit)
   end
   
-  # Searches for installed sticker sets by looking for specified query in their title and name.
+  # Searches for installed sticker sets by looking for the specified query in their title and name.
   #
   # @param sticker_type [TD::Types::StickerType] Type of the sticker sets to search for.
   # @param query [TD::Types::String] Query to search for.
@@ -9025,7 +10545,8 @@ module TD::ClientMethods
   end
   
   # Searches for messages in all chats except secret chats.
-  # Returns the results in reverse chronological order (i.e., in order of decreasing (date, chat_id, message_id)).
+  # Returns the results in reverse chronological order (i.e., in order of decreasing (message.date, message.chat_id,
+  #   message.id)).
   # For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified
   #   limit.
   #
@@ -9033,7 +10554,7 @@ module TD::ClientMethods
   #   regardless of their chat list.
   #   Only Main and Archive chat lists are supported.
   # @param query [TD::Types::String] Query to search for.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of messages to be returned; up to 100.
   #   For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified
@@ -9043,7 +10564,7 @@ module TD::ClientMethods
   #   Filters searchMessagesFilterMention, searchMessagesFilterUnreadMention, searchMessagesFilterUnreadReaction,
   #   searchMessagesFilterUnreadPollVote, searchMessagesFilterFailedToSend, and {TD::Types::SearchMessagesFilter::Pinned} are
   #   unsupported in this function.
-  # @param chat_type_filter [TD::Types::SearchMessagesChatTypeFilter] Additional filter for type of the chat of the
+  # @param chat_type_filter [TD::Types::SearchMessagesChatTypeFilter] Additional filter for the type of the chat of the
   #   searched messages; pass null to search for messages in all chats.
   # @param min_date [Integer] If not 0, the minimum date of the messages to return.
   # @param max_date [Integer] If not 0, the maximum date of the messages to return.
@@ -9072,8 +10593,8 @@ module TD::ClientMethods
               'limit' => limit)
   end
   
-  # Searches a public chat by its username.
-  # Currently, only private chats, supergroups and channels can be public.
+  # Searches for a public chat by its username.
+  # Currently, only private chats, supergroups, and channels can be public.
   # Returns the chat if found; otherwise, an error is returned.
   #
   # @param username [TD::Types::String] Username to be resolved.
@@ -9083,14 +10604,14 @@ module TD::ClientMethods
               'username' => username)
   end
   
-  # Searches public chats by looking for specified query in their username and title.
-  # Currently, only private chats, supergroups and channels can be public.
+  # Searches for public chats by looking for the specified query in their username and title.
+  # Currently, only private chats, supergroups, and channels can be public.
   # Returns a meaningful number of results.
   # Excludes private chats with contacts and chats from the chat list from the results.
   #
   # @param query [TD::Types::String] Query to search for.
-  # @param type_filter [TD::Types::SearchChatTypeFilter] Additional filter for type of the chats to be returned; pass
-  #   null to search for chats of all types.
+  # @param type_filter [TD::Types::SearchChatTypeFilter] Additional filter for the type of the chats to be returned;
+  #   pass null to search for chats of all types.
   # @return [TD::Types::Chats]
   def search_public_chats(query:, type_filter:)
     broadcast('@type'       => 'searchPublicChats',
@@ -9103,7 +10624,7 @@ module TD::ClientMethods
   #   limit.
   #
   # @param tag [TD::Types::String] Hashtag or cashtag to search for.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of messages to be returned; up to 100.
   #   For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified
@@ -9121,7 +10642,7 @@ module TD::ClientMethods
   #   limit.
   #
   # @param query [TD::Types::String] Query to search for.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of messages to be returned; up to 100.
   #   For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified
@@ -9142,7 +10663,7 @@ module TD::ClientMethods
   #   limit.
   #
   # @param address [TD::Types::LocationAddress] Address of the location.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of stories to be returned; up to 100.
   #   For optimal performance, the number of returned stories is chosen by TDLib and can be smaller than the specified
@@ -9162,7 +10683,7 @@ module TD::ClientMethods
   # @param story_poster_chat_id [Integer] Identifier of the chat that posted the stories to search for; pass 0 to
   #   search stories in all chats.
   # @param tag [TD::Types::String] Hashtag or cashtag to search for.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of stories to be returned; up to 100.
   #   For optimal performance, the number of returned stories is chosen by TDLib and can be smaller than the specified
@@ -9182,7 +10703,7 @@ module TD::ClientMethods
   #
   # @param venue_provider [TD::Types::String] Provider of the venue.
   # @param venue_id [TD::Types::String] Identifier of the venue in the provider database.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of stories to be returned; up to 100.
   #   For optimal performance, the number of returned stories is chosen by TDLib and can be smaller than the specified
@@ -9197,7 +10718,7 @@ module TD::ClientMethods
   end
   
   # Searches for a given quote in a text.
-  # Returns found quote start position in UTF-16 code units.
+  # Returns the start position of the found quote in UTF-16 code units.
   # Returns a 404 error if the quote is not found.
   # Can be called synchronously.
   #
@@ -9216,8 +10737,8 @@ module TD::ClientMethods
   # This is an offline method.
   #
   # @param query [TD::Types::String] Query to search for.
-  # @param type_filter [TD::Types::SearchChatTypeFilter] Additional filter for type of the chats to be returned; pass
-  #   null to search for chats of all types.
+  # @param type_filter [TD::Types::SearchChatTypeFilter] Additional filter for the type of the chats to be returned;
+  #   pass null to search for chats of all types.
   # @param limit [Integer] The maximum number of chats to be returned.
   # @return [TD::Types::Chats]
   def search_recently_found_chats(query:, type_filter:, limit:)
@@ -9227,10 +10748,22 @@ module TD::ClientMethods
               'limit'       => limit)
   end
   
+  # Returns recommended messages from channels for the newsfeed that are relevant to a query.
+  # Can be used only if getOption("is_newsfeed_available").
+  # If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users.
+  #
+  # @param query [TD::Types::String] Query to search for; must be non-empty.
+  # @param limit [Integer, nil] The maximum number of messages to be returned; 1-200.
+  # @return [TD::Types::NewsfeedRecommendations]
+  def search_recommended_newsfeed(query:, limit: nil)
+    broadcast('@type' => 'searchRecommendedNewsfeed',
+              'query' => query,
+              'limit' => limit)
+  end
+  
   # Searches for messages tagged by the given reaction and with the given words in the Saved Messages chat; for
   #   Telegram Premium users only.
-  # Returns the results in reverse chronological order, i.e.
-  # in order of decreasing message_id.
+  # Returns the results in reverse chronological order, i.e., in order of decreasing message.id.
   # For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified
   #   limit.
   #
@@ -9266,7 +10799,7 @@ module TD::ClientMethods
   #   Specify 0 to search in all secret chats.
   # @param query [TD::Types::String] Query to search for.
   #   If empty, searchChatMessages must be used instead.
-  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use
+  # @param offset [TD::Types::String] Offset of the first entry to return as received from the previous request; use an
   #   empty string to get the first chunk of results.
   # @param limit [Integer] The maximum number of messages to be returned; up to 100.
   #   For optimal performance, the number of returned messages is chosen by TDLib and can be smaller than the specified
@@ -9286,7 +10819,8 @@ module TD::ClientMethods
   # Searches for a sticker set by its name.
   #
   # @param name [TD::Types::String] Name of the sticker set.
-  # @param ignore_cache [Boolean] Pass true to ignore local cache of sticker sets and always send a network request.
+  # @param ignore_cache [Boolean] Pass true to ignore the local cache of sticker sets and always send a network
+  #   request.
   # @return [TD::Types::StickerSet]
   def search_sticker_set(name:, ignore_cache:)
     broadcast('@type'        => 'searchStickerSet',
@@ -9294,7 +10828,7 @@ module TD::ClientMethods
               'ignore_cache' => ignore_cache)
   end
   
-  # Searches for sticker sets by looking for specified query in their title and name.
+  # Searches for sticker sets by looking for the specified query in their title and name.
   # Excludes installed sticker sets from the results.
   #
   # @param sticker_type [TD::Types::StickerType] Type of the sticker sets to return.
@@ -9326,7 +10860,7 @@ module TD::ClientMethods
               'limit'                => limit)
   end
   
-  # Searches specified query by word prefixes in the provided strings.
+  # Searches for the specified query by word prefixes in the provided strings.
   # Returns 0-based positions of strings that matched.
   # Can be called synchronously.
   #
@@ -9343,7 +10877,7 @@ module TD::ClientMethods
               'return_none_for_empty_query' => return_none_for_empty_query)
   end
   
-  # Searches a custom text composition style by its name.
+  # Searches for a custom text composition style by its name.
   #
   # @param name [TD::Types::String] Name of the style.
   # @return [TD::Types::TextCompositionStyle]
@@ -9352,7 +10886,7 @@ module TD::ClientMethods
               'name'  => name)
   end
   
-  # Searches a user by their phone number.
+  # Searches for a user by their phone number.
   # Returns a 404 error if the user can't be found.
   #
   # @param phone_number [TD::Types::String] Phone number to search for.
@@ -9364,7 +10898,7 @@ module TD::ClientMethods
               'only_local'   => only_local)
   end
   
-  # Searches a user by a token from the user's link.
+  # Searches for a user by a token from the user's link.
   #
   # @param token [TD::Types::String] Token to search for.
   # @return [TD::Types::User]
@@ -9385,10 +10919,13 @@ module TD::ClientMethods
               'web_app_short_name' => web_app_short_name)
   end
   
-  # Sells a gift for Telegram Stars; requires owner privileges for gifts owned by a chat.
+  # Sells a gift for Telegram Stars.
+  # Use receivedGift.sell_star_count or messageGift.sell_star_count to check whether the gift is sellable.
+  # A gift can be sold if it is sellable and not more than getOption("gift_sell_period") seconds have passed since the
+  #   gift was sent.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which to
-  #   send the request; for bots only.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   to send the request; for bots only.
   # @param received_gift_id [TD::Types::String] Identifier of the gift.
   # @return [TD::Types::Ok]
   def sell_gift(business_connection_id:, received_gift_id:)
@@ -9397,12 +10934,12 @@ module TD::ClientMethods
               'received_gift_id'       => received_gift_id)
   end
   
-  # Sends Firebase Authentication SMS to the phone number of the user.
-  # Works only when the current authorization state is authorizationStateWaitCode and the server returned code of the
+  # Sends a Firebase Authentication SMS to the phone number of the user.
+  # Works only when the current authorization state is authorizationStateWaitCode and the server returned a code of the
   #   type authenticationCodeTypeFirebaseAndroid or authenticationCodeTypeFirebaseIos.
   #
   # @param token [TD::Types::String] Play Integrity API or SafetyNet Attestation API token for the Android application,
-  #   or secret from push notification for the iOS application.
+  #   or secret from a push notification for the iOS application.
   # @return [TD::Types::Ok]
   def send_authentication_firebase_sms(token:)
     broadcast('@type' => 'sendAuthenticationFirebaseSms',
@@ -9430,10 +10967,10 @@ module TD::ClientMethods
   # Sends a message on behalf of a business account; for bots only.
   # Returns the message after it was sent.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which to
-  #   send the request.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   to send the request.
   # @param chat_id [Integer] Target chat.
-  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message to be replied; pass null if none.
+  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message to be replied to; pass null if none.
   # @param disable_notification [Boolean] Pass true to disable notification for the message.
   # @param protect_content [Boolean] Pass true if the content of the message must be protected from forwarding and
   #   saving.
@@ -9455,14 +10992,14 @@ module TD::ClientMethods
   end
   
   # Sends 2-10 messages grouped together into an album on behalf of a business account; for bots only.
-  # Currently, only audio, document, photo and video messages can be grouped into an album.
-  # Documents and audio files can be only grouped in an album with messages of the same type.
-  # Returns sent messages.
+  # Currently, only audio, document, photo, and video messages can be grouped into an album.
+  # Documents and audio files can only be grouped in an album with messages of the same type.
+  # Returns the sent messages.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which to
-  #   send the request.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   to send the request.
   # @param chat_id [Integer] Target chat.
-  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message to be replied; pass null if none.
+  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message to be replied to; pass null if none.
   # @param disable_notification [Boolean] Pass true to disable notification for the message.
   # @param protect_content [Boolean] Pass true if the content of the message must be protected from forwarding and
   #   saving.
@@ -9494,7 +11031,7 @@ module TD::ClientMethods
               'debug_information' => debug_information)
   end
   
-  # Sends log file for a call to Telegram servers.
+  # Sends a log file for a call to Telegram servers.
   #
   # @param call_id [TD::Types::InputCall] Call identifier.
   # @param log_file [TD::Types::InputFile] Call log file.
@@ -9538,8 +11075,8 @@ module TD::ClientMethods
   # @param chat_id [Integer] Chat identifier.
   # @param topic_id [TD::Types::MessageTopic] Identifier of the topic in which the action is performed; pass null if
   #   none.
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which to
-  #   send the request; for bots only.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   to send the request; for bots only.
   # @param action [TD::Types::ChatAction] The action description; pass null to cancel the currently active action.
   # @return [TD::Types::Ok]
   def send_chat_action(chat_id:, topic_id:, business_connection_id:, action:)
@@ -9570,6 +11107,48 @@ module TD::ClientMethods
               'email_address' => email_address)
   end
   
+  # Sends an ephemeral message that will be received only by one bot in a chat.
+  # Currently, only ephemeral bot commands and replies to bot ephemeral messages can be sent using the method.
+  # The message is persistent across application restarts only if the message database is used.
+  # Returns the sent message.
+  #
+  # @param chat_id [Integer] Target chat.
+  # @param topic_id [TD::Types::MessageTopic] Topic in which the message will be sent; pass null if none.
+  # @param receiver_user_id [Integer] Identifier of the user who will receive the message.
+  # @param callback_query_id [Integer] Identifier of the callback query that triggered the message; for bots only.
+  # @param replace_callback_query_message [Boolean] Pass true if the ephemeral message must replace the message from
+  #   which the callback query originated; for bots only.
+  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message to be replied to; pass null if none.
+  #   The message can be an incoming ephemeral message.
+  # @param protect_content [Boolean] Pass true if the content of the message must be protected from forwarding and
+  #   saving; for bots only.
+  # @param sending_id [Integer] Non-persistent identifier, which will be returned in the
+  #   {TD::Types::MessageSendingState::Pending} object and can be used to match sent messages and corresponding
+  #   {TD::Types::Update::NewMessage} updates.
+  # @param only_preview [Boolean] Pass true to get a fake message instead of actually sending it.
+  # @param reply_markup [TD::Types::ReplyMarkup] Markup for replying to the message; pass null if none; for bots only.
+  # @param input_message_content [TD::Types::InputMessageContent] The content of the message to be sent.
+  #   Must be one of the following types: inputMessageText, inputMessageAnimation, inputMessageAudio,
+  #   inputMessageDocument, inputMessagePhoto, inputMessageRichMessage, inputMessageSticker, inputMessageVideo,
+  #   inputMessageVideoNote, inputMessageVoiceNote, inputMessageLocation, inputMessageVenue, or inputMessageContact.
+  # @return [TD::Types::Message]
+  def send_ephemeral_message(chat_id:, topic_id:, receiver_user_id:, callback_query_id:,
+                             replace_callback_query_message:, reply_to:, protect_content:, sending_id:, only_preview:,
+                             reply_markup:, input_message_content:)
+    broadcast('@type'                          => 'sendEphemeralMessage',
+              'chat_id'                        => chat_id,
+              'topic_id'                       => topic_id,
+              'receiver_user_id'               => receiver_user_id,
+              'callback_query_id'              => callback_query_id,
+              'replace_callback_query_message' => replace_callback_query_message,
+              'reply_to'                       => reply_to,
+              'protect_content'                => protect_content,
+              'sending_id'                     => sending_id,
+              'only_preview'                   => only_preview,
+              'reply_markup'                   => reply_markup,
+              'input_message_content'          => input_message_content)
+  end
+  
   # Sends a gift to another user or channel chat.
   # May return an error with a message "STARGIFT_USAGE_LIMITED" if the gift was sold out.
   #
@@ -9580,8 +11159,8 @@ module TD::ClientMethods
   #   characters.
   #   Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed.
   #   Must be empty if the receiver enabled paid messages.
-  # @param is_private [Boolean] Pass true to show gift text and sender only to the gift receiver; otherwise, everyone
-  #   will be able to see them.
+  # @param is_private [Boolean] Pass true to show the gift text and sender only to the gift receiver; otherwise,
+  #   everyone will be able to see them.
   # @param pay_for_upgrade [Boolean] Pass true to additionally pay for the gift upgrade and allow the receiver to
   #   upgrade it for free.
   # @return [TD::Types::Ok]
@@ -9594,6 +11173,24 @@ module TD::ClientMethods
               'pay_for_upgrade' => pay_for_upgrade)
   end
   
+  # Sends an on-chain offer to purchase an upgraded gift for TON Grams; can be used only if
+  #   getOption("can_use_ton_wallet") and getOption("can_send_on_chain_gift_purchase_offers").
+  # Returns the transaction that must be sent from the TON wallet of the current user to create the offer.
+  # The offer is created only after the transaction is executed on the TON blockchain.
+  #
+  # @param gift_name [TD::Types::String] Name of the upgraded gift.
+  # @param gram_amount [Integer] The price offered for the gift, in the smallest units of TON Grams; must be at least
+  #   upgradedGift.min_on_chain_purchase_offer_gram_amount.
+  # @param duration [Integer] Duration of the offer, in seconds; must be one of 21600, 43200, 86400, 129600, 172800, or
+  #   259200.
+  # @return [TD::Types::GiftOnChainPurchaseOfferTransaction]
+  def send_gift_on_chain_purchase_offer(gift_name:, gram_amount:, duration:)
+    broadcast('@type'       => 'sendGiftOnChainPurchaseOffer',
+              'gift_name'   => gift_name,
+              'gram_amount' => gram_amount,
+              'duration'    => duration)
+  end
+  
   # Sends an offer to purchase an upgraded gift.
   #
   # @param owner_id [TD::Types::MessageSender] Identifier of the user or the channel chat that currently owns the gift
@@ -9602,10 +11199,10 @@ module TD::ClientMethods
   # @param price [TD::Types::GiftResalePrice] The price that the user agreed to pay for the gift.
   # @param duration [Integer] Duration of the offer, in seconds; must be one of 21600, 43200, 86400, 129600, 172800, or
   #   259200.
-  #   Can also be 120 if Telegram test environment is used.
+  #   Can also be 120 if the Telegram test environment is used.
   # @param paid_message_star_count [Integer] The number of Telegram Stars the user agreed to pay additionally for
-  #   sending of the offer message to the current gift owner; pass userFullInfo.outgoing_paid_message_star_count for users
-  #   and 0 otherwise.
+  #   sending the offer message to the current gift owner; pass userFullInfo.outgoing_paid_message_star_count for users and 0
+  #   otherwise.
   # @return [TD::Types::Ok]
   def send_gift_purchase_offer(owner_id:, gift_name:, price:, duration:, paid_message_star_count:)
     broadcast('@type'                   => 'sendGiftPurchaseOffer',
@@ -9622,7 +11219,7 @@ module TD::ClientMethods
   # @param group_call_id [Integer] Group call identifier.
   # @param text [TD::Types::FormattedText] Text of the message to send;
   #   1-getOption("group_call_message_text_length_max") characters for non-live-stories; see
-  #   {TD::Types::Update::GroupCallMessageLevels} for live story restrictions, which depends on paid_message_star_count.
+  #   {TD::Types::Update::GroupCallMessageLevels} for live story restrictions, which depend on paid_message_star_count.
   #   Can't contain line feeds for live stories.
   #   Can contain only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities for live
   #   stories.
@@ -9643,15 +11240,14 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Target chat.
   # @param topic_id [TD::Types::MessageTopic] Topic in which the message will be sent; pass null if none.
-  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message or story to be replied; pass null if
-  #   none.
+  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message or story to be replied to; pass null
+  #   if none.
   # @param options [TD::Types::MessageSendOptions] Options to be used to send the message; pass null to use default
   #   options.
   # @param query_id [Integer] Identifier of the inline query.
   # @param result_id [TD::Types::String] Identifier of the inline query result.
-  # @param hide_via_bot [Boolean] Pass true to hide the bot, via which the message is sent.
-  #   Can be used only for bots getOption("animation_search_bot_username"), getOption("photo_search_bot_username"), and
-  #   getOption("venue_search_bot_username").
+  # @param hide_via_bot [Boolean] Pass true to hide the bot via which the message is sent.
+  #   Can be used only for bots getOption("animation_search_bot_username") and getOption("photo_search_bot_username").
   # @return [TD::Types::Message]
   def send_inline_query_result_message(chat_id:, topic_id:, reply_to:, options:, query_id:, result_id:, hide_via_bot:)
     broadcast('@type'        => 'sendInlineQueryResultMessage',
@@ -9669,8 +11265,8 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Target chat.
   # @param topic_id [TD::Types::MessageTopic] Topic in which the message will be sent; pass null if none.
-  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message or story to be replied; pass null if
-  #   none.
+  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message or story to be replied to; pass null
+  #   if none.
   # @param options [TD::Types::MessageSendOptions] Options to be used to send the message; pass null to use default
   #   options.
   # @param reply_markup [TD::Types::ReplyMarkup] Markup for replying to the message; pass null if none; for bots only.
@@ -9687,14 +11283,14 @@ module TD::ClientMethods
   end
   
   # Sends 2-10 messages grouped together into an album.
-  # Currently, only audio, document, photo and video messages can be grouped into an album.
-  # Documents and audio files can be only grouped in an album with messages of the same type.
-  # Returns sent messages.
+  # Currently, only audio, document, photo, and video messages can be grouped into an album.
+  # Documents and audio files can only be grouped in an album with messages of the same type.
+  # Returns the sent messages.
   #
   # @param chat_id [Integer] Target chat.
   # @param topic_id [TD::Types::MessageTopic] Topic in which the messages will be sent; pass null if none.
-  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message or story to be replied; pass null if
-  #   none.
+  # @param reply_to [TD::Types::InputMessageReplyTo] Information about the message or story to be replied to; pass null
+  #   if none.
   # @param options [TD::Types::MessageSendOptions] Options to be used to send the messages; pass null to use default
   #   options.
   # @param input_message_contents [Array<TD::Types::InputMessageContent>] Contents of messages to be sent.
@@ -9710,29 +11306,57 @@ module TD::ClientMethods
               'input_message_contents' => input_message_contents)
   end
   
-  # Informs TDLib about details of a message view by the user from a chat, a message thread or a forum topic history.
+  # Informs TDLib about details of a message view by the user from a chat, a message thread, or a forum topic history.
   # The method must be called if the message wasn't seen for more than 300 milliseconds, the viewport was destroyed, or
   #   the total view duration exceeded 5 minutes.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param message_id [Integer] The identifier of the message being viewed.
-  # @param time_in_view_ms [Integer] The amount of time the message was seen by at least 1 pixel; in milliseconds.
+  # @param time_in_view_ms [Integer] The amount of time the message was seen by at least 1 pixel, in milliseconds.
   # @param active_time_in_view_ms [Integer] The amount of time the message was seen by at least 1 pixel within 15
-  #   seconds after any action from the user; in milliseconds.
-  # @param height_to_viewport_ratio_per_mille [Integer] The ratio of the post height to the viewport height in 1/1000
-  #   fractions.
-  # @param seen_range_ratio_per_mille [Integer] The ratio of the viewed post height to the full post height in 1/1000
-  #   fractions; 0-1000.
+  #   seconds after any action from the user, in milliseconds.
+  # @param height_to_viewport_ratio_per_mille [Integer] The ratio of the full message height to the viewport height in
+  #   1/1000 fractions, even for message previews; 0 if the full message height is unknown.
+  # @param seen_range_ratio_per_mille [Integer] The ratio of the viewed message height to the full message height in
+  #   1/1000 fractions; 0-1000; 0 if the full message height is unknown.
+  # @param source [TD::Types::MessageSource] Source of the message view; pass null if unknown.
+  # @param recommendation [TD::Types::NewsfeedRecommendation] The newsfeed recommendation that led to the message view;
+  #   pass null if the view isn't related to a recommendation.
   # @return [TD::Types::Ok]
   def send_message_view_metrics(chat_id:, message_id:, time_in_view_ms:, active_time_in_view_ms:,
-                                height_to_viewport_ratio_per_mille:, seen_range_ratio_per_mille:)
+                                height_to_viewport_ratio_per_mille:, seen_range_ratio_per_mille:, source:,
+                                recommendation:)
     broadcast('@type'                              => 'sendMessageViewMetrics',
               'chat_id'                            => chat_id,
               'message_id'                         => message_id,
               'time_in_view_ms'                    => time_in_view_ms,
               'active_time_in_view_ms'             => active_time_in_view_ms,
               'height_to_viewport_ratio_per_mille' => height_to_viewport_ratio_per_mille,
-              'seen_range_ratio_per_mille'         => seen_range_ratio_per_mille)
+              'seen_range_ratio_per_mille'         => seen_range_ratio_per_mille,
+              'source'                             => source,
+              'recommendation'                     => recommendation)
+  end
+  
+  # Informs TDLib about an action with a message or a chat from the newsfeed that can't be observed by the server.
+  #
+  # @param chat_id [Integer] Identifier of the channel chat.
+  # @param message_id [Integer] Identifier of the message; pass 0 for {TD::Types::NewsfeedAction::HideChat} and
+  #   {TD::Types::NewsfeedAction::OpenChat} if the action isn't related to a message.
+  # @param action [TD::Types::NewsfeedAction] The action.
+  # @param duration_ms [Integer] Duration of the action, in milliseconds; for example, the time before returning to the
+  #   app after a link was opened or the duration of media viewing; 0 if unknown.
+  # @param source [TD::Types::MessageSource] Source of the action; pass null if unknown.
+  # @param recommendation [TD::Types::NewsfeedRecommendation] The newsfeed recommendation that led to the action; pass
+  #   null if the action isn't related to a recommendation.
+  # @return [TD::Types::Ok]
+  def send_newsfeed_event(chat_id:, message_id:, action:, duration_ms:, source:, recommendation:)
+    broadcast('@type'          => 'sendNewsfeedEvent',
+              'chat_id'        => chat_id,
+              'message_id'     => message_id,
+              'action'         => action,
+              'duration_ms'    => duration_ms,
+              'source'         => source,
+              'recommendation' => recommendation)
   end
   
   # Sends a Telegram Passport authorization form, effectively sharing data with the service.
@@ -9740,8 +11364,8 @@ module TD::ClientMethods
   #   elements are going to be reused.
   #
   # @param authorization_form_id [Integer] Authorization form identifier.
-  # @param types [Array<TD::Types::PassportElementType>] Types of Telegram Passport elements chosen by user to complete
-  #   the authorization form.
+  # @param types [Array<TD::Types::PassportElementType>] Types of Telegram Passport elements chosen by the user to
+  #   complete the authorization form.
   # @return [TD::Types::Ok]
   def send_passport_authorization_form(authorization_form_id:, types:)
     broadcast('@type'                 => 'sendPassportAuthorizationForm',
@@ -9755,9 +11379,9 @@ module TD::ClientMethods
   # @param payment_form_id [Integer] Payment form identifier returned by getPaymentForm.
   # @param order_info_id [TD::Types::String] Identifier returned by validateOrderInfo, or an empty string.
   # @param shipping_option_id [TD::Types::String] Identifier of a chosen shipping option, if applicable.
-  # @param credentials [TD::Types::InputCredentials] The credentials chosen by user for payment; pass null for a
+  # @param credentials [TD::Types::InputCredentials] The credentials chosen by the user for payment; pass null for a
   #   payment in Telegram Stars.
-  # @param tip_amount [Integer] Chosen by the user amount of tip in the smallest units of the currency.
+  # @param tip_amount [Integer] Amount of the tip chosen by the user, in the smallest units of the currency.
   # @return [TD::Types::PaymentResult]
   def send_payment_form(input_invoice:, payment_form_id:, order_info_id:, shipping_option_id:, credentials:, tip_amount:)
     broadcast('@type'              => 'sendPaymentForm',
@@ -9770,7 +11394,7 @@ module TD::ClientMethods
   end
   
   # Sends a code to the specified phone number.
-  # Aborts previous phone number verification if there was one.
+  # Aborts the previous phone number verification if there was one.
   # On success, returns information about the sent code.
   #
   # @param phone_number [TD::Types::String] The phone number, in international format.
@@ -9785,12 +11409,12 @@ module TD::ClientMethods
               'type'         => type)
   end
   
-  # Sends Firebase Authentication SMS to the specified phone number.
-  # Works only when received a code of the type authenticationCodeTypeFirebaseAndroid or
+  # Sends a Firebase Authentication SMS to the specified phone number.
+  # Works only after receiving a code of the type authenticationCodeTypeFirebaseAndroid or
   #   authenticationCodeTypeFirebaseIos.
   #
   # @param token [TD::Types::String] Play Integrity API or SafetyNet Attestation API token for the Android application,
-  #   or secret from push notification for the iOS application.
+  #   or secret from a push notification for the iOS application.
   # @return [TD::Types::Ok]
   def send_phone_number_firebase_sms(token:)
     broadcast('@type' => 'sendPhoneNumberFirebaseSms',
@@ -9798,13 +11422,13 @@ module TD::ClientMethods
   end
   
   # Sends messages from a quick reply shortcut.
-  # Requires Telegram Business subscription.
+  # Requires a Telegram Business subscription.
   # Can't be used to send paid messages.
   #
   # @param chat_id [Integer] Identifier of the chat to which to send messages.
   #   The chat must be a private chat with a regular user.
   # @param shortcut_id [Integer] Unique identifier of the quick reply shortcut.
-  # @param sending_id [Integer] Non-persistent identifier, which will be returned back in
+  # @param sending_id [Integer] Non-persistent identifier, which will be returned in the
   #   {TD::Types::MessageSendingState::Pending} object and can be used to match sent messages and corresponding
   #   {TD::Types::Update::NewMessage} updates.
   # @return [TD::Types::Messages]
@@ -9817,46 +11441,141 @@ module TD::ClientMethods
   
   # Sends an upgraded gift that is available for resale to another user or channel chat; gifts already owned by the
   #   current user must be transferred using transferGift and can't be passed to the method.
+  # Gifts for which upgradedGift.uses_on_chain_resale is true must be bought using getGiftOnChainPurchaseTransaction.
   #
   # @param gift_name [TD::Types::String] Name of the upgraded gift to send.
   # @param owner_id [TD::Types::MessageSender] Identifier of the user or the channel chat that will receive the gift.
   # @param price [TD::Types::GiftResalePrice] The price that the user agreed to pay for the gift.
+  # @param text [TD::Types::FormattedText] Text to show along with the gift; 0-getOption("gift_text_length_max")
+  #   characters.
+  #   Only Bold, Italic, Underline, Strikethrough, Spoiler, CustomEmoji, and DateTime entities are allowed.
+  #   Must be empty if the receiver enabled paid messages and the price of the gift is less than the price of a paid
+  #   message to the user.
+  # @param is_private [Boolean] Pass true to show the gift text and sender only to the gift receiver; otherwise,
+  #   everyone will be able to see them.
   # @return [TD::Types::GiftResaleResult]
-  def send_resold_gift(gift_name:, owner_id:, price:)
-    broadcast('@type'     => 'sendResoldGift',
-              'gift_name' => gift_name,
-              'owner_id'  => owner_id,
-              'price'     => price)
+  def send_resold_gift(gift_name:, owner_id:, price:, text:, is_private:)
+    broadcast('@type'      => 'sendResoldGift',
+              'gift_name'  => gift_name,
+              'owner_id'   => owner_id,
+              'price'      => price,
+              'text'       => text,
+              'is_private' => is_private)
   end
   
-  # Sends a draft for a being generated rich message; for bots only.
+  # Sends a draft for a rich message being generated; for bots only.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param forum_topic_id [Integer] The forum topic identifier in which the message will be sent; pass 0 if none.
+  # @param forum_topic_id [Integer] The identifier of the forum topic in which the message will be sent; pass 0 if
+  #   none.
   # @param draft_id [Integer] Unique identifier of the draft.
-  # @param message [TD::Types::InputRichMessage] Draft of the message.
+  # @param can_stop [Boolean] Pass true to show the user a button to stop further drafts.
+  # @param keep_on_stop [Boolean] Pass true to keep the current draft when the user stops further generation.
+  # @param message [TD::Types::InputRichMessage] Draft of the message; file upload isn't supported.
   # @return [TD::Types::Ok]
-  def send_rich_message_draft(chat_id:, forum_topic_id:, draft_id:, message:)
+  def send_rich_message_draft(chat_id:, forum_topic_id:, draft_id:, can_stop:, keep_on_stop:, message:)
     broadcast('@type'          => 'sendRichMessageDraft',
               'chat_id'        => chat_id,
               'forum_topic_id' => forum_topic_id,
               'draft_id'       => draft_id,
+              'can_stop'       => can_stop,
+              'keep_on_stop'   => keep_on_stop,
               'message'        => message)
   end
   
-  # Sends a draft for a being generated text message; for bots only.
+  # Sends a draft for a text message being generated; for bots only.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param forum_topic_id [Integer] The forum topic identifier in which the message will be sent; pass 0 if none.
+  # @param forum_topic_id [Integer] The identifier of the forum topic in which the message will be sent; pass 0 if
+  #   none.
   # @param draft_id [Integer] Unique identifier of the draft.
+  # @param can_stop [Boolean] Pass true to show the user a button to stop further drafts.
+  # @param keep_on_stop [Boolean] Pass true to keep the current draft when the user stops further generation.
   # @param text [TD::Types::FormattedText] Draft text of the message; pass null to show a "Thinking..." placeholder.
   # @return [TD::Types::Ok]
-  def send_text_message_draft(chat_id:, forum_topic_id:, draft_id:, text:)
+  def send_text_message_draft(chat_id:, forum_topic_id:, draft_id:, can_stop:, keep_on_stop:, text:)
     broadcast('@type'          => 'sendTextMessageDraft',
               'chat_id'        => chat_id,
               'forum_topic_id' => forum_topic_id,
               'draft_id'       => draft_id,
+              'can_stop'       => can_stop,
+              'keep_on_stop'   => keep_on_stop,
               'text'           => text)
+  end
+  
+  # Sends a request to the TON Center API and returns its response in JSON format.
+  #
+  # @param endpoint [TD::Types::String] The path of the requested endpoint.
+  #   See https://toncenter.com/api/v3/index.html for the list of supported endpoints.
+  # @param type [TD::Types::TonCenterApiRequestType] Type of the request.
+  # @return [TD::Types::Text]
+  def send_ton_center_api_request(endpoint:, type:)
+    broadcast('@type'    => 'sendTonCenterApiRequest',
+              'endpoint' => endpoint,
+              'type'     => type)
+  end
+  
+  # Accepts or rejects a TON Connect session.
+  #
+  # @param session_id [Integer] Unique identifier of the session.
+  # @param challenge_answer [String] Answer to the challenge received from setTonConnectSessionWalletClientId.
+  # @param is_error [Boolean] Pass true to reject the request; pass false to accept it.
+  # @param body [String] Body of the result.
+  # @param trace_id [TD::Types::String] Identifier to trace the connection request.
+  # @return [TD::Types::Ok]
+  def send_ton_connect_session_connect_result(session_id:, challenge_answer:, is_error:, body:, trace_id:)
+    broadcast('@type'            => 'sendTonConnectSessionConnectResult',
+              'session_id'       => session_id,
+              'challenge_answer' => challenge_answer,
+              'is_error'         => is_error,
+              'body'             => body,
+              'trace_id'         => trace_id)
+  end
+  
+  # Sends a transaction signed by the application from the TON wallet of the current user without adding a message
+  #   about it to any chat; can be used only if getOption("can_use_ton_wallet").
+  # Use the method to send transactions described by GiftOnChainSaleTransaction, giftOnChainPurchaseOfferTransaction,
+  #   tonWalletStakingTransaction, and upgradedGiftDepositInfo objects.
+  #
+  # @param regular_transaction_data [String] Serialized signed data for a regular transaction.
+  # @param gasless_transaction_data [String] Serialized signed data for a gasless transaction; pass an empty string to
+  #   force a regular transaction.
+  # @return [TD::Types::TonWalletTransferResult]
+  def send_ton_wallet_transaction(regular_transaction_data:, gasless_transaction_data:)
+    broadcast('@type'                    => 'sendTonWalletTransaction',
+              'regular_transaction_data' => regular_transaction_data,
+              'gasless_transaction_data' => gasless_transaction_data)
+  end
+  
+  # Sends TON Grams from the user's TON wallet; can be used only if getOption("can_use_ton_wallet").
+  #
+  # @param user_id [Integer] Identifier of the user who will receive the transfer; pass 0 if unknown.
+  # @param address [TD::Types::String] Address on the TON blockchain of the transaction peer.
+  # @param amount [Integer] The sent amount, in the smallest units of TON Grams.
+  # @param comment [TD::Types::String] Comment added to the transaction.
+  # @param is_comment_encrypted [Boolean] Pass true if the comment is encrypted and must be decrypted using the
+  #   receiver's or sender's private key.
+  # @param sending_id [Integer] Non-persistent identifier, which will be returned in the
+  #   {TD::Types::MessageSendingState::Pending} object and can be used to match sent messages and corresponding
+  #   {TD::Types::Update::NewMessage} updates.
+  # @param regular_transfer_data [String] Serialized data for a regular transfer request.
+  #   The minimum allowed transfer amount is getOption("ton_wallet_transfer_amount_min").
+  # @param gasless_transfer_data [String] Serialized data for a gasless transfer request; pass an empty string to force
+  #   a regular request.
+  #   The minimum allowed transfer amount for a gasless transfer is
+  #   getOption("ton_wallet_gasless_transfer_amount_min").
+  # @return [TD::Types::TonWalletTransferResult]
+  def send_ton_wallet_transfer(user_id:, address:, amount:, comment:, is_comment_encrypted:, sending_id:,
+                               regular_transfer_data:, gasless_transfer_data:)
+    broadcast('@type'                 => 'sendTonWalletTransfer',
+              'user_id'               => user_id,
+              'address'               => address,
+              'amount'                => amount,
+              'comment'               => comment,
+              'is_comment_encrypted'  => is_comment_encrypted,
+              'sending_id'            => sending_id,
+              'regular_transfer_data' => regular_transfer_data,
+              'gasless_transfer_data' => gasless_transfer_data)
   end
   
   # Sends a custom request from a Web App.
@@ -9875,7 +11594,7 @@ module TD::ClientMethods
   # Sends data received from a keyboardButtonTypeWebApp Web App to a bot.
   #
   # @param bot_user_id [Integer] Identifier of the target bot.
-  # @param button_text [TD::Types::String] Text of the {TD::Types::KeyboardButtonType::WebApp} button, which opened the
+  # @param button_text [TD::Types::String] Text of the {TD::Types::KeyboardButtonType::WebApp} button that opened the
   #   Web App.
   # @param data [TD::Types::String] The data.
   # @return [TD::Types::Ok]
@@ -9886,7 +11605,7 @@ module TD::ClientMethods
               'data'        => data)
   end
   
-  # Changes accent color and background custom emoji for the current user; for Telegram Premium users only.
+  # Changes the accent color and background custom emoji for the current user; for Telegram Premium users only.
   #
   # @param accent_color_id [Integer] Identifier of the accent color to use.
   # @param background_custom_emoji_id [Integer] Identifier of a custom emoji to be shown on the reply header and link
@@ -9917,10 +11636,14 @@ module TD::ClientMethods
               'seconds' => seconds)
   end
   
-
+  # Informs TDLib that application or reCAPTCHA verification has been completed.
+  # Can be called before authorization.
   #
-
-
+  # @param verification_id [Integer] Unique identifier for the verification process as received from
+  #   {TD::Types::Update::ApplicationVerificationRequired} or updateApplicationRecaptchaVerificationRequired.
+  # @param token [TD::Types::String] Play Integrity API token for the Android application, or secret from a push
+  #   notification for the iOS application for application verification, or reCAPTCHA token for reCAPTCHA verifications; pass
+  #   an empty string to abort verification and receive the error "VERIFICATION_FAILED" for the request.
   # @return [TD::Types::Ok]
   def set_application_verification_token(verification_id:, token:)
     broadcast('@type'           => 'setApplicationVerificationToken',
@@ -9928,7 +11651,7 @@ module TD::ClientMethods
               'token'           => token)
   end
   
-  # Changes settings for automatic moving of chats to and from the Archive chat lists.
+  # Changes settings for automatic moving of chats to and from the Archive chat list.
   #
   # @param settings [TD::Types::ArchiveChatListSettings] New settings.
   # @return [TD::Types::Ok]
@@ -9963,11 +11686,11 @@ module TD::ClientMethods
               'settings'     => settings)
   end
   
-  # Informs server about an in-store purchase of Telegram Premium before authorization.
+  # Informs the server about an in-store purchase of Telegram Premium before authorization.
   # Works only when the current authorization state is authorizationStateWaitPremiumPurchase.
   #
   # @param transaction [TD::Types::StoreTransaction] Information about the transaction.
-  # @param is_restore [Boolean] Pass true if this is a restore of a Telegram Premium purchase; only for App Store.
+  # @param is_restore [Boolean] Pass true if this is a restore of a Telegram Premium purchase; only for the App Store.
   # @param premium_day_count [Integer] The number of days for which the Telegram Premium subscription will be granted.
   # @param currency [TD::Types::String] ISO 4217 currency code of the payment currency.
   # @param amount [Integer] Paid amount, in the smallest units of the currency.
@@ -10031,7 +11754,7 @@ module TD::ClientMethods
   # @param bot_user_id [Integer] Identifier of the target bot.
   # @param language_code [TD::Types::String] A two-letter ISO 639-1 language code.
   #   If empty, the description will be shown to all users for whose languages there is no dedicated description.
-  # @param description [TD::Types::String] New bot's description on the specified language.
+  # @param description [TD::Types::String] New bot's description in the specified language.
   # @return [TD::Types::Ok]
   def set_bot_info_description(bot_user_id:, language_code:, description:)
     broadcast('@type'         => 'setBotInfoDescription',
@@ -10046,7 +11769,7 @@ module TD::ClientMethods
   # @param bot_user_id [Integer] Identifier of the target bot.
   # @param language_code [TD::Types::String] A two-letter ISO 639-1 language code.
   #   If empty, the short description will be shown to all users for whose languages there is no dedicated description.
-  # @param short_description [TD::Types::String] New bot's short description on the specified language.
+  # @param short_description [TD::Types::String] New bot's short description in the specified language.
   # @return [TD::Types::Ok]
   def set_bot_info_short_description(bot_user_id:, language_code:, short_description:)
     broadcast('@type'             => 'setBotInfoShortDescription',
@@ -10061,7 +11784,7 @@ module TD::ClientMethods
   # @param bot_user_id [Integer, nil] Identifier of the target bot.
   # @param language_code [TD::Types::String, nil] A two-letter ISO 639-1 language code.
   #   If empty, the name will be shown to all users for whose languages there is no dedicated name.
-  # @param name [TD::Types::String] New bot's name on the specified language; 0-64 characters; must be non-empty if
+  # @param name [TD::Types::String] New bot's name in the specified language; 0-64 characters; must be non-empty if the
   #   language code is empty.
   # @return [TD::Types::Ok]
   def set_bot_name(bot_user_id: nil, language_code: nil, name:)
@@ -10082,6 +11805,19 @@ module TD::ClientMethods
               'photo'       => photo)
   end
   
+  # Changes settings of a bot.
+  # Can be called only if userTypeBot.can_be_edited == true.
+  #
+  # @param bot_user_id [Integer] Identifier of the target bot.
+  # @param settings [Array<TD::Types::BotSetting>] The new settings of the bot; settings that aren't specified remain
+  #   unchanged.
+  # @return [TD::Types::Ok]
+  def set_bot_settings(bot_user_id:, settings:)
+    broadcast('@type'       => 'setBotSettings',
+              'bot_user_id' => bot_user_id,
+              'settings'    => settings)
+  end
+  
   # Informs the server about the number of pending bot updates if they haven't been processed for a long time; for bots
   #   only.
   #
@@ -10096,7 +11832,7 @@ module TD::ClientMethods
   
   # Changes the bio of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection.
   # @param bio [TD::Types::String] The new value of the bio; 0-getOption("bio_length_max") characters without line
   #   feeds.
   # @return [TD::Types::Ok]
@@ -10108,7 +11844,7 @@ module TD::ClientMethods
   
   # Changes settings for gift receiving of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection.
   # @param settings [TD::Types::GiftSettings] The new settings.
   # @return [TD::Types::Ok]
   def set_business_account_gift_settings(business_connection_id:, settings:)
@@ -10119,7 +11855,7 @@ module TD::ClientMethods
   
   # Changes the first and last name of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection.
   # @param first_name [TD::Types::String] The new value of the first name for the business account; 1-64 characters.
   # @param last_name [TD::Types::String] The new value of the optional last name for the business account; 0-64
   #   characters.
@@ -10133,7 +11869,7 @@ module TD::ClientMethods
   
   # Changes a profile photo of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection.
   # @param photo [TD::Types::InputChatPhoto] Profile photo to set; pass null to remove the photo.
   # @param is_public [Boolean] Pass true to set the public photo, which will be visible even if the main photo is
   #   hidden by privacy settings.
@@ -10147,7 +11883,7 @@ module TD::ClientMethods
   
   # Changes the editable username of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection.
   # @param username [TD::Types::String] The new value of the username.
   # @return [TD::Types::Ok]
   def set_business_account_username(business_connection_id:, username:)
@@ -10157,7 +11893,7 @@ module TD::ClientMethods
   end
   
   # Changes the business away message settings of the current user.
-  # Requires Telegram Business subscription.
+  # Requires a Telegram Business subscription.
   #
   # @param away_message_settings [TD::Types::BusinessAwayMessageSettings] The new settings for the away message of the
   #   business; pass null to disable the away message.
@@ -10167,7 +11903,7 @@ module TD::ClientMethods
               'away_message_settings' => away_message_settings)
   end
   
-  # Adds or changes business bot that is connected to the current user account.
+  # Adds or changes the business bot that is connected to the current user account.
   #
   # @param bot [TD::Types::BusinessConnectedBot] Connection settings for the bot.
   # @return [TD::Types::Ok]
@@ -10177,7 +11913,7 @@ module TD::ClientMethods
   end
   
   # Changes the business greeting message settings of the current user.
-  # Requires Telegram Business subscription.
+  # Requires a Telegram Business subscription.
   #
   # @param greeting_message_settings [TD::Types::BusinessGreetingMessageSettings] The new settings for the greeting
   #   message of the business; pass null to disable the greeting message.
@@ -10188,7 +11924,7 @@ module TD::ClientMethods
   end
   
   # Changes the business location of the current user.
-  # Requires Telegram Business subscription.
+  # Requires a Telegram Business subscription.
   #
   # @param location [TD::Types::BusinessLocation] The new location of the business; pass null to remove the location.
   # @return [TD::Types::Ok]
@@ -10199,11 +11935,11 @@ module TD::ClientMethods
   
   # Pins or unpins a message sent on behalf of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which the
-  #   message was sent.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   the message was sent.
   # @param chat_id [Integer] The chat the message belongs to.
   # @param message_id [Integer] Identifier of the message.
-  # @param is_pinned [Boolean] Pass true to pin the message, pass false to unpin it.
+  # @param is_pinned [Boolean] Pass true to pin the message; pass false to unpin it.
   # @return [TD::Types::Ok]
   def set_business_message_is_pinned(business_connection_id:, chat_id:, message_id:, is_pinned:)
     broadcast('@type'                  => 'setBusinessMessageIsPinned',
@@ -10214,7 +11950,7 @@ module TD::ClientMethods
   end
   
   # Changes the business opening hours of the current user.
-  # Requires Telegram Business subscription.
+  # Requires a Telegram Business subscription.
   #
   # @param opening_hours [TD::Types::BusinessOpeningHours] The new opening hours of the business; pass null to remove
   #   the opening hours; up to 28 time intervals can be specified.
@@ -10225,9 +11961,9 @@ module TD::ClientMethods
   end
   
   # Changes the business start page of the current user.
-  # Requires Telegram Business subscription.
+  # Requires a Telegram Business subscription.
   #
-  # @param start_page [TD::Types::InputBusinessStartPage] The new start page of the business; pass null to remove
+  # @param start_page [TD::Types::InputBusinessStartPage] The new start page of the business; pass null to remove the
   #   custom start page.
   # @return [TD::Types::Ok]
   def set_business_start_page(start_page:)
@@ -10235,7 +11971,7 @@ module TD::ClientMethods
               'start_page' => start_page)
   end
   
-  # Changes accent color and background custom emoji of a channel chat.
+  # Changes the accent color and background custom emoji of a channel chat.
   # Requires can_change_info administrator right.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -10252,7 +11988,7 @@ module TD::ClientMethods
               'background_custom_emoji_id' => background_custom_emoji_id)
   end
   
-  # Changes story list in which stories from the chat are shown.
+  # Changes the story list in which stories from the chat are shown.
   #
   # @param chat_id [Integer] Identifier of the chat that posted stories.
   # @param story_list [TD::Types::StoryList] New list for active stories posted by the chat.
@@ -10263,9 +11999,9 @@ module TD::ClientMethods
               'story_list' => story_list)
   end
   
-  # Changes affiliate program for a bot.
+  # Changes the affiliate program for a bot.
   #
-  # @param chat_id [Integer] Identifier of the chat with an owned bot for which affiliate program is changed.
+  # @param chat_id [Integer] Identifier of the chat with an owned bot for which the affiliate program is changed.
   # @param parameters [TD::Types::AffiliateProgramParameters] Parameters of the affiliate program; pass null to close
   #   the currently active program.
   #   If there is an active program, then commission and program duration can only be increased.
@@ -10277,14 +12013,14 @@ module TD::ClientMethods
               'parameters' => parameters)
   end
   
-  # Changes reactions, available in a chat.
-  # Available for basic groups, supergroups, and channels.
+  # Changes reactions available in a chat.
+  # Available in basic groups, supergroups, and channels.
   # Requires can_change_info member right.
   #
   # @param chat_id [Integer] Identifier of the chat.
   # @param available_reactions [TD::Types::ChatAvailableReactions] Reactions available in the chat.
   #   All explicitly specified emoji reactions must be active.
-  #   In channel chats up to the chat's boost level custom emoji reactions can be explicitly specified.
+  #   In channel chats, up to the chat's boost level custom emoji reactions can be explicitly specified.
   # @return [TD::Types::Ok]
   def set_chat_available_reactions(chat_id:, available_reactions:)
     broadcast('@type'               => 'setChatAvailableReactions',
@@ -10293,23 +12029,23 @@ module TD::ClientMethods
   end
   
   # Sets the background in a specific chat.
-  # Supported only in private and secret chats with non-deleted users, and in chats with sufficient boost level and
+  # Supported only in private and secret chats with non-deleted users, and in chats with a sufficient boost level and
   #   can_change_info administrator right.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param background [TD::Types::InputBackground] The input background to use; pass null to create a new filled or
   #   chat theme background.
-  # @param type [TD::Types::BackgroundType] Background type; pass null to use default background type for the chosen
-  #   background; {TD::Types::BackgroundType::ChatTheme} isn't supported for private and secret chats.
+  # @param type [TD::Types::BackgroundType] Background type; pass null to use the default background type for the
+  #   chosen background; {TD::Types::BackgroundType::ChatTheme} isn't supported for private and secret chats.
   #   Use chatBoostLevelFeatures.chat_theme_background_count and chatBoostLevelFeatures.can_set_custom_background to
   #   check whether the background type can be set in the boosted chat.
   # @param dark_theme_dimming [Integer] Dimming of the background in dark themes, as a percentage; 0-100.
   #   Applied only to Wallpaper and Fill types of background.
-  # @param only_for_self [Boolean] Pass true to set background only for self; pass false to set background for all chat
-  #   users.
+  # @param only_for_self [Boolean] Pass true to set the background only for self; pass false to set the background for
+  #   all chat users.
   #   Always false for backgrounds set in boosted chats.
-  #   Background can be set for both users only by Telegram Premium users and if set background isn't of the type
-  #   inputBackgroundPrevious.
+  #   The background can be set for both users only by Telegram Premium users and if the set background isn't of the
+  #   type inputBackgroundPrevious.
   # @return [TD::Types::Ok]
   def set_chat_background(chat_id:, background:, type:, dark_theme_dimming:, only_for_self:)
     broadcast('@type'              => 'setChatBackground',
@@ -10332,7 +12068,7 @@ module TD::ClientMethods
   end
   
   # Changes information about a chat.
-  # Available for basic groups, supergroups, and channels.
+  # Available in basic groups, supergroups, and channels.
   # Requires can_change_info member right.
   #
   # @param chat_id [Integer] Identifier of the chat.
@@ -10372,7 +12108,7 @@ module TD::ClientMethods
   # @param discussion_chat_id [Integer] Identifier of a new channel's discussion group.
   #   Use 0 to remove the discussion group.
   #   Use the method getSuitableDiscussionChats to find all suitable groups.
-  #   Basic group chats must be first upgraded to supergroup chats.
+  #   Basic group chats must first be upgraded to supergroup chats.
   #   If new chat members don't have access to old messages in the supergroup, then
   #   toggleSupergroupIsAllHistoryAvailable must be used first to change that.
   # @return [TD::Types::Ok]
@@ -10388,8 +12124,6 @@ module TD::ClientMethods
   # @param topic_id [TD::Types::MessageTopic] Topic in which the draft will be changed; pass null to change the draft
   #   for the chat itself.
   # @param draft_message [TD::Types::DraftMessage] New draft message; pass null to remove the draft.
-  #   All files in draft message content must be of the type inputFileLocal.
-  #   Media thumbnails and captions are ignored.
   # @return [TD::Types::Ok]
   def set_chat_draft_message(chat_id:, topic_id:, draft_message:)
     broadcast('@type'         => 'setChatDraftMessage',
@@ -10403,7 +12137,7 @@ module TD::ClientMethods
   # Requires can_change_info administrator right.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param emoji_status [TD::Types::EmojiStatus] New emoji status; pass null to remove emoji status.
+  # @param emoji_status [TD::Types::EmojiStatus] New emoji status; pass null to remove the emoji status.
   # @return [TD::Types::Ok]
   def set_chat_emoji_status(chat_id:, emoji_status:)
     broadcast('@type'        => 'setChatEmojiStatus',
@@ -10412,8 +12146,7 @@ module TD::ClientMethods
   end
   
   # Changes the location of a chat.
-  # Available only for some location-based supergroups, use supergroupFullInfo.can_set_location to check whether the
-  #   method is allowed to use.
+  # Use supergroupFullInfo.can_set_location to check whether the method can be used.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param location [TD::Types::ChatLocation] New location for the chat; must be valid and not null.
@@ -10428,11 +12161,11 @@ module TD::ClientMethods
   #   can_promote_members administrator right to change administrator rights of the member, and can_restrict_members
   #   administrator right to change restrictions of a user.
   # This function is currently not suitable for transferring chat ownership; use transferChatOwnership instead.
-  # Use addChatMember or banChatMember if some additional parameters needs to be passed.
+  # Use addChatMember or banChatMember if some additional parameters need to be passed.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param member_id [TD::Types::MessageSender] Member identifier.
-  #   Chats can be only banned and unbanned in supergroups and channels.
+  #   Chats can only be banned and unbanned in supergroups and channels.
   # @param status [TD::Types::ChatMemberStatus] The new status of the member in the chat.
   # @return [TD::Types::Ok]
   def set_chat_member_status(chat_id:, member_id:, status:)
@@ -10442,11 +12175,11 @@ module TD::ClientMethods
               'status'    => status)
   end
   
-  # Changes the tag or custom title of a chat member; requires can_manage_tags administrator right to change tag of
+  # Changes the tag or custom title of a chat member; requires can_manage_tags administrator right to change the tag of
   #   other users; for basic groups and supergroups only.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param user_id [Integer] Identifier of the user, which tag is changed.
+  # @param user_id [Integer] Identifier of the user whose tag is changed.
   #   Chats can't have member tags.
   # @param tag [TD::Types::String] The new tag of the member in the chat; 0-16 characters without emoji.
   # @return [TD::Types::Ok]
@@ -10458,9 +12191,9 @@ module TD::ClientMethods
   end
   
   # Changes the message auto-delete or self-destruct (for secret chats) time in a chat.
-  # Requires change_info administrator right in basic groups, supergroups and channels.
+  # Requires can_change_info administrator right in basic groups, supergroups, and channels.
   # Message auto-delete time can't be changed in a chat with the current user (Saved Messages) and the chat 777000
-  #   (Telegram)..
+  #   (Telegram).
   #
   # @param chat_id [Integer] Chat identifier.
   # @param message_auto_delete_time [Integer] New time value, in seconds; unless the chat is secret, it must be from 0
@@ -10513,12 +12246,12 @@ module TD::ClientMethods
               'paid_message_star_count' => paid_message_star_count)
   end
   
-  # Changes the chat members permissions.
+  # Changes the chat members' permissions.
   # Supported only for basic groups and supergroups.
   # Requires can_restrict_members administrator right.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param permissions [TD::Types::ChatPermissions] New non-administrator members permissions in the chat.
+  # @param permissions [TD::Types::ChatPermissions] New non-administrator members' permissions in the chat.
   # @return [TD::Types::Ok]
   def set_chat_permissions(chat_id:, permissions:)
     broadcast('@type'       => 'setChatPermissions',
@@ -10527,7 +12260,7 @@ module TD::ClientMethods
   end
   
   # Changes the photo of a chat.
-  # Supported only for basic groups, supergroups and channels.
+  # Supported only for basic groups, supergroups, and channels.
   # Requires can_change_info member right.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -10552,11 +12285,11 @@ module TD::ClientMethods
               'story_ids' => story_ids)
   end
   
-  # Changes accent color and background custom emoji for profile of a supergroup or channel chat.
+  # Changes the accent color and background custom emoji for the profile of a supergroup or channel chat.
   # Requires can_change_info administrator right.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param profile_accent_color_id [Integer] Identifier of the accent color to use for profile; pass -1 if none.
+  # @param profile_accent_color_id [Integer] Identifier of the accent color to use for the profile; pass -1 if none.
   #   The chat must have at least profileAccentColor.min_supergroup_chat_boost_level for supergroups or
   #   profileAccentColor.min_channel_chat_boost_level for channels boost level to pass the corresponding color.
   # @param profile_background_custom_emoji_id [Integer] Identifier of a custom emoji to be shown on the chat's profile
@@ -10571,16 +12304,28 @@ module TD::ClientMethods
   end
   
   # Changes the slow mode delay of a chat.
-  # Available only for supergroups; requires can_restrict_members administrator right.
+  # Available only in supergroups; requires can_restrict_members administrator right.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param slow_mode_delay [Integer] New slow mode delay for the chat, in seconds; must be one of 0, 5, 10, 30, 60,
-  #   300, 900, 3600.
+  #   300, 900, or 3600.
   # @return [TD::Types::Ok]
   def set_chat_slow_mode_delay(chat_id:, slow_mode_delay:)
     broadcast('@type'           => 'setChatSlowModeDelay',
               'chat_id'         => chat_id,
               'slow_mode_delay' => slow_mode_delay)
+  end
+  
+  # Changes default parameters for text composition with AI in a chat; not supported in secret chats.
+  #
+  # @param chat_id [Integer] Chat identifier.
+  # @param text_composition_parameters [TD::Types::TextCompositionParameters] New default parameters; pass null to
+  #   reset them.
+  # @return [TD::Types::Ok]
+  def set_chat_text_composition_parameters(chat_id:, text_composition_parameters:)
+    broadcast('@type'                       => 'setChatTextCompositionParameters',
+              'chat_id'                     => chat_id,
+              'text_composition_parameters' => text_composition_parameters)
   end
   
   # Changes the chat theme.
@@ -10596,7 +12341,7 @@ module TD::ClientMethods
   end
   
   # Changes the chat title.
-  # Supported only for basic groups, supergroups and channels.
+  # Supported only for basic groups, supergroups, and channels.
   # Requires can_change_info member right.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -10622,7 +12367,7 @@ module TD::ClientMethods
   # @param scope [TD::Types::BotCommandScope] The scope to which the commands are relevant; pass null to change
   #   commands in the default bot command scope.
   # @param language_code [TD::Types::String] A two-letter ISO 639-1 language code.
-  #   If empty, the commands will be applied to all users from the given scope, for which language there are no
+  #   If empty, the commands will be applied to all users from the given scope for whose language there are no
   #   dedicated commands.
   # @param commands [Array<TD::Types::BotCommand>] List of the bot's commands.
   # @return [TD::Types::Ok]
@@ -10633,11 +12378,71 @@ module TD::ClientMethods
               'commands'      => commands)
   end
   
+  # Changes administrator rights of a user in a community; requires can_promote_members administrator right in the
+  #   community.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param user_id [Integer] Identifier of the user.
+  # @param rights [TD::Types::CommunityAdministratorRights] New administrator rights of the user; pass null or rights
+  #   with all fields set to false to demote the user.
+  # @return [TD::Types::Ok]
+  def set_community_member_administrator_rights(community_id:, user_id:, rights:)
+    broadcast('@type'        => 'setCommunityMemberAdministratorRights',
+              'community_id' => community_id,
+              'user_id'      => user_id,
+              'rights'       => rights)
+  end
+  
+  # Changes the name of the given community; requires can_change_info administrator right in the community.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param name [TD::Types::String] New name of the community.
+  # @return [TD::Types::Ok]
+  def set_community_name(community_id:, name:)
+    broadcast('@type'        => 'setCommunityName',
+              'community_id' => community_id,
+              'name'         => name)
+  end
+  
+  # Changes notification settings of a community.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param notification_settings [TD::Types::ChatNotificationSettings] New notification settings for the community.
+  # @return [TD::Types::Ok]
+  def set_community_notification_settings(community_id:, notification_settings:)
+    broadcast('@type'                 => 'setCommunityNotificationSettings',
+              'community_id'          => community_id,
+              'notification_settings' => notification_settings)
+  end
+  
+  # Changes permissions of regular members in the given community; requires can_ban_members administrator right in the
+  #   community.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param permissions [TD::Types::CommunityPermissions] New permissions of the community.
+  # @return [TD::Types::Ok]
+  def set_community_permissions(community_id:, permissions:)
+    broadcast('@type'        => 'setCommunityPermissions',
+              'community_id' => community_id,
+              'permissions'  => permissions)
+  end
+  
+  # Changes the photo of a community; requires can_change_info administrator right in the community.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param photo [TD::Types::InputChatPhoto] New community photo; pass null to delete the community photo.
+  # @return [TD::Types::Ok]
+  def set_community_photo(community_id:, photo:)
+    broadcast('@type'        => 'setCommunityPhoto',
+              'community_id' => community_id,
+              'photo'        => photo)
+  end
+  
   # Sets a custom emoji sticker set thumbnail.
   #
   # @param name [TD::Types::String] Sticker set name.
   #   The sticker set must be owned by the current user.
-  # @param custom_emoji_id [Integer] Identifier of the custom emoji from the sticker set, which will be set as sticker
+  # @param custom_emoji_id [Integer] Identifier of the custom emoji from the sticker set that will be set as sticker
   #   set thumbnail; pass 0 to remove the sticker set thumbnail.
   # @return [TD::Types::Ok]
   def set_custom_emoji_sticker_set_thumbnail(name:, custom_emoji_id:)
@@ -10649,8 +12454,8 @@ module TD::ClientMethods
   # Adds or changes a custom local language pack to the current localization target.
   #
   # @param info [TD::Types::LanguagePackInfo] Information about the language pack.
-  #   Language pack identifier must start with 'X', consist only of English letters, digits and hyphens, and must not
-  #   exceed 64 characters.
+  #   The language pack identifier must start with 'X', consist only of English letters, digits, and hyphens, and must
+  #   not exceed 64 characters.
   #   Can be called before authorization.
   # @param strings [Array<TD::Types::LanguagePackString>] Strings of the new language pack.
   # @return [TD::Types::Ok]
@@ -10660,7 +12465,7 @@ module TD::ClientMethods
               'strings' => strings)
   end
   
-  # Adds, edits or deletes a string in a custom local language pack.
+  # Adds, edits, or deletes a string in a custom local language pack.
   # Can be called before authorization.
   #
   # @param language_pack_id [TD::Types::String] Identifier of a previously added custom local language pack in the
@@ -10674,7 +12479,7 @@ module TD::ClientMethods
   end
   
   # Changes the database encryption key.
-  # Usually the encryption key is never changed and is stored in some OS keychain.
+  # Usually, the encryption key is never changed and is stored in some OS keychain.
   #
   # @param new_encryption_key [String] New encryption key.
   # @return [TD::Types::Ok]
@@ -10683,7 +12488,7 @@ module TD::ClientMethods
               'new_encryption_key' => new_encryption_key)
   end
   
-  # Sets default background for chats; adds the background to the list of installed backgrounds.
+  # Sets the default background for chats; adds the background to the list of installed backgrounds.
   #
   # @param background [TD::Types::InputBackground] The input background to use; pass null to create a new filled
   #   background.
@@ -10729,7 +12534,7 @@ module TD::ClientMethods
               'message_auto_delete_time' => message_auto_delete_time)
   end
   
-  # Changes type of default reaction for the current user.
+  # Changes the type of the default reaction for the current user.
   #
   # @param reaction_type [TD::Types::ReactionType] New type of the default reaction.
   #   The paid reaction can't be set as default.
@@ -10761,7 +12566,7 @@ module TD::ClientMethods
               'emoji_status' => emoji_status)
   end
   
-  # Informs TDLib on a file generation progress.
+  # Informs TDLib about file generation progress.
   #
   # @param generation_id [Integer] The identifier of the generation process.
   # @param expected_size [Integer] Expected size of the generated file, in bytes; 0 if unknown.
@@ -10808,7 +12613,7 @@ module TD::ClientMethods
               'force'        => force)
   end
   
-  # Changes name of a gift collection.
+  # Changes the name of a gift collection.
   # If the collection is owned by a channel chat, then requires can_post_messages administrator right in the channel
   #   chat.
   # Returns the changed collection.
@@ -10824,14 +12629,15 @@ module TD::ClientMethods
               'name'          => name)
   end
   
-  # Changes resale price of a unique gift owned by the current user.
+  # Changes the resale price of a unique gift owned by the current user; can be used only for gifts for which
+  #   upgradedGift.uses_on_chain_resale is false.
   #
   # @param received_gift_id [TD::Types::String] Identifier of the unique gift.
   # @param price [TD::Types::GiftResalePrice] The new price for the unique gift; pass null to disallow gift resale.
   #   The current user will receive getOption("gift_resale_star_earnings_per_mille") Telegram Stars for each 1000
   #   Telegram Stars paid for the gift if the gift price is in Telegram Stars or
-  #   getOption("gift_resale_ton_earnings_per_mille") Toncoins for each 1000 Toncoins paid for the gift if the gift price is
-  #   in Toncoins.
+  #   getOption("gift_resale_gram_earnings_per_mille") TON Grams for each 1000 Grams paid for the gift if the gift price is
+  #   in Grams.
   # @return [TD::Types::Ok]
   def set_gift_resale_price(received_gift_id:, price:)
     broadcast('@type'            => 'setGiftResalePrice',
@@ -10848,7 +12654,7 @@ module TD::ClientMethods
               'settings' => settings)
   end
   
-  # Changes the minimum number of Telegram Stars that must be paid by general participant for each sent message to a
+  # Changes the minimum number of Telegram Stars that must be paid by a general participant for each sent message to a
   #   live story call.
   # Requires groupCall.can_be_managed right.
   #
@@ -10862,8 +12668,8 @@ module TD::ClientMethods
               'paid_message_star_count' => paid_message_star_count)
   end
   
-  # Informs TDLib that speaking state of a participant of an active group call has changed.
-  # Returns identifier of the participant if it is found.
+  # Informs TDLib that the speaking state of a participant of an active group call has changed.
+  # Returns the identifier of the participant if it is found.
   #
   # @param group_call_id [Integer] Group call identifier.
   # @param audio_source [Integer] Group call participant's synchronization audio source identifier, or 0 for the
@@ -10877,13 +12683,13 @@ module TD::ClientMethods
               'is_speaking'   => is_speaking)
   end
   
-  # Changes volume level of a participant of an active group call; not supported for live stories.
+  # Changes the volume level of a participant of an active group call; not supported for live stories.
   # If the current user can manage the group call or is the owner of the group call, then the participant's volume
   #   level will be changed for all users with the default volume level.
   #
   # @param group_call_id [Integer] Group call identifier.
   # @param participant_id [TD::Types::MessageSender] Participant identifier.
-  # @param volume_level [Integer] New participant's volume level; 1-20000 in hundreds of percents.
+  # @param volume_level [Integer] New participant's volume level; 1-20000 in hundredths of a percent.
   # @return [TD::Types::Ok]
   def set_group_call_participant_volume_level(group_call_id:, participant_id:, volume_level:)
     broadcast('@type'          => 'setGroupCallParticipantVolumeLevel',
@@ -10931,7 +12737,7 @@ module TD::ClientMethods
               'message_sender_id' => message_sender_id)
   end
   
-  # Sets new log stream for internal logging of TDLib.
+  # Sets a new log stream for internal logging of TDLib.
   # Can be called synchronously.
   #
   # @param log_stream [TD::Types::LogStream] New log stream.
@@ -10944,7 +12750,7 @@ module TD::ClientMethods
   # Sets the verbosity level for a specified TDLib internal log tag.
   # Can be called synchronously.
   #
-  # @param tag [TD::Types::String] Logging tag to change verbosity level.
+  # @param tag [TD::Types::String] Logging tag for which to change the verbosity level.
   # @param new_verbosity_level [Integer] New verbosity level; 1-1024.
   # @return [TD::Types::Ok]
   def set_log_tag_verbosity_level(tag:, new_verbosity_level:)
@@ -10958,7 +12764,7 @@ module TD::ClientMethods
   #
   # @param new_verbosity_level [Integer] New value of the verbosity level for logging.
   #   Value 0 corresponds to fatal errors, value 1 corresponds to errors, value 2 corresponds to warnings and debug
-  #   warnings, value 3 corresponds to informational, value 4 corresponds to debug, value 5 corresponds to verbose debug,
+  #   warnings, value 3 corresponds to informational, value 4 corresponds to debug, value 5 corresponds to verbose debug, a
   #   value greater than 5 and up to 1023 can be used to enable even more logging.
   # @return [TD::Types::Ok]
   def set_log_verbosity_level(new_verbosity_level:)
@@ -10967,7 +12773,7 @@ module TD::ClientMethods
   end
   
   # Changes the login email address of the user.
-  # The email address can be changed only if the current user already has login email and
+  # The email address can be changed only if the current user already has a login email and
   #   passwordState.login_email_address_pattern is non-empty, or the user received suggestedActionSetLoginEmailAddress and
   #   isLoginEmailAddressRequired succeeds.
   # The change will not be applied until the new login email address is confirmed with checkLoginEmailAddressCode.
@@ -10989,7 +12795,7 @@ module TD::ClientMethods
               'main_profile_tab' => main_profile_tab)
   end
   
-  # Sets access settings of a managed bot; for bots only.
+  # Sets the access settings of a managed bot; for bots only.
   #
   # @param bot_user_id [Integer] Identifier of the managed bot.
   # @param settings [TD::Types::BotAccessSettings] New access settings.
@@ -11000,9 +12806,9 @@ module TD::ClientMethods
               'settings'    => settings)
   end
   
-  # Sets menu button for the given user or for all users; for bots only.
+  # Sets the menu button for the given user or for all users; for bots only.
   #
-  # @param user_id [Integer] Identifier of the user or 0 to set menu button for all users.
+  # @param user_id [Integer] Identifier of the user or 0 to set the menu button for all users.
   # @param menu_button [TD::Types::BotMenuButton] New menu button.
   # @return [TD::Types::Ok]
   def set_menu_button(user_id:, menu_button:)
@@ -11012,7 +12818,7 @@ module TD::ClientMethods
   end
   
   # Changes the fact-check of a message.
-  # Can be only used if messageProperties.can_set_fact_check == true.
+  # Can only be used if messageProperties.can_set_fact_check == true.
   #
   # @param chat_id [Integer] The channel chat the message belongs to.
   # @param message_id [Integer] Identifier of the message.
@@ -11058,13 +12864,14 @@ module TD::ClientMethods
   
   # Changes the verification status of a user or a chat by an owned bot.
   #
-  # @param bot_user_id [Integer] Identifier of the owned bot, which will verify the user or the chat.
-  # @param verified_id [TD::Types::MessageSender] Identifier of the user or the supergroup or channel chat, which will
-  #   be verified by the bot.
-  # @param custom_description [TD::Types::String, nil] Custom description of verification reason;
-  #   0-getOption("bot_verification_custom_description_length_max").
-  #   If empty, then "was verified by organization "organization_name"" will be used as description.
-  #   Can be specified only if the bot is allowed to provide custom description.
+  # @param bot_user_id [Integer] Identifier of the owned bot that will verify the user or the chat.
+  # @param verified_id [TD::Types::MessageSender] Identifier of the user or the supergroup or channel chat that will be
+  #   verified by the bot.
+  # @param custom_description [TD::Types::FormattedText, nil] Custom description of the verification reason;
+  #   0-getOption("bot_verification_custom_description_length_max") characters.
+  #   Only TextUrl entities are supported.
+  #   If empty, then "was verified by organization "organization_name"" will be used as the description.
+  #   Can be specified only if the bot is allowed to provide a custom description.
   # @return [TD::Types::Ok]
   def set_message_sender_bot_verification(bot_user_id:, verified_id:, custom_description: nil)
     broadcast('@type'              => 'setMessageSenderBotVerification',
@@ -11088,10 +12895,10 @@ module TD::ClientMethods
   # Can be called before authorization.
   # Calling this method forces all network connections to reopen, mitigating the delay in switching between different
   #   networks, so it must be called whenever the network is changed, even if the network type remains the same.
-  # Network type is used to check whether the library can use the network at all and also for collecting detailed
+  # The network type is used to check whether the library can use the network at all and also for collecting detailed
   #   network data usage statistics.
   #
-  # @param type [TD::Types::NetworkType] The new network type; pass null to set network type to networkTypeOther.
+  # @param type [TD::Types::NetworkType] The new network type; pass null to set the network type to networkTypeOther.
   # @return [TD::Types::Ok]
   def set_network_type(type:)
     broadcast('@type' => 'setNetworkType',
@@ -11107,13 +12914,39 @@ module TD::ClientMethods
               'settings' => settings)
   end
   
+  # Changes the list of interest categories chosen by the current user, which are used to recommend messages for the
+  #   newsfeed.
+  #
+  # @param category_ids [Array<Integer>] Identifiers of the chosen interest categories; replaces the previously chosen
+  #   categories.
+  # @return [TD::Types::Ok]
+  def set_newsfeed_interest_categories(category_ids:)
+    broadcast('@type'        => 'setNewsfeedInterestCategories',
+              'category_ids' => category_ids)
+  end
+  
+  # Informs the server whether a recommended message from the newsfeed is interesting to the current user.
+  # The information is used to improve recommendations.
+  #
+  # @param chat_id [Integer] Identifier of the channel chat that sent the message.
+  # @param message_id [Integer] Identifier of the message.
+  # @param is_interesting [Boolean] Pass true if the message is interesting to the user; pass false if the message
+  #   isn't interesting to the user.
+  # @return [TD::Types::Ok]
+  def set_newsfeed_message_interest(chat_id:, message_id:, is_interesting:)
+    broadcast('@type'          => 'setNewsfeedMessageInterest',
+              'chat_id'        => chat_id,
+              'message_id'     => message_id,
+              'is_interesting' => is_interesting)
+  end
+  
   # Sets the value of an option.
   # (Check the list of available options on https://core.telegram.org/tdlib/options.) Only writable options can be set.
   # Can be called before authorization.
   #
   # @param name [TD::Types::String] The name of the option.
-  # @param value [TD::Types::OptionValue] The new value of the option; pass null to reset option value to a default
-  #   value.
+  # @param value [TD::Types::OptionValue] The new value of the option; pass null to reset the option value to the
+  #   default value.
   # @return [TD::Types::Ok]
   def set_option(name:, value:)
     broadcast('@type' => 'setOption',
@@ -11121,8 +12954,8 @@ module TD::ClientMethods
               'value' => value)
   end
   
-  # Changes type of paid message reaction of the current user on a message.
-  # The message must have paid reaction added by the current user.
+  # Changes the type of the paid message reaction of the current user on a message.
+  # The message must have a paid reaction added by the current user.
   #
   # @param chat_id [Integer] Identifier of the chat to which the message belongs.
   # @param message_id [Integer] Identifier of the message.
@@ -11148,8 +12981,8 @@ module TD::ClientMethods
               'password' => password)
   end
   
-  # Informs the user who some of the elements in their Telegram Passport contain errors; for bots only.
-  # The user will not be able to resend the elements, until the errors are fixed.
+  # Informs the user that some of the elements in their Telegram Passport contain errors; for bots only.
+  # The user will not be able to resend the elements until the errors are fixed.
   #
   # @param user_id [Integer] User identifier.
   # @param errors [Array<TD::Types::InputPassportElementError>] The errors.
@@ -11168,7 +13001,7 @@ module TD::ClientMethods
   # @param new_password [TD::Types::String, nil] New 2-step verification password of the user; may be empty to remove
   #   the password.
   # @param new_hint [TD::Types::String, nil] New password hint; may be empty.
-  # @param set_recovery_email_address [Boolean] Pass true to change also the recovery email address.
+  # @param set_recovery_email_address [Boolean] Pass true to also change the recovery email address.
   # @param new_recovery_email_address [TD::Types::String, nil] New recovery email address; may be empty.
   # @return [TD::Types::PasswordState]
   def set_password(old_password:, new_password: nil, new_hint: nil, set_recovery_email_address: false,
@@ -11241,8 +13074,8 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Identifier of the chat to which the poll belongs.
   # @param message_id [Integer] Identifier of the message containing the poll.
-  # @param option_ids [Array<Integer>] 0-based identifiers of answer options, chosen by the user.
-  #   User can choose more than 1 answer option only is the poll allows multiple answers.
+  # @param option_ids [Array<Integer>] 0-based identifiers of answer options chosen by the user.
+  #   The user can choose more than 1 answer option only if the poll allows multiple answers.
   # @return [TD::Types::Ok]
   def set_poll_answer(chat_id:, message_id:, option_ids:)
     broadcast('@type'      => 'setPollAnswer',
@@ -11251,9 +13084,10 @@ module TD::ClientMethods
               'option_ids' => option_ids)
   end
   
-  # Changes accent color and background custom emoji for profile of the current user; for Telegram Premium users only.
+  # Changes the accent color and background custom emoji for the profile of the current user; for Telegram Premium
+  #   users only.
   #
-  # @param profile_accent_color_id [Integer] Identifier of the accent color to use for profile; pass -1 if none.
+  # @param profile_accent_color_id [Integer] Identifier of the accent color to use for the profile; pass -1 if none.
   # @param profile_background_custom_emoji_id [Integer] Identifier of a custom emoji to be shown on the user's profile
   #   photo background; 0 if none.
   # @return [TD::Types::Ok]
@@ -11263,9 +13097,9 @@ module TD::ClientMethods
               'profile_background_custom_emoji_id' => profile_background_custom_emoji_id)
   end
   
-  # Changes position of an audio file in the profile audio files of the current user.
+  # Changes the position of an audio file in the profile audio files of the current user.
   #
-  # @param file_id [Integer] Identifier of the file from profile audio files, which position will be changed.
+  # @param file_id [Integer] Identifier of the file from profile audio files whose position will be changed.
   # @param after_file_id [Integer] Identifier of the file from profile audio files after which the file will be
   #   positioned; pass 0 to move the file to the beginning of the list.
   # @return [TD::Types::Ok]
@@ -11287,11 +13121,25 @@ module TD::ClientMethods
               'is_public' => is_public)
   end
   
-  # Changes name of a quick reply shortcut.
+  # Changes the theme of the screen for sharing a link to the current user or a chat.
+  # The chat must have a username.
+  # Requires can_change_info administrator right in supergroups and channels.
+  #
+  # @param chat_id [Integer] Identifier of the chat with the current user, or an identifier of a supergroup or a
+  #   channel chat.
+  # @param theme [TD::Types::InputProfileShareTheme] The new theme; pass null to use the default theme.
+  # @return [TD::Types::Ok]
+  def set_profile_share_theme(chat_id:, theme:)
+    broadcast('@type'   => 'setProfileShareTheme',
+              'chat_id' => chat_id,
+              'theme'   => theme)
+  end
+  
+  # Changes the name of a quick reply shortcut.
   #
   # @param shortcut_id [Integer] Unique identifier of the quick reply shortcut.
   # @param name [TD::Types::String] New name for the shortcut.
-  #   Use checkQuickReplyShortcutName to check its validness.
+  #   Use checkQuickReplyShortcutName to check its validity.
   # @return [TD::Types::Ok]
   def set_quick_reply_shortcut_name(shortcut_id:, name:)
     broadcast('@type'       => 'setQuickReplyShortcutName',
@@ -11332,9 +13180,9 @@ module TD::ClientMethods
               'new_recovery_email_address' => new_recovery_email_address)
   end
   
-  # Changes label of a Saved Messages tag; for Telegram Premium users only.
+  # Changes the label of a Saved Messages tag; for Telegram Premium users only.
   #
-  # @param tag [TD::Types::ReactionType] The tag which label will be changed.
+  # @param tag [TD::Types::ReactionType] The tag whose label will be changed.
   # @param label [TD::Types::String] New label for the tag; 0-12 characters.
   # @return [TD::Types::Ok]
   def set_saved_messages_tag_label(tag:, label:)
@@ -11371,8 +13219,8 @@ module TD::ClientMethods
   # The sticker must belong to a regular or custom emoji sticker set that is owned by the current user.
   #
   # @param sticker [TD::Types::InputFile] Sticker.
-  # @param keywords [Array<TD::Types::String>] List of up to 20 keywords with total length up to 64 characters, which
-  #   can be used to find the sticker.
+  # @param keywords [Array<TD::Types::String>] List of up to 20 keywords with a total length of up to 64 characters,
+  #   which can be used to find the sticker.
   # @return [TD::Types::Ok]
   def set_sticker_keywords(sticker:, keywords:)
     broadcast('@type'    => 'setStickerKeywords',
@@ -11384,7 +13232,7 @@ module TD::ClientMethods
   # The sticker must belong to a mask sticker set that is owned by the current user.
   #
   # @param sticker [TD::Types::InputFile] Sticker.
-  # @param mask_position [TD::Types::MaskPosition] Position where the mask is placed; pass null to remove mask
+  # @param mask_position [TD::Types::MaskPosition] Position where the mask is placed; pass null to remove the mask
   #   position.
   # @return [TD::Types::Ok]
   def set_sticker_mask_position(sticker:, mask_position:)
@@ -11397,7 +13245,7 @@ module TD::ClientMethods
   # The sticker set must be owned by the current user.
   #
   # @param sticker [TD::Types::InputFile] Sticker.
-  # @param position [Integer] New position of the sticker in the set, 0-based.
+  # @param position [Integer] New position of the sticker in the set; 0-based.
   # @return [TD::Types::Ok]
   def set_sticker_position_in_set(sticker:, position:)
     broadcast('@type'    => 'setStickerPositionInSet',
@@ -11411,7 +13259,7 @@ module TD::ClientMethods
   # @param name [TD::Types::String] Sticker set name.
   #   The sticker set must be owned by the current user.
   # @param thumbnail [TD::Types::InputFile] Thumbnail to set; pass null to remove the sticker set thumbnail.
-  # @param format [TD::Types::StickerFormat] Format of the thumbnail; pass null if thumbnail is removed.
+  # @param format [TD::Types::StickerFormat] Format of the thumbnail; pass null if the thumbnail is removed.
   # @return [TD::Types::Ok]
   def set_sticker_set_thumbnail(user_id:, name:, thumbnail:, format:)
     broadcast('@type'     => 'setStickerSetThumbnail',
@@ -11433,7 +13281,7 @@ module TD::ClientMethods
               'title' => title)
   end
   
-  # Changes name of an album of stories.
+  # Changes the name of an album of stories.
   # If the album is owned by a supergroup or a channel chat, then requires can_edit_stories administrator right in the
   #   chat.
   # Returns the changed album.
@@ -11449,7 +13297,7 @@ module TD::ClientMethods
               'name'           => name)
   end
   
-  # Changes privacy settings of a story.
+  # Changes the privacy settings of a story.
   # The method can be called only for stories posted on behalf of the current user and if
   #   story.can_set_privacy_settings == true.
   #
@@ -11462,7 +13310,7 @@ module TD::ClientMethods
               'privacy_settings' => privacy_settings)
   end
   
-  # Changes chosen reaction on a story that has already been sent; not supported for live stories.
+  # Changes the chosen reaction on a story that has already been sent; not supported for live stories.
   #
   # @param story_poster_chat_id [Integer] The identifier of the poster of the story.
   # @param story_id [Integer] The identifier of the story.
@@ -11480,8 +13328,8 @@ module TD::ClientMethods
   end
   
   # Changes the custom emoji sticker set of a supergroup; requires can_change_info administrator right.
-  # The chat must have at least chatBoostFeatures.min_custom_emoji_sticker_set_boost_level boost level to pass the
-  #   corresponding color.
+  # The chat must have at least chatBoostFeatures.min_custom_emoji_sticker_set_boost_level boost level to set a custom
+  #   emoji sticker set.
   #
   # @param supergroup_id [Integer] Identifier of the supergroup.
   # @param custom_emoji_sticker_set_id [Integer] New value of the custom emoji sticker set identifier for the
@@ -11530,7 +13378,7 @@ module TD::ClientMethods
               'unrestrict_boost_count' => unrestrict_boost_count)
   end
   
-  # Changes the editable username of a supergroup or channel, requires owner privileges in the supergroup or channel.
+  # Changes the editable username of a supergroup or channel; requires owner privileges in the supergroup or channel.
   #
   # @param supergroup_id [Integer] Identifier of the supergroup or channel.
   # @param username [TD::Types::String] New value of the username.
@@ -11546,7 +13394,8 @@ module TD::ClientMethods
   # Sets the parameters for TDLib initialization.
   # Works only when the current authorization state is authorizationStateWaitTdlibParameters.
   #
-  # @param use_test_dc [Boolean, nil] Pass true to use Telegram test environment instead of the production environment.
+  # @param use_test_dc [Boolean, nil] Pass true to use the Telegram test environment instead of the production
+  #   environment.
   # @param database_directory [TD::Types::String, nil] The path to the directory for the persistent database; if empty,
   #   the current working directory will be used.
   # @param files_directory [TD::Types::String, nil] The path to the directory for storing files; if empty,
@@ -11555,7 +13404,7 @@ module TD::ClientMethods
   #   If the encryption key is invalid, then an error with code 401 will be returned.
   # @param use_file_database [Boolean, nil] Pass true to keep information about downloaded and uploaded files between
   #   application restarts.
-  # @param use_chat_info_database [Boolean, nil] Pass true to keep cache of users, basic groups, supergroups, channels
+  # @param use_chat_info_database [Boolean, nil] Pass true to keep cache of users, basic groups, supergroups, channels,
   #   and secret chats between restarts.
   #   Implies use_file_database.
   # @param use_message_database [Boolean, nil] Pass true to keep cache of chats and messages between restarts.
@@ -11593,8 +13442,43 @@ module TD::ClientMethods
               'application_version'     => application_version)
   end
   
-  # Changes color scheme for the current user based on an owned or a hosted upgraded gift; for Telegram Premium users
-  #   only.
+  # Sets wallet_client_id for a pending TON Connect session.
+  # Then, sendTonConnectSessionConnectResult must be used to accept or reject the session.
+  # If the session was created for an OAuth request, then acceptOauthRequest must be used instead.
+  #
+  # @param session_id [Integer] Unique identifier of the session.
+  # @param wallet_client_id [TD::Types::String] Hex-encoded public X25519 key of the current user's application
+  #   calculated from the TON wallet private key and session parameters.
+  # @return [TD::Types::TonConnectChallenge]
+  def set_ton_connect_session_wallet_client_id(session_id:, wallet_client_id:)
+    broadcast('@type'            => 'setTonConnectSessionWalletClientId',
+              'session_id'       => session_id,
+              'wallet_client_id' => wallet_client_id)
+  end
+  
+  # Changes the list of stickers on the TON wallet card of the current user; can be used only if
+  #   getOption("can_use_ton_wallet").
+  # The whole list of stickers is replaced.
+  # The request can take up to 20 seconds to complete, so it must be called only on an explicit user action.
+  # Stickers are removed automatically if the corresponding NFT leaves the wallet or the wallet is replaced.
+  # Returns the updated card.
+  #
+  # @param stickers [Array<TD::Types::InputTonWalletCardSticker>] The new list of stickers; pass an empty list to
+  #   remove all stickers.
+  #   Up to 10 stickers can be added.
+  #   Each NFT can be used only once.
+  # @param background_nft_address [TD::Types::String] Address of the NFT from the new list of stickers, whose colors
+  #   will be used for the card background; pass an empty string to use the default background.
+  #   The NFT must correspond to an upgraded gift with can_be_ton_wallet_card_background == true.
+  # @return [TD::Types::TonWalletCard]
+  def set_ton_wallet_card_stickers(stickers:, background_nft_address:)
+    broadcast('@type'                  => 'setTonWalletCardStickers',
+              'stickers'               => stickers,
+              'background_nft_address' => background_nft_address)
+  end
+  
+  # Changes the color scheme for the current user based on an owned or a hosted upgraded gift; for Telegram Premium
+  #   users only.
   #
   # @param upgraded_gift_colors_id [Integer] Identifier of the {TD::Types::UpgradedGiftColors} scheme to use.
   # @return [TD::Types::Ok]
@@ -11672,7 +13556,7 @@ module TD::ClientMethods
               'username' => username)
   end
   
-  # Changes default participant identifier, on whose behalf a video chat in the chat will be joined.
+  # Changes the default participant identifier on whose behalf a video chat in the chat will be joined.
   #
   # @param chat_id [Integer] Chat identifier.
   # @param default_participant_id [TD::Types::MessageSender] Default group call participant identifier to join the
@@ -11684,7 +13568,7 @@ module TD::ClientMethods
               'default_participant_id' => default_participant_id)
   end
   
-  # Sets title of a video chat; requires groupCall.can_be_managed right.
+  # Sets the title of a video chat; requires groupCall.can_be_managed right.
   #
   # @param group_call_id [Integer] Group call identifier.
   # @param title [TD::Types::String] New group call title; 1-64 characters.
@@ -11703,12 +13587,12 @@ module TD::ClientMethods
   # @param only_check [Boolean] Pass true to check that the chat can be shared by the button instead of actually
   #   sharing it.
   #   Doesn't check bot_is_member and bot_administrator_rights restrictions.
-  #   If the bot must be a member, then all chats from getGroupsInCommon and all chats, where the user can add the bot,
+  #   If the bot must be a member, then all chats from getGroupsInCommon and all chats where the user can add the bot
   #   are suitable.
-  #   In the latter case the bot will be automatically added to the chat.
-  #   If the bot must be an administrator, then all chats, where the bot already has requested rights or can be added
-  #   to administrators by the user, are suitable.
-  #   In the latter case the bot will be automatically granted requested rights.
+  #   In the latter case, the bot will be automatically added to the chat.
+  #   If the bot must be an administrator, then all chats where the bot already has the requested rights or can be
+  #   added to administrators by the user are suitable.
+  #   In the latter case, the bot will be automatically granted the requested rights.
   # @return [TD::Types::Ok]
   def share_chat_with_bot(source:, button_id:, shared_chat_id:, only_check:)
     broadcast('@type'          => 'shareChatWithBot',
@@ -11729,7 +13613,8 @@ module TD::ClientMethods
               'user_id' => user_id)
   end
   
-  # Shares users after pressing a keyboardButtonTypeRequestUsers button with the bot.
+  # Shares users after pressing a keyboardButtonTypeRequestUsers or keyboardButtonTypeRequestManagedBot button with the
+  #   bot.
   #
   # @param source [TD::Types::KeyboardButtonSource] Source of the button.
   # @param button_id [Integer] Identifier of the button.
@@ -11751,7 +13636,8 @@ module TD::ClientMethods
   # @param group_call_id [Integer] Group call identifier.
   # @param title [TD::Types::String] Group call recording title; 0-64 characters.
   # @param record_video [Boolean] Pass true to record a video file instead of an audio file.
-  # @param use_portrait_orientation [Boolean] Pass true to use portrait orientation for video instead of landscape one.
+  # @param use_portrait_orientation [Boolean] Pass true to use portrait orientation for video instead of the landscape
+  #   one.
   # @return [TD::Types::Ok]
   def start_group_call_recording(group_call_id:, title:, record_video:, use_portrait_orientation:)
     broadcast('@type'                    => 'startGroupCallRecording',
@@ -11762,7 +13648,7 @@ module TD::ClientMethods
   end
   
   # Starts screen sharing in a joined group call; not supported in live stories.
-  # Returns join response payload for tgcalls.
+  # Returns the join response payload for tgcalls.
   #
   # @param group_call_id [Integer] Group call identifier.
   # @param audio_source_id [Integer] Screen sharing audio channel synchronization source identifier; received from
@@ -11779,8 +13665,8 @@ module TD::ClientMethods
   # Starts a new live story on behalf of a chat; requires can_post_stories administrator right for channel chats.
   #
   # @param chat_id [Integer] Identifier of the chat that will start the live story.
-  #   Pass Saved Messages chat identifier when starting a live story on behalf of the current user, or a channel chat
-  #   identifier.
+  #   Pass the Saved Messages chat identifier when starting a live story on behalf of the current user, or a channel
+  #   chat identifier.
   # @param privacy_settings [TD::Types::StoryPrivacySettings] The privacy settings for the story; ignored for stories
   #   posted on behalf of channel chats.
   # @param protect_content [Boolean] Pass true if the content of the story must be protected from screenshotting.
@@ -11811,8 +13697,8 @@ module TD::ClientMethods
   
   # Stops a poll sent on behalf of a business account; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which the
-  #   message with the poll was sent.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   the message with the poll was sent.
   # @param chat_id [Integer] The chat the message belongs to.
   # @param message_id [Integer] Identifier of the message containing the poll.
   # @param reply_markup [TD::Types::ReplyMarkup] The new message reply markup; pass null if none.
@@ -11823,6 +13709,20 @@ module TD::ClientMethods
               'chat_id'                => chat_id,
               'message_id'             => message_id,
               'reply_markup'           => reply_markup)
+  end
+  
+  # Stops a pending message generation by a bot.
+  #
+  # @param chat_id [Integer] Identifier of the chat with the bot.
+  # @param topic_id [TD::Types::MessageTopic] Identifier of the topic in which the action is performed; pass null if
+  #   none.
+  # @param draft_id [Integer] Unique identifier of the message draft within the message thread.
+  # @return [TD::Types::Ok]
+  def stop_pending_message(chat_id:, topic_id:, draft_id:)
+    broadcast('@type'    => 'stopPendingMessage',
+              'chat_id'  => chat_id,
+              'topic_id' => topic_id,
+              'draft_id' => draft_id)
   end
   
   # Stops a poll.
@@ -11862,7 +13762,7 @@ module TD::ClientMethods
               'photo'   => photo)
   end
   
-  # Summarizes content of the message with non-empty summary_language_code.
+  # Summarizes the content of the message with a non-empty summary_language_code.
   #
   # @param chat_id [Integer] Identifier of the chat to which the message belongs.
   # @param message_id [Integer] Identifier of the message.
@@ -11880,7 +13780,7 @@ module TD::ClientMethods
   end
   
   # Fetches the latest versions of all strings from a language pack in the current localization target from the server.
-  # This method doesn't need to be called explicitly for the current used/base language packs.
+  # This method doesn't need to be called explicitly for the currently used/base language packs.
   # Can be called before authorization.
   #
   # @param language_pack_id [TD::Types::String] Language pack identifier.
@@ -11891,7 +13791,7 @@ module TD::ClientMethods
   end
   
   # Terminates all other sessions of the current user.
-  # Additionally, the user must be suggested to delete the connected business bot using deleteBusinessConnectedBot if
+  # Additionally, the application must suggest deleting the connected business bot using deleteBusinessConnectedBot if
   #   there is any.
   #
   # @return [TD::Types::Ok]
@@ -11908,7 +13808,7 @@ module TD::ClientMethods
               'session_id' => session_id)
   end
   
-  # Changes pause state of all files in the file download list.
+  # Changes the pause state of all files in the file download list.
   #
   # @param are_paused [Boolean] Pass true to pause all downloads; pass false to unpause them.
   # @return [TD::Types::Ok]
@@ -11917,11 +13817,11 @@ module TD::ClientMethods
               'are_paused' => are_paused)
   end
   
-  # Toggles whether the bot can manage emoji status of the current user.
+  # Toggles whether the bot can manage the emoji status of the current user.
   #
   # @param bot_user_id [Integer] User identifier of the bot.
-  # @param can_manage_emoji_status [Boolean] Pass true if the bot is allowed to change emoji status of the user; pass
-  #   false otherwise.
+  # @param can_manage_emoji_status [Boolean] Pass true if the bot is allowed to change the emoji status of the user;
+  #   pass false otherwise.
   # @return [TD::Types::Ok]
   def toggle_bot_can_manage_emoji_status(bot_user_id:, can_manage_emoji_status:)
     broadcast('@type'                   => 'toggleBotCanManageEmojiStatus',
@@ -11929,12 +13829,12 @@ module TD::ClientMethods
               'can_manage_emoji_status' => can_manage_emoji_status)
   end
   
-  # Adds or removes a bot to attachment and side menu.
-  # Bot can be added to the menu, only if userTypeBot.can_be_added_to_attachment_menu == true.
+  # Adds a bot to or removes it from the attachment and side menus.
+  # The bot can be added to the menus only if userTypeBot.can_be_added_to_attachment_menu == true.
   #
   # @param bot_user_id [Integer] Bot's user identifier.
-  # @param is_added [Boolean] Pass true to add the bot to attachment menu; pass false to remove the bot from attachment
-  #   menu.
+  # @param is_added [Boolean] Pass true to add the bot to the attachment menu; pass false to remove the bot from the
+  #   attachment menu.
   # @param allow_write_access [Boolean] Pass true if the current user allowed the bot to send them messages.
   #   Ignored if is_added is false.
   # @return [TD::Types::Ok]
@@ -11945,7 +13845,7 @@ module TD::ClientMethods
               'allow_write_access' => allow_write_access)
   end
   
-  # Changes active state for a username of a bot.
+  # Changes the active state for a username of a bot.
   # The editable username can be disabled only if there are other active usernames.
   # May return an error with a message "USERNAMES_ACTIVE_TOO_MUCH" if the maximum number of active usernames has been
   #   reached.
@@ -12007,7 +13907,7 @@ module TD::ClientMethods
   end
   
   # Changes the ability of users to save, forward, or copy chat content.
-  # Requires owner privileges in basic groups, supergroups and channels.
+  # Requires owner privileges in basic groups, supergroups, and channels.
   # Requires Telegram Premium to enable protected content in private chats.
   # Not available in Saved Messages and private chats with bots or support accounts.
   #
@@ -12018,6 +13918,21 @@ module TD::ClientMethods
     broadcast('@type'                 => 'toggleChatHasProtectedContent',
               'chat_id'               => chat_id,
               'has_protected_content' => has_protected_content)
+  end
+  
+  # Changes whether a channel chat is hidden from chat lists, so that its messages are shown only in the newsfeed.
+  # Can be used to join a channel to show it only in the newsfeed.
+  # Can be used only if getOption("is_newsfeed_available").
+  # If getOption("need_premium_for_newsfeed"), then the method can be used only by Telegram Premium users.
+  #
+  # @param chat_id [Integer] Chat identifier of the channel.
+  # @param is_hidden_from_chat_lists [Boolean] Pass true to hide the channel from chat lists; pass false to show it in
+  #   chat lists.
+  # @return [TD::Types::ChatJoinResult]
+  def toggle_chat_is_hidden_from_chat_lists(chat_id:, is_hidden_from_chat_lists:)
+    broadcast('@type'                     => 'toggleChatIsHiddenFromChatLists',
+              'chat_id'                   => chat_id,
+              'is_hidden_from_chat_lists' => is_hidden_from_chat_lists)
   end
   
   # Changes the marked as unread state of a chat.
@@ -12069,7 +13984,38 @@ module TD::ClientMethods
               'view_as_topics' => view_as_topics)
   end
   
-  # Allows to send unpaid messages to the given topic of the channel direct messages chat administered by the current
+  # Changes whether all chats of a community are collapsed into one entry in the chat list.
+  # If the chats are expanded, then the community is removed from all chat folders.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param are_chats_collapsed [Boolean] Pass true to collapse all chats of the community into one entry in the chat
+  #   list.
+  # @return [TD::Types::Ok]
+  def toggle_community_are_chats_collapsed(community_id:, are_chats_collapsed:)
+    broadcast('@type'               => 'toggleCommunityAreChatsCollapsed',
+              'community_id'        => community_id,
+              'are_chats_collapsed' => are_chats_collapsed)
+  end
+  
+  # Bans or unbans a member of a community; requires can_ban_members administrator right in the community.
+  # A banned member is banned in all chats of the community.
+  # Administrators of the community can be banned only by the owner of the community and administrators who can edit
+  #   administrator rights of the member.
+  # If an owner of a chat in the community is banned, then the chat is removed from the community; in this case,
+  #   can_edit_chat_list administrator right is also required.
+  #
+  # @param community_id [Integer] Identifier of the community.
+  # @param member_id [TD::Types::MessageSender] Identifier of the member to ban or unban.
+  # @param is_banned [Boolean] Pass true to ban the member; pass false to unban the member.
+  # @return [TD::Types::Ok]
+  def toggle_community_member_is_banned(community_id:, member_id:, is_banned:)
+    broadcast('@type'        => 'toggleCommunityMemberIsBanned',
+              'community_id' => community_id,
+              'member_id'    => member_id,
+              'is_banned'    => is_banned)
+  end
+  
+  # Allows sending unpaid messages to the given topic of the channel direct messages chat administered by the current
   #   user.
   #
   # @param chat_id [Integer] Chat identifier.
@@ -12087,7 +14033,7 @@ module TD::ClientMethods
               'refund_payments'          => refund_payments)
   end
   
-  # Changes pause state of a file in the file download list.
+  # Changes the pause state of a file in the file download list.
   #
   # @param file_id [Integer] Identifier of the downloaded file.
   # @param is_paused [Boolean] Pass true if the download is paused.
@@ -12099,7 +14045,7 @@ module TD::ClientMethods
   end
   
   # Toggles whether a topic is closed in a forum supergroup chat; requires can_manage_topics administrator right in the
-  #   supergroup unless the user is creator of the topic.
+  #   supergroup unless the user is the creator of the topic.
   #
   # @param chat_id [Integer] Identifier of the chat.
   # @param forum_topic_id [Integer] Forum topic identifier.
@@ -12127,7 +14073,7 @@ module TD::ClientMethods
               'is_pinned'      => is_pinned)
   end
   
-  # Toggles whether a General topic is hidden in a forum supergroup chat; requires can_manage_topics administrator
+  # Toggles whether the General topic is hidden in a forum supergroup chat; requires can_manage_topics administrator
   #   right in the supergroup.
   #
   # @param chat_id [Integer] Identifier of the chat.
@@ -12164,7 +14110,7 @@ module TD::ClientMethods
               'are_messages_allowed' => are_messages_allowed)
   end
   
-  # Toggles whether current user's video is enabled.
+  # Toggles whether the current user's video is enabled.
   #
   # @param group_call_id [Integer] Group call identifier.
   # @param is_my_video_enabled [Boolean] Pass true if the current user's video is enabled.
@@ -12175,7 +14121,7 @@ module TD::ClientMethods
               'is_my_video_enabled' => is_my_video_enabled)
   end
   
-  # Toggles whether current user's video is paused.
+  # Toggles whether the current user's video is paused.
   #
   # @param group_call_id [Integer] Group call identifier.
   # @param is_my_video_paused [Boolean] Pass true if the current user's video is paused.
@@ -12186,13 +14132,13 @@ module TD::ClientMethods
               'is_my_video_paused' => is_my_video_paused)
   end
   
-  # Toggles whether a group call participant hand is rased; for video chats only.
+  # Toggles whether a group call participant's hand is raised; for video chats only.
   #
   # @param group_call_id [Integer] Group call identifier.
   # @param participant_id [TD::Types::MessageSender] Participant identifier.
   # @param is_hand_raised [Boolean] Pass true if the user's hand needs to be raised.
-  #   Only self hand can be raised.
-  #   Requires groupCall.can_be_managed right to lower other's hand.
+  #   Only the user's own hand can be raised.
+  #   Requires groupCall.can_be_managed right to lower other users' hands.
   # @return [TD::Types::Ok]
   def toggle_group_call_participant_is_hand_raised(group_call_id:, participant_id:, is_hand_raised:)
     broadcast('@type'          => 'toggleGroupCallParticipantIsHandRaised',
@@ -12227,7 +14173,7 @@ module TD::ClientMethods
   end
   
   # Toggles whether the current user has sponsored messages enabled.
-  # The setting has no effect for users without Telegram Premium for which sponsored messages are always enabled.
+  # The setting has no effect for users without Telegram Premium for whom sponsored messages are always enabled.
   #
   # @param has_sponsored_messages_enabled [Boolean] Pass true to enable sponsored messages for the current user; false
   #   to disable them.
@@ -12241,7 +14187,7 @@ module TD::ClientMethods
   # There can be up to getOption("pinned_saved_messages_topic_count_max") pinned topics.
   # The limit can be increased with Telegram Premium.
   #
-  # @param saved_messages_topic_id [Integer] Identifier of Saved Messages topic to pin or unpin.
+  # @param saved_messages_topic_id [Integer] Identifier of the Saved Messages topic to pin or unpin.
   # @param is_pinned [Boolean] Pass true to pin the topic; pass false to unpin it.
   # @return [TD::Types::Ok]
   def toggle_saved_messages_topic_is_pinned(saved_messages_topic_id:, is_pinned:)
@@ -12352,7 +14298,7 @@ module TD::ClientMethods
               'is_all_history_available' => is_all_history_available)
   end
   
-  # Upgrades supergroup to a broadcast group; requires owner privileges in the supergroup.
+  # Upgrades a supergroup to a broadcast group; requires owner privileges in the supergroup.
   #
   # @param supergroup_id [Integer] Identifier of the supergroup.
   # @return [TD::Types::Ok]
@@ -12367,21 +14313,24 @@ module TD::ClientMethods
   # @param supergroup_id [Integer] Identifier of the supergroup.
   # @param is_forum [Boolean] New value of is_forum.
   # @param has_forum_tabs [Boolean] New value of has_forum_tabs; ignored if is_forum is false.
+  # @param has_forum_sidebar [Boolean] New value of has_forum_sidebar; ignored if is_forum is false.
+  #   Must be false if has_forum_tabs is true.
   # @return [TD::Types::Ok]
-  def toggle_supergroup_is_forum(supergroup_id:, is_forum:, has_forum_tabs:)
-    broadcast('@type'          => 'toggleSupergroupIsForum',
-              'supergroup_id'  => supergroup_id,
-              'is_forum'       => is_forum,
-              'has_forum_tabs' => has_forum_tabs)
+  def toggle_supergroup_is_forum(supergroup_id:, is_forum:, has_forum_tabs:, has_forum_sidebar:)
+    broadcast('@type'             => 'toggleSupergroupIsForum',
+              'supergroup_id'     => supergroup_id,
+              'is_forum'          => is_forum,
+              'has_forum_tabs'    => has_forum_tabs,
+              'has_forum_sidebar' => has_forum_sidebar)
   end
   
   # Toggles whether all users directly joining the supergroup need to be approved by supergroup administrators;
   #   requires can_restrict_members administrator right.
   #
   # @param supergroup_id [Integer] Identifier of the supergroup that isn't a broadcast group and isn't a channel direct
-  #   message group.
+  #   messages group.
   # @param join_by_request [Boolean] New value of join_by_request.
-  # @param guard_bot_user_id [Integer] Identifier of the bot which will be the guard bot in the group; pass 0 if none;
+  # @param guard_bot_user_id [Integer] Identifier of the bot that will be the guard bot in the group; pass 0 if none;
   #   ignored if join_by_request == false.
   #   The bot must have administrator privileges and can_invite_users right in the supergroup chat, and must have
   #   userTypeBot.is_guard == true.
@@ -12408,7 +14357,7 @@ module TD::ClientMethods
               'join_to_send_messages' => join_to_send_messages)
   end
   
-  # Toggles whether sender signature or link to the account is added to sent messages in a channel; requires
+  # Toggles whether the sender signature or a link to the account is added to sent messages in a channel; requires
   #   can_change_info member right.
   #
   # @param supergroup_id [Integer] Identifier of the channel.
@@ -12422,7 +14371,7 @@ module TD::ClientMethods
               'show_message_sender' => show_message_sender)
   end
   
-  # Changes active state for a username of a supergroup or channel, requires owner privileges in the supergroup or
+  # Changes the active state for a username of a supergroup or channel; requires owner privileges in the supergroup or
   #   channel.
   # The editable username can't be disabled.
   # May return an error with a message "USERNAMES_ACTIVE_TOO_MUCH" if the maximum number of active usernames has been
@@ -12439,7 +14388,7 @@ module TD::ClientMethods
               'is_active'     => is_active)
   end
   
-  # Changes active state for a username of the current user.
+  # Changes the active state for a username of the current user.
   # The editable username can't be disabled.
   # May return an error with a message "USERNAMES_ACTIVE_TOO_MUCH" if the maximum number of active usernames has been
   #   reached.
@@ -12479,7 +14428,7 @@ module TD::ClientMethods
   
   # Transfers Telegram Stars from the business account to the business bot; for bots only.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection.
   # @param star_count [Integer] Number of Telegram Stars to transfer.
   # @return [TD::Types::Ok]
   def transfer_business_account_stars(business_connection_id:, star_count:)
@@ -12488,12 +14437,12 @@ module TD::ClientMethods
               'star_count'             => star_count)
   end
   
-  # Changes the owner of a chat; for basic groups, supergroups and channel chats only; requires owner privileges in the
-  #   chat.
+  # Changes the owner of a chat; for basic groups, supergroups, and channel chats only; requires owner privileges in
+  #   the chat.
   # Use the method canTransferOwnership to check whether the ownership can be transferred from the current session.
   #
   # @param chat_id [Integer] Chat identifier.
-  # @param user_id [Integer] Identifier of the user to which transfer the ownership.
+  # @param user_id [Integer] Identifier of the user to whom to transfer the ownership.
   #   The ownership can't be transferred to a bot or to a deleted user.
   # @param password [TD::Types::String] The 2-step verification password of the current user.
   # @return [TD::Types::Ok]
@@ -12506,12 +14455,12 @@ module TD::ClientMethods
   
   # Sends an upgraded gift to another user or channel chat.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which to
-  #   send the request; for bots only.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   to send the request; for bots only.
   # @param received_gift_id [TD::Types::String] Identifier of the gift.
   # @param new_owner_id [TD::Types::MessageSender] Identifier of the user or the channel chat that will receive the
   #   gift.
-  # @param star_count [Integer] The Telegram Star amount required to pay for the transfer.
+  # @param star_count [Integer] The Telegram Star amount that must be paid for the transfer.
   # @return [TD::Types::Ok]
   def transfer_gift(business_connection_id:, received_gift_id:, new_owner_id:, star_count:)
     broadcast('@type'                  => 'transferGift',
@@ -12521,8 +14470,24 @@ module TD::ClientMethods
               'star_count'             => star_count)
   end
   
-  # Extracts text or caption of the given message and translates it to the given language; must not be used in secret
-  #   chats.
+  # Extracts the rich message of the given message and translates it to the given language.
+  #
+  # @param chat_id [Integer] Identifier of the chat to which the message belongs.
+  # @param message_id [Integer] Identifier of the message.
+  # @param to_language_code [TD::Types::String] Language code of the language to which the message is translated.
+  #   See translateText.to_language_code for the list of supported values.
+  # @param tone [TD::Types::String] Tone of the translation; see translateText.tone for the list of supported values.
+  # @return [TD::Types::RichMessage]
+  def translate_message_rich_message(chat_id:, message_id:, to_language_code:, tone:)
+    broadcast('@type'            => 'translateMessageRichMessage',
+              'chat_id'          => chat_id,
+              'message_id'       => message_id,
+              'to_language_code' => to_language_code,
+              'tone'             => tone)
+  end
+  
+  # Extracts the text or caption of the given message and translates it to the given language; must not be used in
+  #   secret chats.
   # If the current user is a Telegram Premium user, then text formatting is preserved.
   #
   # @param chat_id [Integer] Identifier of the chat to which the message belongs.
@@ -12539,6 +14504,20 @@ module TD::ClientMethods
               'tone'             => tone)
   end
   
+  # Translates a rich message to the given language.
+  #
+  # @param message [TD::Types::InputRichMessage] Rich message to translate.
+  # @param to_language_code [TD::Types::String] Language code of the language to which the message is translated.
+  #   See translateText.to_language_code for the list of supported values.
+  # @param tone [TD::Types::String] Tone of the translation; see translateText.tone for the list of supported values.
+  # @return [TD::Types::RichMessage]
+  def translate_rich_message(message:, to_language_code:, tone:)
+    broadcast('@type'            => 'translateRichMessage',
+              'message'          => message,
+              'to_language_code' => to_language_code,
+              'tone'             => tone)
+  end
+  
   # Translates a text to the given language; must not be used in secret chats.
   # If the current user is a Telegram Premium user, then text formatting is preserved.
   #
@@ -12551,8 +14530,8 @@ module TD::ClientMethods
   #   "ne", "no", "ny", "or", "ps", "fa", "pl", "pt", "pt-BR", "pa", "ro", "ru", "sm", "gd", "sr", "st", "sn", "sd", "si",
   #   "sk", "sl", "so", "es", "su", "sw", "sv", "tl", "tg", "ta", "tt", "te", "th", "tr", "tk", "uk", "ur", "ug", "uz", "vi",
   #   "cy", "xh", "yi", "ji", "yo", "zu".
-  # @param tone [TD::Types::String] Tone of the translation; must be one of "", "formal", "neutral", "casual"; defaults
-  #   to "neutral".
+  # @param tone [TD::Types::String] Tone of the translation; must be one of "", "formal", "neutral", or "casual";
+  #   defaults to "neutral".
   # @return [TD::Types::FormattedText]
   def translate_text(text:, to_language_code:, tone:)
     broadcast('@type'            => 'translateText',
@@ -12586,7 +14565,7 @@ module TD::ClientMethods
   #   can_pin_messages member right in the supergroup.
   #
   # @param chat_id [Integer] Identifier of the chat.
-  # @param forum_topic_id [Integer] Forum topic identifier in which messages will be unpinned.
+  # @param forum_topic_id [Integer] Identifier of the forum topic in which messages will be unpinned.
   # @return [TD::Types::Ok]
   def unpin_all_forum_topic_messages(chat_id:, forum_topic_id:)
     broadcast('@type'          => 'unpinAllForumTopicMessages',
@@ -12619,13 +14598,13 @@ module TD::ClientMethods
   
   # Upgrades a regular gift.
   #
-  # @param business_connection_id [TD::Types::String] Unique identifier of business connection on behalf of which to
-  #   send the request; for bots only.
+  # @param business_connection_id [TD::Types::String] Unique identifier of the business connection on behalf of which
+  #   to send the request; for bots only.
   # @param received_gift_id [TD::Types::String] Identifier of the gift.
-  # @param keep_original_details [Boolean] Pass true to keep the original gift text, sender and receiver in the
+  # @param keep_original_details [Boolean] Pass true to keep the original gift text, sender, and receiver in the
   #   upgraded gift.
-  # @param star_count [Integer] The Telegram Star amount required to pay for the upgrade.
-  #   It the gift has prepaid_upgrade_star_count > 0, then pass 0, otherwise, pass gift.upgrade_star_count.
+  # @param star_count [Integer] The Telegram Star amount that must be paid for the upgrade.
+  #   If the gift has prepaid_upgrade_star_count > 0, then pass 0; otherwise, pass gift.upgrade_star_count.
   # @return [TD::Types::UpgradeGiftResult]
   def upgrade_gift(business_connection_id:, received_gift_id:, keep_original_details:, star_count:)
     broadcast('@type'                  => 'upgradeGift',
@@ -12639,8 +14618,8 @@ module TD::ClientMethods
   #
   # @param user_id [Integer] Sticker file owner; ignored for regular users.
   # @param sticker_format [TD::Types::StickerFormat] Sticker format.
-  # @param sticker [TD::Types::InputFile] File file to upload; must fit in a 512x512 square.
-  #   For WEBP stickers the file must be in WEBP or PNG format, which will be converted to WEBP server-side.
+  # @param sticker [TD::Types::InputFile] File to upload; must fit in a 512x512 square.
+  #   For WEBP stickers, the file must be in WEBP or PNG format, which will be converted to WEBP server-side.
   #   See https://core.telegram.org/animated_stickers#technical-requirements for technical requirements.
   # @return [TD::Types::File]
   def upload_sticker_file(user_id:, sticker_format:, sticker:)
@@ -12654,7 +14633,7 @@ module TD::ClientMethods
   #   invoice.
   #
   # @param input_invoice [TD::Types::InputInvoice] The invoice.
-  # @param order_info [TD::Types::OrderInfo, nil] The order information, provided by the user; pass null if empty.
+  # @param order_info [TD::Types::OrderInfo, nil] The order information provided by the user; pass null if empty.
   # @param allow_save [Boolean] Pass true to save the order information.
   # @return [TD::Types::ValidatedOrderInfo]
   def validate_order_info(input_invoice:, order_info: nil, allow_save:)
@@ -12672,8 +14651,8 @@ module TD::ClientMethods
   #
   # @param chat_id [Integer] Chat identifier.
   # @param message_ids [Array<Integer>] The identifiers of the messages being viewed.
-  # @param source [TD::Types::MessageSource] Source of the message view; pass null to guess the source based on chat
-  #   open state.
+  # @param source [TD::Types::MessageSource] Source of the message view; pass null to guess the source based on the
+  #   chat open state.
   # @param force_read [Boolean] Pass true to mark as read the specified messages even if the chat is closed.
   # @return [TD::Types::Ok]
   def view_messages(chat_id:, message_ids:, source:, force_read:)
@@ -12682,6 +14661,15 @@ module TD::ClientMethods
               'message_ids' => message_ids,
               'source'      => source,
               'force_read'  => force_read)
+  end
+  
+  # Informs TDLib that the user viewed a sponsored message from the newsfeed.
+  #
+  # @param message_id [Integer] Identifier of the sponsored message.
+  # @return [TD::Types::Ok]
+  def view_newsfeed_sponsored_message(message_id:)
+    broadcast('@type'      => 'viewNewsfeedSponsoredMessage',
+              'message_id' => message_id)
   end
   
   # Informs TDLib that the user viewed detailed information about a Premium feature on the Premium features screen.
@@ -12718,6 +14706,17 @@ module TD::ClientMethods
   def view_video_message_advertisement(advertisement_unique_id:)
     broadcast('@type'                   => 'viewVideoMessageAdvertisement',
               'advertisement_unique_id' => advertisement_unique_id)
+  end
+  
+  # Withdraws all available TON Grams of the current user directly to the TON wallet of the current user, which is
+  #   created automatically if the user has no wallet yet.
+  # The user must have a valid temporary password; see createTemporaryPassword.
+  # If the wallet is being created, then the request fails with the error "WALLET_CREATING" and must be repeated later.
+  # The withdrawal is completed only after the transaction is confirmed on the TON blockchain.
+  #
+  # @return [TD::Types::Ok]
+  def withdraw_grams
+    broadcast('@type' => 'withdrawGrams')
   end
   
   # Writes a part of a generated file.

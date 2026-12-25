@@ -1,5 +1,5 @@
 module TD::Types
-  # The list of top donors in live story group call has changed.
+  # The list of top donors in the live story group call has changed.
   #
   # @attr group_call_id [Integer] Identifier of the group call.
   # @attr donors [TD::Types::LiveStoryDonors] New list of live story donors.

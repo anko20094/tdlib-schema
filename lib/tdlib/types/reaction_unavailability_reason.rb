@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes why the current user can't add reactions to the message, despite some other users can.
+  # Describes why the current user can't add reactions to the message, even though some other users can.
   class ReactionUnavailabilityReason < Base
     %w[
       anonymous_administrator

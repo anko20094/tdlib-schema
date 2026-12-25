@@ -1,5 +1,5 @@
 module TD::Types
-  # Represents a list of gifts that were acquired by the current user on an auction.
+  # Represents a list of gifts that were acquired by the current user at an auction.
   #
   # @attr gifts [Array<TD::Types::GiftAuctionAcquiredGift>] The list of acquired gifts.
   class GiftAuctionAcquiredGifts < Base

@@ -27,6 +27,7 @@ module TD::Types
       poll
       stake_dice
       story
+      widget
       checklist
       invoice
       call
@@ -49,7 +50,10 @@ module TD::Types
       chat_add_members
       chat_join_by_link
       chat_join_by_request
+      chat_join_from_community
       chat_delete_member
+      chat_added_to_community
+      chat_removed_from_community
       chat_upgrade_to
       chat_upgrade_from
       pin_message
@@ -67,6 +71,7 @@ module TD::Types
       custom_service_action
       game_score
       managed_bot_created
+      bot_invite
       payment_successful
       payment_successful_bot
       payment_refunded
@@ -77,16 +82,20 @@ module TD::Types
       giveaway_completed
       giveaway_winners
       gifted_stars
-      gifted_ton
+      gifted_grams
       giveaway_prize_stars
+      ton_wallet_transfer
+      ton_connect_request
       gift
       upgraded_gift
       refunded_upgraded_gift
       upgraded_gift_purchase_offer
       upgraded_gift_purchase_offer_rejected
+      upgraded_gift_on_chain_purchase_offer
       paid_messages_refunded
       paid_message_price_changed
       direct_message_price_changed
+      unpaid_messages_allowed_by_link
       checklist_tasks_done
       checklist_tasks_added
       suggested_post_approval_failed

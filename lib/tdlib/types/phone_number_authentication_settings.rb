@@ -7,9 +7,9 @@ module TD::Types
   #   specified phone number.
   # @attr is_current_phone_number [Boolean] Pass true if the authenticated phone number is used on the current device.
   # @attr has_unknown_phone_number [Boolean] Pass true if there is a SIM card in the current device, but it is not
-  #   possible to check whether phone number matches.
+  #   possible to check whether the phone number matches.
   # @attr allow_sms_retriever_api [Boolean] For official applications only.
-  #   True, if the application can use Android SMS Retriever API (requires Google Play Services >= 10.2) to
+  #   True, if the application can use the Android SMS Retriever API (requires Google Play Services >= 10.2) to
   #   automatically receive the authentication code from the SMS.
   #   See https://developers.google.com/identity/sms-retriever/ for more details.
   # @attr firebase_authentication_settings [TD::Types::FirebaseAuthenticationSettings] For official Android and iOS

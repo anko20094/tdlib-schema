@@ -5,7 +5,7 @@ module TD::Types
   # @attr user_id [Integer] Identifier of the user who bought the media.
   # @attr media [Array<TD::Types::PaidMedia>] The bought media.
   # @attr payload [TD::Types::String] Bot-provided payload.
-  # @attr affiliate [TD::Types::AffiliateInfo, nil] Information about the affiliate which received commission from the
+  # @attr affiliate [TD::Types::AffiliateInfo, nil] Information about the affiliate that received commission from the
   #   transaction; may be null if none.
   class StarTransactionType::BotPaidMediaSale < StarTransactionType
     attribute :user_id, TD::Types::Coercible::Integer

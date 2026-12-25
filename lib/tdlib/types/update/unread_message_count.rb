@@ -1,8 +1,8 @@
 module TD::Types
-  # Number of unread messages in a chat list has changed.
+  # The number of unread messages in a chat list has changed.
   # This update is sent only if the message database is used.
   #
-  # @attr chat_list [TD::Types::ChatList] The chat list with changed number of unread messages.
+  # @attr chat_list [TD::Types::ChatList] The chat list with a changed number of unread messages.
   # @attr unread_count [Integer] Total number of unread messages.
   # @attr unread_unmuted_count [Integer] Total number of unread messages in unmuted chats.
   class Update::UnreadMessageCount < Update

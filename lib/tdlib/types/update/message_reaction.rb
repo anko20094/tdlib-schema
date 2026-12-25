@@ -1,5 +1,5 @@
 module TD::Types
-  # User changed its reactions on a message with public reactions; for bots only.
+  # A user changed their reactions on a message with public reactions; for bots only.
   #
   # @attr chat_id [Integer] Chat identifier.
   # @attr message_id [Integer] Message identifier.

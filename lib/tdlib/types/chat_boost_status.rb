@@ -1,7 +1,7 @@
 module TD::Types
   # Describes current boost status of a chat.
   #
-  # @attr boost_url [TD::Types::String] An HTTP URL, which can be used to boost the chat.
+  # @attr boost_url [TD::Types::String] An HTTP URL that can be used to boost the chat.
   # @attr applied_slot_ids [Array<Integer>] Identifiers of boost slots of the current user applied to the chat.
   # @attr level [Integer] Current boost level of the chat.
   # @attr gift_code_boost_count [Integer] The number of boosts received by the chat from created Telegram Premium gift
@@ -10,10 +10,10 @@ module TD::Types
   # @attr current_level_boost_count [Integer] The number of boosts added to reach the current level.
   # @attr next_level_boost_count [Integer] The number of boosts needed to reach the next level; 0 if the next level
   #   isn't available.
-  # @attr premium_member_count [Integer] Approximate number of Telegram Premium subscribers joined the chat; always 0
+  # @attr premium_member_count [Integer] Approximate number of Telegram Premium subscribers who joined the chat; always
+  #   0 if the current user isn't an administrator in the chat.
+  # @attr premium_member_percentage [Float] A percentage of Telegram Premium subscribers who joined the chat; always 0
   #   if the current user isn't an administrator in the chat.
-  # @attr premium_member_percentage [Float] A percentage of Telegram Premium subscribers joined the chat; always 0 if
-  #   the current user isn't an administrator in the chat.
   # @attr prepaid_giveaways [Array<TD::Types::PrepaidGiveaway>] The list of prepaid giveaways available for the chat;
   #   only for chat administrators.
   class ChatBoostStatus < Base

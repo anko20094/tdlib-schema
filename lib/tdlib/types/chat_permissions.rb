@@ -10,11 +10,11 @@ module TD::Types
   # @attr can_send_video_notes [Boolean] True, if the user can send video notes.
   # @attr can_send_voice_notes [Boolean] True, if the user can send voice notes.
   # @attr can_send_polls [Boolean] True, if the user can send polls and checklists.
-  # @attr can_send_other_messages [Boolean] True, if the user can send animations, games, stickers, and dice and use
-  #   inline bots.
+  # @attr can_send_other_messages [Boolean] True, if the user can send animations, games, stickers, widgets, and dice
+  #   and use inline bots.
   # @attr can_add_link_previews [Boolean] True, if the user may add a link preview to their messages.
   # @attr can_react_to_messages [Boolean] True, if the user can react to messages.
-  # @attr can_edit_tag [Boolean] True, if the user may change the tag of self.
+  # @attr can_edit_tag [Boolean] True, if the user may change their own tag.
   # @attr can_change_info [Boolean] True, if the user can change the chat title, photo, and other settings.
   # @attr can_invite_users [Boolean] True, if the user can invite new users to the chat.
   # @attr can_pin_messages [Boolean] True, if the user can pin messages.

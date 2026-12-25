@@ -1,5 +1,5 @@
 module TD::Types
-  # The list of group call participants that can send and receive encrypted call data has changed; for group calls not
+  # The list of group call participants who can send and receive encrypted call data has changed; for group calls not
   #   bound to a chat only.
   #
   # @attr group_call_id [Integer] Identifier of the group call.

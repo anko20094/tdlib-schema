@@ -24,6 +24,8 @@ module TD::Types
       stake_dice
       story
       checklist
+      widget
+      shared_widget
       forwarded
     ].each do |type|
       autoload TD::Types.camelize(type), "tdlib/types/input_message_content/#{type}"

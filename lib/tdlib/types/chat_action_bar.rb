@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes actions which must be possible to do through a chat action bar.
+  # Describes actions that must be possible to do through a chat action bar.
   class ChatActionBar < Base
     %w[
       report_spam
@@ -8,6 +8,7 @@ module TD::Types
       add_contact
       share_phone_number
       join_request
+      bot_invite
     ].each do |type|
       autoload TD::Types.camelize(type), "tdlib/types/chat_action_bar/#{type}"
     end

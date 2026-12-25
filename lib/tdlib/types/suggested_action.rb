@@ -6,6 +6,7 @@ module TD::Types
       check_password
       check_phone_number
       view_checks_hint
+      view_first_ton_wallet_transfer_hint
       convert_to_broadcast_group
       set_password
       upgrade_premium

@@ -1,8 +1,8 @@
 module TD::Types
-  # Describes users that have access to a bot.
+  # Describes users who have access to a bot.
   #
   # @attr is_restricted [Boolean] True, if access to the bot is restricted to its owner and selected users.
-  # @attr added_user_ids [Array<Integer>] Identifiers of the users who can use the bot additionally to the owner of the
+  # @attr added_user_ids [Array<Integer>] Identifiers of the users who can use the bot in addition to the owner of the
   #   bot.
   class BotAccessSettings < Base
     attribute :is_restricted, TD::Types::Bool

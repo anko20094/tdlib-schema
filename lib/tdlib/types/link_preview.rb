@@ -8,16 +8,16 @@ module TD::Types
   # @attr description [TD::Types::FormattedText] Description of the content.
   # @attr author [TD::Types::String] Author of the content.
   # @attr type [TD::Types::LinkPreviewType] Type of the link preview.
-  # @attr has_large_media [Boolean] True, if size of media in the preview can be changed.
-  # @attr show_large_media [Boolean] True, if large media preview must be shown; otherwise, the media preview must be
+  # @attr has_large_media [Boolean] True, if the size of media in the preview can be changed.
+  # @attr show_large_media [Boolean] True, if a large media preview must be shown; otherwise, the media preview must be
   #   shown small and only the first frame must be shown for videos.
-  # @attr show_media_above_description [Boolean] True, if media must be shown above link preview description;
+  # @attr show_media_above_description [Boolean] True, if media must be shown above the link preview description;
   #   otherwise, the media must be shown below the description.
-  # @attr skip_confirmation [Boolean] True, if there is no need to show an ordinary open URL confirmation, when opening
+  # @attr skip_confirmation [Boolean] True, if there is no need to show an ordinary open URL confirmation when opening
   #   the URL from the preview, because the URL is shown in the message text in clear.
-  # @attr show_above_text [Boolean] True, if the link preview must be shown above message text; otherwise, the link
+  # @attr show_above_text [Boolean] True, if the link preview must be shown above the message text; otherwise, the link
   #   preview must be shown below the message text.
-  # @attr instant_view_version [Integer] Version of instant view (currently, can be 1 or 2) for the web page; 0 if
+  # @attr instant_view_version [Integer] Version of the instant view (currently, can be 1 or 2) for the web page; 0 if
   #   none.
   class LinkPreview < Base
     attribute :url, TD::Types::String

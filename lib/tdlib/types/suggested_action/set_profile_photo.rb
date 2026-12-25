@@ -1,5 +1,5 @@
 module TD::Types
-  # Suggests the user to set profile photo.
+  # Suggests that the user set a profile photo.
   class SuggestedAction::SetProfilePhoto < SuggestedAction
   end
 end

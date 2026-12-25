@@ -4,14 +4,14 @@ module TD::Types
   #
   # @attr initial_state [TD::Types::DiceStickers, nil] The animated stickers with the initial dice animation; may be
   #   null if unknown.
-  #   The update {TD::Types::Update::MessageContent} will be sent when the sticker became known.
+  #   The update {TD::Types::Update::MessageContent} will be sent when the sticker becomes known.
   # @attr final_state [TD::Types::DiceStickers, nil] The animated stickers with the final dice animation; may be null
   #   if unknown.
-  #   The update {TD::Types::Update::MessageContent} will be sent when the sticker became known.
+  #   The update {TD::Types::Update::MessageContent} will be sent when the sticker becomes known.
   # @attr emoji [TD::Types::String] Emoji on which the dice throw animation is based.
   # @attr value [Integer] The dice value.
-  #   If the value is 0, then the dice don't have final state yet.
-  # @attr success_animation_frame_number [Integer] Number of frame after which a success animation like a shower of
+  #   If the value is 0, then the dice don't have a final state yet.
+  # @attr success_animation_frame_number [Integer] Number of the frame after which a success animation like a shower of
   #   confetti needs to be shown on updateMessageSendSucceeded.
   class MessageContent::Dice < MessageContent
     attribute :initial_state, TD::Types::DiceStickers.optional.default(nil)

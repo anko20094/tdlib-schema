@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes type of sticker, which was used to create a chat photo.
+  # Describes type of sticker that was used to create a chat photo.
   class ChatPhotoStickerType < Base
     %w[
       regular_or_mask

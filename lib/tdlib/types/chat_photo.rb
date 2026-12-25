@@ -2,9 +2,9 @@ module TD::Types
   # Describes a chat or user profile photo.
   #
   # @attr id [Integer] Unique photo identifier.
-  # @attr added_date [Integer] Point in time (Unix timestamp) when the photo has been added.
+  # @attr added_date [Integer] Point in time (Unix timestamp) when the photo was added.
   # @attr minithumbnail [TD::Types::Minithumbnail, nil] Photo minithumbnail; may be null.
-  # @attr sizes [Array<TD::Types::PhotoSize>] Available variants of the photo in JPEG format, in different size.
+  # @attr sizes [Array<TD::Types::PhotoSize>] Available variants of the photo in JPEG format, in different sizes.
   # @attr animation [TD::Types::AnimatedChatPhoto, nil] A big (up to 1280x1280) animated variant of the photo in MPEG4
   #   format; may be null.
   # @attr small_animation [TD::Types::AnimatedChatPhoto, nil] A small (160x160) animated variant of the photo in MPEG4

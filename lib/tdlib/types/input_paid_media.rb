@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes a paid media to be sent.
+  # Describes paid media to be sent.
   #
   # @attr type [TD::Types::InputPaidMediaType] Type of the media.
   # @attr media [TD::Types::InputFile] Photo or video to be sent.

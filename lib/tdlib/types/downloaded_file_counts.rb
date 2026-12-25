@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains number of being downloaded and recently downloaded files found.
+  # Contains the number of files being downloaded and recently downloaded files found.
   #
   # @attr active_count [Integer] Number of active file downloads found, including paused.
   # @attr paused_count [Integer] Number of paused file downloads found.

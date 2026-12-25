@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains information about verification status of a chat or a user.
+  # Contains information about the verification status of a chat or a user.
   #
   # @attr is_verified [Boolean] True, if the chat or the user is verified by Telegram.
   # @attr is_scam [Boolean] True, if the chat or the user is marked as scam by Telegram.

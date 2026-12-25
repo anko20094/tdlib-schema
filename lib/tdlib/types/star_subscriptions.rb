@@ -3,8 +3,8 @@ module TD::Types
   #
   # @attr star_amount [TD::Types::StarAmount] The amount of owned Telegram Stars.
   # @attr subscriptions [Array<TD::Types::StarSubscription>] List of subscriptions for Telegram Stars.
-  # @attr required_star_count [Integer] The number of Telegram Stars required to buy to extend subscriptions expiring
-  #   soon.
+  # @attr required_star_count [Integer] The number of Telegram Stars that must be bought to extend subscriptions
+  #   expiring soon.
   # @attr next_offset [TD::Types::String] The offset for the next request.
   #   If empty, then there are no more results.
   class StarSubscriptions < Base

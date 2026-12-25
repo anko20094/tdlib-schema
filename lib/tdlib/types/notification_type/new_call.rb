@@ -1,5 +1,5 @@
 module TD::Types
-  # New call was received.
+  # A new call was received.
   #
   # @attr call_id [Integer] Call identifier.
   class NotificationType::NewCall < NotificationType

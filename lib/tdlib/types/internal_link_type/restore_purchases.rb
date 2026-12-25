@@ -1,6 +1,6 @@
 module TD::Types
-  # The link forces restore of App Store purchases when opened.
-  # For official iOS application only.
+  # The link forces a restore of App Store purchases when opened.
+  # For the official iOS application only.
   class InternalLinkType::RestorePurchases < InternalLinkType
   end
 end

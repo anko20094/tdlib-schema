@@ -1,5 +1,5 @@
 module TD::Types
-  # Represents the type of device from which session was created.
+  # Represents the type of device from which the session was created.
   class SessionDeviceType < Base
     %w[
       android

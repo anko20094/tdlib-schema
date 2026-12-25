@@ -7,7 +7,7 @@ module TD::Types
   #   each second.
   # @attr added_sticker_file_ids [Array<Integer>] File identifiers of the stickers added to the video, if applicable.
   # @attr duration [Float] Precise duration of the video, in seconds; 0-60.
-  # @attr cover_frame_timestamp [Float] Timestamp of the frame, which will be used as video thumbnail.
+  # @attr cover_frame_timestamp [Float] Timestamp of the frame that will be used as the video thumbnail.
   # @attr is_animation [Boolean] True, if the video has no sound.
   class InputStoryContent::Video < InputStoryContent
     attribute :video, TD::Types::InputFile

@@ -2,7 +2,7 @@ module TD::Types
   # Describes a prepaid giveaway.
   #
   # @attr id [Integer] Unique identifier of the prepaid giveaway.
-  # @attr winner_count [Integer] Number of users which will receive giveaway prize.
+  # @attr winner_count [Integer] Number of users who will receive a giveaway prize.
   # @attr prize [TD::Types::GiveawayPrize] Prize of the giveaway.
   # @attr boost_count [Integer] The number of boosts received by the chat from the giveaway; for Telegram Star
   #   giveaways only.

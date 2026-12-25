@@ -2,8 +2,8 @@ module TD::Types
   # Describes a chat background.
   #
   # @attr id [Integer] Unique background identifier.
-  # @attr is_default [Boolean] True, if this is one of default backgrounds.
-  # @attr is_dark [Boolean] True, if the background is dark and is recommended to be used with dark theme.
+  # @attr is_default [Boolean] True, if this is one of the default backgrounds.
+  # @attr is_dark [Boolean] True, if the background is dark and is recommended to be used with a dark theme.
   # @attr name [TD::Types::String] Unique background name.
   # @attr document [TD::Types::Document, nil] Document with the background; may be null.
   #   Null only for filled and chat theme backgrounds.

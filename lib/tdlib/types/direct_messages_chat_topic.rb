@@ -4,7 +4,7 @@ module TD::Types
   # @attr chat_id [Integer] Identifier of the chat to which the topic belongs.
   # @attr id [Integer] Unique topic identifier.
   # @attr sender_id [TD::Types::MessageSender] Identifier of the user or chat that sends the messages to the topic.
-  # @attr order [Integer] A parameter used to determine order of the topic in the topic list.
+  # @attr order [Integer] A parameter used to determine the order of the topic in the topic list.
   #   Topics must be sorted by the order in descending order.
   # @attr can_send_unpaid_messages [Boolean] True, if the other party can send unpaid messages even if the chat has
   #   paid messages enabled.

@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains a chat revenue transactions.
+  # Contains a chat revenue transaction.
   #
   # @attr cryptocurrency [TD::Types::String] Cryptocurrency in which revenue is calculated.
   # @attr cryptocurrency_amount [Integer] The withdrawn amount, in the smallest units of the cryptocurrency.

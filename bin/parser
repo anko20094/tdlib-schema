@@ -160,7 +160,7 @@ end
 # Splits tl file into usable chunks. Usually starts with a SuperClass followed by subclasses.
 def split_tl_file(tl_file, range = 0..-1)
   # A fix for some entries (mainly chatAction ones) having a different structure from the rest
-  tl_file.gsub!(";\n//", ";\n\n//")
+  tl_file.gsub!(";\n//@", ";\n\n//@")
 
   tl_file.split("\n\n\n")[range].map { |e| e.split("\n\n") }.flatten
 end

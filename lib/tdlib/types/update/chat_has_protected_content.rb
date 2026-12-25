@@ -1,5 +1,5 @@
 module TD::Types
-  # A chat content was allowed or restricted for saving.
+  # Chat content was allowed or restricted for saving.
   #
   # @attr chat_id [Integer] Chat identifier.
   # @attr has_protected_content [Boolean] New value of has_protected_content.

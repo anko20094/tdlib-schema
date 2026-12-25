@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes a media from a link preview album.
+  # Describes media from a link preview album.
   class LinkPreviewAlbumMedia < Base
     %w[
       photo

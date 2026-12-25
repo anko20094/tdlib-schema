@@ -3,7 +3,7 @@ module TD::Types
   #
   # @attr info [TD::Types::ForumTopicInfo] Basic information about the topic.
   # @attr last_message [TD::Types::Message, nil] Last message in the topic; may be null if unknown.
-  # @attr order [Integer] A parameter used to determine order of the topic in the topic list.
+  # @attr order [Integer] A parameter used to determine the order of the topic in the topic list.
   #   Topics must be sorted by the order in descending order.
   # @attr is_pinned [Boolean] True, if the topic is pinned in the topic list.
   # @attr unread_count [Integer] Number of unread messages in the topic.

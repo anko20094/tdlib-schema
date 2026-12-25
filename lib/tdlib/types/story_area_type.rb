@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes type of clickable area on a story media.
+  # Describes type of clickable area on story media.
   class StoryAreaType < Base
     %w[
       location

@@ -5,10 +5,10 @@ module TD::Types
   # @attr suggested_post_message_id [Integer] Identifier of the message with the suggested post; may be 0 or an
   #   identifier of a deleted message.
   # @attr star_amount [TD::Types::StarAmount] The amount of received Telegram Stars.
-  # @attr ton_amount [Integer] The amount of received Toncoins; in the smallest units of the cryptocurrency.
+  # @attr gram_amount [Integer] The received amount, in the smallest units of TON Grams.
   class MessageContent::SuggestedPostPaid < MessageContent
     attribute :suggested_post_message_id, TD::Types::Coercible::Integer
     attribute :star_amount, TD::Types::StarAmount
-    attribute :ton_amount, TD::Types::Coercible::Integer
+    attribute :gram_amount, TD::Types::Coercible::Integer
   end
 end

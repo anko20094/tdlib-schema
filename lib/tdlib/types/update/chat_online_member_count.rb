@@ -1,6 +1,6 @@
 module TD::Types
   # The number of online group members has changed.
-  # This update with non-zero number of online group members is sent only for currently opened chats.
+  # This update with a non-zero number of online group members is sent only for currently opened chats.
   # There is no guarantee that it is sent just after the number of online users has changed.
   #
   # @attr chat_id [Integer] Identifier of the chat.

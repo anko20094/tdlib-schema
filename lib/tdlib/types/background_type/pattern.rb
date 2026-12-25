@@ -7,7 +7,7 @@ module TD::Types
   # @attr is_inverted [Boolean] True, if the background fill must be applied only to the pattern itself.
   #   All other pixels are black in this case.
   #   For dark themes only.
-  # @attr is_moving [Boolean] True, if the background needs to be slightly moved when device is tilted.
+  # @attr is_moving [Boolean] True, if the background needs to be slightly moved when the device is tilted.
   class BackgroundType::Pattern < BackgroundType
     attribute :fill, TD::Types::BackgroundFill
     attribute :intensity, TD::Types::Coercible::Integer

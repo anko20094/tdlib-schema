@@ -8,23 +8,26 @@ module TD::Types
       underline
       strikethrough
       spoiler
+      subscript
+      superscript
+      marked
       date_time
       mention
       hashtag
       cashtag
+      bank_card_number
+      ton_address
       bot_command
       fixed
       mention_name
       url
       email_address
-      bank_card_number
-      subscript
-      superscript
-      marked
       phone_number
       custom_emoji
       icon
       mathematical_expression
+      button
+      diff
       reference
       reference_link
       anchor

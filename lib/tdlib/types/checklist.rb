@@ -4,13 +4,13 @@ module TD::Types
   # @attr title [TD::Types::FormattedText] Title of the checklist; may contain only Bold, Italic, Underline,
   #   Strikethrough, Spoiler, CustomEmoji, and DateTime entities.
   # @attr tasks [Array<TD::Types::ChecklistTask>] List of tasks in the checklist.
-  # @attr others_can_add_tasks [Boolean] True, if users other than creator of the list can add tasks to the list.
-  # @attr can_add_tasks [Boolean] True, if the current user can add tasks to the list if they have Telegram Premium
+  # @attr others_can_add_tasks [Boolean] True, if users other than the creator of the list can add tasks to the list.
+  # @attr can_add_tasks [Boolean] True, if the current user can add tasks to the list if they have a Telegram Premium
   #   subscription.
-  # @attr others_can_mark_tasks_as_done [Boolean] True, if users other than creator of the list can mark tasks as done
-  #   or not done.
+  # @attr others_can_mark_tasks_as_done [Boolean] True, if users other than the creator of the list can mark tasks as
+  #   done or not done.
   #   If true, then the checklist is called "group checklist".
-  # @attr can_mark_tasks_as_done [Boolean] True, if the current user can mark tasks as done or not done if they have
+  # @attr can_mark_tasks_as_done [Boolean] True, if the current user can mark tasks as done or not done if they have a
   #   Telegram Premium subscription.
   class Checklist < Base
     attribute :title, TD::Types::FormattedText

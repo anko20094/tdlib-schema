@@ -5,6 +5,7 @@ module TD::Types
       socks5
       http
       mtproto
+      web
     ].each do |type|
       autoload TD::Types.camelize(type), "tdlib/types/proxy_type/#{type}"
     end

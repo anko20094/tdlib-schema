@@ -1,5 +1,5 @@
 module TD::Types
-  # Withdrawal failed.
+  # The withdrawal failed.
   class RevenueWithdrawalState::Failed < RevenueWithdrawalState
   end
 end

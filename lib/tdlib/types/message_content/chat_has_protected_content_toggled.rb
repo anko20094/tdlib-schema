@@ -1,5 +1,5 @@
 module TD::Types
-  # Chat has_protected_content setting was changed or request to change it was rejected.
+  # The chat has_protected_content setting was changed or a request to change it was rejected.
   #
   # @attr request_message_id [Integer] Identifier of the message with the request to change the setting; can be an
   #   identifier of a deleted message or 0.

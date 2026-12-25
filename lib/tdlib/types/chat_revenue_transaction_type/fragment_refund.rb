@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes a refund for failed withdrawal of earnings through Fragment.
+  # Describes a refund for a failed withdrawal of earnings through Fragment.
   #
   # @attr refund_date [Integer] Point in time (Unix timestamp) when the transaction was refunded.
   class ChatRevenueTransactionType::FragmentRefund < ChatRevenueTransactionType

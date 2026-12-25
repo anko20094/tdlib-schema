@@ -33,7 +33,7 @@ The Ruby types under `lib/tdlib/types/**` are **generated** from TDLib's TL sche
 
    ```bash
    git submodule update --init td
-   git -C td checkout <tdlib-commit-or-tag>   # e.g. a8f21f52 = "Update version to 1.8.65"
+   git -C td checkout <tdlib-commit-or-tag>   # e.g. 13dc0eb1 = "Update version to 1.8.72"
    ```
 
    or, to avoid a full clone, fetch just that commit's `td_api.tl`:
@@ -60,7 +60,7 @@ The Ruby types under `lib/tdlib/types/**` are **generated** from TDLib's TL sche
    find lib -name '*.rb' | while read f; do ruby -c "$f" >/dev/null 2>&1 || echo "BROKEN: $f"; done
    ```
 
-4. Bump `spec.version` in `tdlib-schema.gemspec` to match the TDLib version (e.g. `1.8.65.0`),
+4. Bump `spec.version` in `tdlib-schema.gemspec` to match the TDLib version (e.g. `1.8.72.0`),
    commit `lib/**` together with the `td` submodule pin, and tag the release.
 
 > **Keep the schema in step with `libtdjson`.** The generated schema must match the TDLib **core**

@@ -12,8 +12,8 @@ module TD::Types
   #   Alternatively, the first 32 bytes of the hash can be converted to the hexadecimal format and printed as 32
   #   2-digit hex numbers.
   # @attr layer [Integer] Secret chat layer; determines features supported by the chat partner's application.
-  #   Nested text entities and underline and strikethrough entities are supported if the layer >= 101, files bigger
-  #   than 2000MB are supported if the layer >= 143, spoiler and custom emoji text entities are supported if the layer >=
+  #   Nested text entities and underline and strikethrough entities are supported if the layer >= 101; files larger
+  #   than 2000 MB are supported if the layer >= 143; spoiler and custom emoji text entities are supported if the layer >=
   #   144.
   class SecretChat < Base
     attribute :id, TD::Types::Coercible::Integer

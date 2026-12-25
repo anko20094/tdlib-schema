@@ -10,14 +10,14 @@ module TD::Types
   # @attr accent_color_id [Integer] Identifier of the accent color for chat title and background of chat photo.
   # @attr description [TD::Types::String] Chat description.
   # @attr member_count [Integer] Number of members in the chat.
-  # @attr member_user_ids [Array<Integer>] User identifiers of some chat members that may be known to the current user.
-  # @attr subscription_info [TD::Types::ChatInviteLinkSubscriptionInfo, nil] Information about subscription plan that
-  #   must be paid by the user to use the link; may be null if the link doesn't require subscription.
-  # @attr creates_join_request [Boolean] True, if the link only creates join request.
-  # @attr is_public [Boolean] True, if the chat is a public supergroup or channel, i.e.
-  #   it has a username or it is a location-based supergroup.
-  # @attr verification_status [TD::Types::VerificationStatus, nil] Information about verification status of the chat;
-  #   may be null if none.
+  # @attr member_user_ids [Array<Integer>] User identifiers of some chat members who may be known to the current user.
+  # @attr subscription_info [TD::Types::ChatInviteLinkSubscriptionInfo, nil] Information about the subscription plan
+  #   that must be paid for by the user to use the link; may be null if the link doesn't require a subscription.
+  # @attr creates_join_request [Boolean] True, if the link only creates a join request.
+  # @attr is_public [Boolean] True, if the chat is a public supergroup or channel, i.e., it has a username or it is a
+  #   location-based supergroup.
+  # @attr verification_status [TD::Types::VerificationStatus, nil] Information about the verification status of the
+  #   chat; may be null if none.
   class ChatInviteLinkInfo < Base
     attribute :chat_id, TD::Types::Coercible::Integer
     attribute :accessible_for, TD::Types::Coercible::Integer

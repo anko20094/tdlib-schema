@@ -1,5 +1,5 @@
 module TD::Types
-  # Operation was successfully completed.
+  # The operation was successfully completed.
   #
   # @attr received_gift_id [TD::Types::String] Unique identifier of the received gift; only for the gifts sent to the
   #   current user.

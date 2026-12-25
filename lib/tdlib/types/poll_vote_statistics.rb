@@ -1,7 +1,7 @@
 module TD::Types
-  # A detailed statistics about poll votes.
+  # Detailed statistics about poll votes.
   #
-  # @attr vote_graph [TD::Types::StatisticalGraph] A graph containing distribution of votes in the poll.
+  # @attr vote_graph [TD::Types::StatisticalGraph] A graph containing the distribution of votes in the poll.
   class PollVoteStatistics < Base
     attribute :vote_graph, TD::Types::StatisticalGraph
   end

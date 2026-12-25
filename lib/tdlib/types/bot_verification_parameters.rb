@@ -5,7 +5,7 @@ module TD::Types
   # @attr organization_name [TD::Types::String] Name of the organization that provides verification.
   # @attr default_custom_description [TD::Types::FormattedText, nil] Default custom description of verification reason
   #   to be used as placeholder in setMessageSenderBotVerification; may be null if none.
-  # @attr can_set_custom_description [Boolean] True, if the bot is allowed to provide custom description for verified
+  # @attr can_set_custom_description [Boolean] True, if the bot is allowed to provide a custom description for verified
   #   entities.
   class BotVerificationParameters < Base
     attribute :icon_custom_emoji_id, TD::Types::Coercible::Integer

@@ -10,7 +10,7 @@ module TD::Types
   # @attr cryptocurrency [TD::Types::String, nil] Cryptocurrency used to pay for the gift; may be empty if none.
   # @attr cryptocurrency_amount [Integer] The paid amount, in the smallest units of the cryptocurrency; 0 if none.
   # @attr month_count [Integer] Number of months the Telegram Premium subscription will be active after code
-  #   activation; 0 if the number of months isn't integer.
+  #   activation; 0 if the number of months isn't an integer.
   # @attr day_count [Integer] Number of days the Telegram Premium subscription will be active.
   # @attr sticker [TD::Types::Sticker, nil] A sticker to be shown in the message; may be null if unknown.
   class MessageContent::GiftedPremium < MessageContent

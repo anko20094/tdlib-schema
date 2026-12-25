@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains a list of options for creating of Telegram Star giveaway.
+  # Contains a list of options for creating a Telegram Star giveaway.
   #
   # @attr options [Array<TD::Types::StarGiveawayPaymentOption>] The list of options.
   class StarGiveawayPaymentOptions < Base

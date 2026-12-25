@@ -6,7 +6,7 @@ module TD::Types
   #   thumbnail uploading.
   # @attr duration [Integer] Duration of the audio, in seconds; may be replaced by the server.
   # @attr title [TD::Types::String] Title of the audio; 0-64 characters; may be replaced by the server.
-  # @attr performer [TD::Types::String] Performer of the audio; 0-64 characters, may be replaced by the server.
+  # @attr performer [TD::Types::String] Performer of the audio; 0-64 characters; may be replaced by the server.
   class InputAudio < Base
     attribute :audio, TD::Types::InputFile
     attribute :album_cover_thumbnail, TD::Types::InputThumbnail

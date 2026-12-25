@@ -2,6 +2,7 @@ module TD::Types
   # Describes source of a rich message.
   class RichMessageSource < Base
     %w[
+      blocks
       markdown
       html
     ].each do |type|

@@ -1,6 +1,6 @@
 module TD::Types
   # The link contains a message draft text.
-  # A share screen needs to be shown to the user, then the chosen chat must be opened and the text is added to the
+  # A share screen needs to be shown to the user; then the chosen chat must be opened and the text must be added to the
   #   input field.
   #
   # @attr text [TD::Types::FormattedText] Message draft text.

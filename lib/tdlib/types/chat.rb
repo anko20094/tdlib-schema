@@ -1,6 +1,5 @@
 module TD::Types
-  # A chat.
-  # (Can be a private chat, basic group, supergroup, or secret chat).
+  # A chat; can be a private chat, basic group, supergroup, or secret chat.
   #
   # @attr id [Integer] Chat unique identifier.
   # @attr type [TD::Types::ChatType] Type of the chat.
@@ -23,14 +22,18 @@ module TD::Types
   #   A chat can have a non-zero position in a chat list even if it doesn't belong to the chat list and have no
   #   position in a chat list even if it belongs to the chat list.
   # @attr message_sender_id [TD::Types::MessageSender, nil] Identifier of a user or chat that is selected to send
-  #   messages in the chat; may be null if the user can't change message sender.
+  #   messages in the chat; may be null if the user can't change the message sender.
   # @attr block_list [TD::Types::BlockList, nil] Block list to which the chat is added; may be null if none.
   # @attr has_protected_content [Boolean] True, if chat content can't be saved locally, forwarded, or copied.
   # @attr is_translatable [Boolean] True, if translation of all messages in the chat must be suggested to the user.
   # @attr is_marked_as_unread [Boolean] True, if the chat is marked as unread.
+  # @attr is_marked_as_spam [Boolean] True, if the chat was automatically marked as spam.
+  #   The mark can be removed using markChatAsNotSpam.
   # @attr view_as_topics [Boolean] True, if the chat is a forum supergroup that must be shown in the "View as topics"
-  #   mode, or Saved Messages chat that must be shown in the "View as chats".
+  #   mode, or the Saved Messages chat that must be shown in the "View as chats" mode.
   # @attr has_scheduled_messages [Boolean] True, if the chat has scheduled messages.
+  # @attr has_welcome_messages [Boolean] True, if the chat has welcome messages; for chat administrators with
+  #   can_change_info administrator right only.
   # @attr can_be_deleted_only_for_self [Boolean] True, if the chat messages can be deleted only for the current user
   #   while other users will continue to see the messages.
   # @attr can_be_deleted_for_all_users [Boolean] True, if the chat messages can be deleted for all users.
@@ -45,27 +48,29 @@ module TD::Types
   # @attr unread_reaction_count [Integer] Number of messages with unread reactions in the chat.
   # @attr unread_poll_vote_count [Integer] Number of messages with unread poll votes in the chat.
   # @attr notification_settings [TD::Types::ChatNotificationSettings] Notification settings for the chat.
-  # @attr available_reactions [TD::Types::ChatAvailableReactions] Types of reaction, available in the chat.
+  # @attr available_reactions [TD::Types::ChatAvailableReactions] Types of reaction available in the chat.
   # @attr message_auto_delete_time [Integer] Current message auto-delete or self-destruct timer setting for the chat,
   #   in seconds; 0 if disabled.
-  #   Self-destruct timer in secret chats starts after the message or its content is viewed.
-  #   Auto-delete timer in other chats starts from the send date.
-  # @attr emoji_status [TD::Types::EmojiStatus, nil] Emoji status to be shown along with chat title; may be null.
+  #   The self-destruct timer in secret chats starts after the message or its content is viewed.
+  #   The auto-delete timer in other chats starts from the send date.
+  # @attr emoji_status [TD::Types::EmojiStatus, nil] Emoji status to be shown along with the chat title; may be null.
   # @attr background [TD::Types::ChatBackground, nil] Background set for the chat; may be null if none.
   # @attr theme [TD::Types::ChatTheme, nil] Theme set for the chat; may be null if none.
-  # @attr action_bar [TD::Types::ChatActionBar, nil] Information about actions which must be possible to do through the
+  # @attr action_bar [TD::Types::ChatActionBar, nil] Information about actions that must be possible to do through the
   #   chat action bar; may be null if none.
-  # @attr business_bot_manage_bar [TD::Types::BusinessBotManageBar, nil] Information about bar for managing a business
-  #   bot in the chat; may be null if none.
-  # @attr video_chat [TD::Types::VideoChat] Information about video chat of the chat.
+  # @attr business_bot_manage_bar [TD::Types::BusinessBotManageBar, nil] Information about the bar for managing a
+  #   business bot in the chat; may be null if none.
+  # @attr video_chat [TD::Types::VideoChat] Information about the video chat of the chat.
   # @attr pending_join_requests [TD::Types::ChatJoinRequestsInfo, nil] Information about pending join requests; may be
   #   null if none.
-  # @attr reply_markup_message_id [Integer] Identifier of the message from which reply markup needs to be used; 0 if
-  #   there is no reply markup in the chat.
+  # @attr reply_markup_message_id [Integer] Identifier of the message from which the reply markup needs to be used; 0
+  #   if there is no reply markup in the chat.
   # @attr draft_message [TD::Types::DraftMessage, nil] A draft of a message in the chat; may be null if none.
-  # @attr client_data [TD::Types::String] Application-specific data associated with the chat.
-  #   (For example, the chat scroll position or local chat notification settings can be stored here.) Persistent if the
-  #   message database is used.
+  # @attr text_composition_parameters [TD::Types::TextCompositionParameters, nil] Default parameters for text
+  #   composition with AI in the chat; may be null if none.
+  # @attr client_data [TD::Types::String] Application-specific data associated with the chat, for example, the chat
+  #   scroll position or local chat notification settings.
+  #   Persistent if the message database is used.
   class Chat < Base
     attribute :id, TD::Types::Coercible::Integer
     attribute :type, TD::Types::ChatType
@@ -85,8 +90,10 @@ module TD::Types
     attribute :has_protected_content, TD::Types::Bool
     attribute :is_translatable, TD::Types::Bool
     attribute :is_marked_as_unread, TD::Types::Bool
+    attribute :is_marked_as_spam, TD::Types::Bool
     attribute :view_as_topics, TD::Types::Bool
     attribute :has_scheduled_messages, TD::Types::Bool
+    attribute :has_welcome_messages, TD::Types::Bool
     attribute :can_be_deleted_only_for_self, TD::Types::Bool
     attribute :can_be_deleted_for_all_users, TD::Types::Bool
     attribute :can_be_reported, TD::Types::Bool
@@ -109,6 +116,7 @@ module TD::Types
     attribute :pending_join_requests, TD::Types::ChatJoinRequestsInfo.optional.default(nil)
     attribute :reply_markup_message_id, TD::Types::Coercible::Integer
     attribute :draft_message, TD::Types::DraftMessage.optional.default(nil)
+    attribute :text_composition_parameters, TD::Types::TextCompositionParameters.optional.default(nil)
     attribute :client_data, TD::Types::String
   end
 end

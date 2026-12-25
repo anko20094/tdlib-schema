@@ -1,5 +1,5 @@
 module TD::Types
-  # A tab with stories posted by the user or the channel chat and saved to profile.
+  # A tab with stories posted by the user or the channel chat and saved to the profile.
   class ProfileTab::Posts < ProfileTab
   end
 end

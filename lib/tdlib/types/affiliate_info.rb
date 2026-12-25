@@ -3,7 +3,7 @@ module TD::Types
   #
   # @attr commission_per_mille [Integer] The number of Telegram Stars received by the affiliate for each 1000 Telegram
   #   Stars received by the program owner.
-  # @attr affiliate_chat_id [Integer] Identifier of the chat which received the commission.
+  # @attr affiliate_chat_id [Integer] Identifier of the chat that received the commission.
   # @attr star_amount [TD::Types::StarAmount] The Telegram Star amount that was received by the affiliate; can be
   #   negative for refunds.
   class AffiliateInfo < Base

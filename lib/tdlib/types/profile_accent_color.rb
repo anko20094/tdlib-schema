@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains information about supported accent color for user profile photo background.
+  # Contains information about a supported accent color for user profile photo background.
   #
   # @attr id [Integer] Profile accent color identifier.
   # @attr light_theme_colors [TD::Types::ProfileAccentColors] Accent colors expected to be used in light themes.

@@ -1,5 +1,5 @@
 module TD::Types
-  # The bar for managing business bot was changed in a chat.
+  # The bar for managing a business bot was changed in a chat.
   #
   # @attr chat_id [Integer] Chat identifier.
   # @attr business_bot_manage_bar [TD::Types::BusinessBotManageBar, nil] The new value of the business bot manage bar;

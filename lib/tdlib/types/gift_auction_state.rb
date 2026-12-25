@@ -1,5 +1,5 @@
 module TD::Types
-  # Represent auction state of a gift.
+  # Represents auction state of a gift.
   #
   # @attr gift [TD::Types::Gift] The gift.
   # @attr state [TD::Types::AuctionState] Auction state of the gift.

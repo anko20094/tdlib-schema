@@ -1,5 +1,5 @@
 module TD::Types
-  # The ability to choose accent color for replies and user profile.
+  # The ability to choose an accent color for replies and the user profile.
   class PremiumFeature::AccentColor < PremiumFeature
   end
 end

@@ -1,7 +1,7 @@
 module TD::Types
   # Contains active notifications that were shown on previous application launches.
   # This update is sent only if the message database is used.
-  # In that case it comes once before any updateNotification and updateNotificationGroup update.
+  # In that case, it comes once before any updateNotification and updateNotificationGroup updates.
   #
   # @attr groups [Array<TD::Types::NotificationGroup>] Lists of active notification groups.
   class Update::ActiveNotifications < Update

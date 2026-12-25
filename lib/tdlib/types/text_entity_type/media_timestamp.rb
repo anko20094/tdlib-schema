@@ -3,8 +3,8 @@ module TD::Types
   #
   # @attr media_timestamp [Integer] Timestamp from which a video/audio/video note/voice note/story playing must start,
   #   in seconds.
-  #   The media can be in the content or the link preview of the current message, or in the same places in the replied
-  #   message.
+  #   The media can be in the content or the link preview of the current message, or in the same places in the
+  #   replied-to message.
   class TextEntityType::MediaTimestamp < TextEntityType
     attribute :media_timestamp, TD::Types::Coercible::Integer
   end

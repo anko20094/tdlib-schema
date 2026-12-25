@@ -1,10 +1,10 @@
 module TD::Types
-  # A HTTP transparent proxy server.
+  # An HTTP transparent proxy server.
   #
   # @attr username [TD::Types::String, nil] Username for logging in; may be empty.
   # @attr password [TD::Types::String, nil] Password for logging in; may be empty.
   # @attr http_only [Boolean] Pass true if the proxy supports only HTTP requests and doesn't support transparent TCP
-  #   connections via HTTP CONNECT method.
+  #   connections via the HTTP CONNECT method.
   class ProxyType::Http < ProxyType
     attribute :username, TD::Types::String.optional.default(nil)
     attribute :password, TD::Types::String.optional.default(nil)

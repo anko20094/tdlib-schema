@@ -1,5 +1,5 @@
 module TD::Types
-  # An animation message (GIF-style)..
+  # An animation message (GIF-style).
   #
   # @attr animation [TD::Types::Animation, nil] Message content; may be null.
   # @attr caption [TD::Types::String] Animation caption.

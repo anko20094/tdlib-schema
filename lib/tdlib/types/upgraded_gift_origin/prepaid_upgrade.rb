@@ -1,5 +1,5 @@
 module TD::Types
-  # The sender or receiver of the message has paid for upgraid of the gift, which has been completed.
+  # The sender or receiver of the message has paid for the upgrade of the gift, which has been completed.
   class UpgradedGiftOrigin::PrepaidUpgrade < UpgradedGiftOrigin
   end
 end

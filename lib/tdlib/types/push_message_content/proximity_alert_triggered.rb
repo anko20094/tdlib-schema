@@ -1,5 +1,5 @@
 module TD::Types
-  # A user in the chat came within proximity alert range from the current user.
+  # A user in the chat came within the proximity alert range from the current user.
   #
   # @attr distance [Integer] The distance to the user.
   class PushMessageContent::ProximityAlertTriggered < PushMessageContent

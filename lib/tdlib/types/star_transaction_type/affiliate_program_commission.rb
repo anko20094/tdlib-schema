@@ -1,5 +1,5 @@
 module TD::Types
-  # The transaction is a receiving of a commission from an affiliate program; relevant for regular users, bots and
+  # The transaction is the receiving of a commission from an affiliate program; relevant for regular users, bots, and
   #   channel chats only.
   #
   # @attr chat_id [Integer] Identifier of the chat that created the affiliate program.

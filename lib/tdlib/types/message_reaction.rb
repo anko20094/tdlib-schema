@@ -6,7 +6,7 @@ module TD::Types
   # @attr is_chosen [Boolean] True, if the reaction is chosen by the current user.
   # @attr used_sender_id [TD::Types::MessageSender, nil] Identifier of the message sender used by the current user to
   #   add the reaction; may be null if unknown or the reaction isn't chosen.
-  # @attr recent_sender_ids [Array<TD::Types::MessageSender>] Identifiers of at most 3 recent message senders, added
+  # @attr recent_sender_ids [Array<TD::Types::MessageSender>] Identifiers of at most 3 recent message senders who added
   #   the reaction; available in private, basic group and supergroup chats.
   class MessageReaction < Base
     attribute :type, TD::Types::ReactionType

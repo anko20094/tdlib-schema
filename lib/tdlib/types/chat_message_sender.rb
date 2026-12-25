@@ -1,5 +1,5 @@
 module TD::Types
-  # Represents a message sender, which can be used to send messages in a chat.
+  # Represents a message sender that can be used to send messages in a chat.
   #
   # @attr sender [TD::Types::MessageSender] The message sender.
   # @attr needs_premium [Boolean] True, if Telegram Premium is needed to use the message sender.

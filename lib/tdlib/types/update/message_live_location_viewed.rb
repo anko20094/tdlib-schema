@@ -3,7 +3,7 @@ module TD::Types
   # When the update is received, the application is expected to update the live location.
   #
   # @attr chat_id [Integer] Identifier of the chat with the live location message.
-  # @attr message_id [Integer] Identifier of the message with live location.
+  # @attr message_id [Integer] Identifier of the message with the live location.
   class Update::MessageLiveLocationViewed < Update
     attribute :chat_id, TD::Types::Coercible::Integer
     attribute :message_id, TD::Types::Coercible::Integer

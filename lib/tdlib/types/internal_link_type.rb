@@ -6,6 +6,7 @@ module TD::Types
       authentication_code
       background
       bot_add_to_channel
+      bot_invite
       bot_start
       bot_start_in_group
       business_chat
@@ -53,6 +54,8 @@ module TD::Types
       story_album
       text_composition_style
       theme
+      ton_connect
+      ton_wallet_transfer
       unknown_deep_link
       upgraded_gift
       user_phone_number

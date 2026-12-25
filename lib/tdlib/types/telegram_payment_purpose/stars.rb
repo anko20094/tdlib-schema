@@ -5,6 +5,8 @@ module TD::Types
   # @attr amount [Integer] Paid amount, in the smallest units of the currency.
   # @attr star_count [Integer] Number of bought Telegram Stars.
   # @attr chat_id [Integer] Identifier of the chat that is supposed to receive the Telegram Stars; pass 0 if none.
+  #   If non-zero and getOption("star_top_up_disabled"), then the payment isn't allowed and the user can't buy Telegram
+  #   Stars in this place.
   class TelegramPaymentPurpose::Stars < TelegramPaymentPurpose
     attribute :currency, TD::Types::String
     attribute :amount, TD::Types::Coercible::Integer

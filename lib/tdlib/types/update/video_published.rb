@@ -1,5 +1,5 @@
 module TD::Types
-  # An automatically scheduled message with video has been successfully sent after conversion.
+  # An automatically scheduled message with a video has been successfully sent after conversion.
   #
   # @attr chat_id [Integer] Identifier of the chat with the message.
   # @attr message_id [Integer] Identifier of the sent message.

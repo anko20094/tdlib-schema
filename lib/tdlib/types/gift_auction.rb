@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes an auction on which a gift can be purchased.
+  # Describes an auction at which a gift can be purchased.
   #
   # @attr id [TD::Types::String] Identifier of the auction.
   # @attr gifts_per_round [Integer] Number of gifts distributed in each round.

@@ -22,7 +22,7 @@ module TD::Types
   #   the application.
   # @attr system_version [TD::Types::String] Version of the operating system the application has been run or is running
   #   on, as provided by the application.
-  # @attr log_in_date [Integer] Point in time (Unix timestamp) when the user has logged in.
+  # @attr log_in_date [Integer] Point in time (Unix timestamp) when the user logged in.
   # @attr last_active_date [Integer] Point in time (Unix timestamp) when the session was last used.
   # @attr ip_address [TD::Types::String] IP address from which the session was created, in human-readable format.
   # @attr location [TD::Types::String] A human-readable description of the location from which the session was created,

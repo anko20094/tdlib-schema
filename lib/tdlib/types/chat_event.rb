@@ -3,7 +3,7 @@ module TD::Types
   #
   # @attr id [Integer] Chat event identifier.
   # @attr date [Integer] Point in time (Unix timestamp) when the event happened.
-  # @attr member_id [TD::Types::MessageSender] Identifier of the user or chat who performed the action.
+  # @attr member_id [TD::Types::MessageSender] Identifier of the user or chat that performed the action.
   # @attr action [TD::Types::ChatEventAction] The action.
   class ChatEvent < Base
     attribute :id, TD::Types::Coercible::Integer

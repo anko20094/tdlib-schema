@@ -17,6 +17,8 @@ module TD::Types
       poll
       premium_gift_code
       giveaway
+      ton_wallet_transfer
+      ton_connect_request
       gift
       upgraded_gift
       screenshot_taken

@@ -3,7 +3,7 @@ module TD::Types
   #
   # @attr group_call_id [Integer] Identifier of the group call.
   # @attr generation [Integer] The call state generation to which the emoji corresponds.
-  #   If generation is different for two users, then their emoji may be also different.
+  #   If the generation is different for two users, then their emoji may also be different.
   # @attr emojis [Array<TD::Types::String>, nil] Group call state fingerprint represented as 4 emoji; may be empty if
   #   the state isn't verified yet.
   class Update::GroupCallVerificationState < Update

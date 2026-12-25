@@ -1,5 +1,5 @@
 module TD::Types
-  # The current user shared a chat, which was requested by the bot.
+  # The current user shared a chat that was requested by the bot.
   #
   # @attr chat [TD::Types::SharedChat] The shared chat.
   # @attr button_id [Integer] Identifier of the keyboard button with the request.

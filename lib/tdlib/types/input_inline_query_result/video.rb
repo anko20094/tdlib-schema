@@ -6,17 +6,17 @@ module TD::Types
   # @attr description [TD::Types::String] A short description of the result, if known.
   # @attr thumbnail_url [TD::Types::String] The URL of the video thumbnail (JPEG), if it exists.
   # @attr video_url [TD::Types::String] URL of the embedded video player or video file.
-  # @attr mime_type [TD::Types::String] MIME type of the content of the video URL, only "text/html" or "video/mp4" are
+  # @attr mime_type [TD::Types::String] MIME type of the content of the video URL; only "text/html" or "video/mp4" are
   #   currently supported.
   # @attr video_width [Integer] Width of the video.
   # @attr video_height [Integer] Height of the video.
   # @attr video_duration [Integer] Video duration, in seconds.
   # @attr reply_markup [TD::Types::ReplyMarkup] The message reply markup; pass null if none.
-  #   Must be of type {TD::Types::ReplyMarkup::InlineKeyboard} or null.
+  #   Must be of the type {TD::Types::ReplyMarkup::InlineKeyboard} or null.
   # @attr input_message_content [TD::Types::InputMessageContent] The content of the message to be sent.
   #   Must be one of the following types: inputMessageText, inputMessageRichMessage, inputMessageVideo,
-  #   inputMessageInvoice, inputMessageLiveLocation, inputMessageLocation, {TD::Types::InputMessageContent::Venue} or
-  #   inputMessageContact.
+  #   inputMessageInvoice, inputMessageLiveLocation, inputMessageLocation, inputMessageVenue, inputMessageWidget,
+  #   inputMessageSharedWidget, or inputMessageContact.
   class InputInlineQueryResult::Video < InputInlineQueryResult
     attribute :id, TD::Types::String
     attribute :title, TD::Types::String

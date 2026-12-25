@@ -1,5 +1,5 @@
 module TD::Types
-  # The transaction is a drop of original details of an upgraded gift; relevant for regular users only.
+  # The transaction is a drop of the original details of an upgraded gift; relevant for regular users only.
   #
   # @attr owner_id [TD::Types::MessageSender] Identifier of the user or the channel that owns the gift.
   # @attr gift [TD::Types::UpgradedGift] The gift.

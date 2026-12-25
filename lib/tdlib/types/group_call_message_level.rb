@@ -7,7 +7,7 @@ module TD::Types
   # @attr max_custom_emoji_count [Integer] The maximum allowed number of custom emoji in the message text.
   # @attr first_color [Integer] The first color used to show the message text in the RGB format.
   # @attr second_color [Integer] The second color used to show the message text in the RGB format.
-  # @attr background_color [Integer] Background color for the message the RGB format.
+  # @attr background_color [Integer] Background color for the message in the RGB format.
   class GroupCallMessageLevel < Base
     attribute :min_star_count, TD::Types::Coercible::Integer
     attribute :pin_duration, TD::Types::Coercible::Integer

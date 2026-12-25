@@ -4,7 +4,7 @@ module TD::Types
   #
   # @attr verification_id [Integer] Unique identifier for the verification process.
   # @attr nonce [TD::Types::String] Unique base64url-encoded nonce for the classic Play Integrity verification
-  #   (https://developer.android.com/google/play/integrity/classic) for Android, or a unique string to compare with
+  #   (https://developer.android.com/google/play/integrity/classic) for Android, or a unique string to compare with the
   #   verify_nonce field from a push notification for iOS.
   # @attr cloud_project_number [Integer] Cloud project number to pass to the Play Integrity API on Android.
   class Update::ApplicationVerificationRequired < Update

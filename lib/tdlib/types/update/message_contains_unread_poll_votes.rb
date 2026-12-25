@@ -1,5 +1,5 @@
 module TD::Types
-  # Unread votes were added or removed from a poll message.
+  # Unread votes were added to or removed from a poll message.
   #
   # @attr chat_id [Integer] Chat identifier.
   # @attr message_id [Integer] Message identifier.

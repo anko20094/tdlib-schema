@@ -1,5 +1,5 @@
 module TD::Types
-  # The link preview type is unsupported yet.
+  # The link preview type isn't supported yet.
   class LinkPreviewType::Unsupported < LinkPreviewType
   end
 end

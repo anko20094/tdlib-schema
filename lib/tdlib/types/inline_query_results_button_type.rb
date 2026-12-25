@@ -1,5 +1,5 @@
 module TD::Types
-  # Represents type of button in results of inline query.
+  # Represents type of button in the results of an inline query.
   class InlineQueryResultsButtonType < Base
     %w[
       start_bot

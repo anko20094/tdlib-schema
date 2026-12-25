@@ -3,7 +3,7 @@ module TD::Types
   #
   # @attr query_id [Integer] Identifier of the join request query as received in
   #   chatJoinResultGuardBotApprovalRequired.
-  #   If the corresponding Web App is stiil open, then it must be closed.
+  #   If the corresponding Web App is still open, then it must be closed.
   # @attr chat_id [Integer] Identifier of the joined chat, or 0 if the request wasn't approved.
   # @attr result [TD::Types::ChatJoinRequestResult] Result of the join.
   class Update::ChatJoinResult < Update

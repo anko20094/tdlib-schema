@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes a story replied by a given message.
+  # Describes a story replied to by a given message.
   #
   # @attr story_poster_chat_id [Integer] The identifier of the poster of the story.
   # @attr story_id [Integer] The identifier of the story.

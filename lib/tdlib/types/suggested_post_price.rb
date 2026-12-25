@@ -3,7 +3,7 @@ module TD::Types
   class SuggestedPostPrice < Base
     %w[
       star
-      ton
+      gram
     ].each do |type|
       autoload TD::Types.camelize(type), "tdlib/types/suggested_post_price/#{type}"
     end

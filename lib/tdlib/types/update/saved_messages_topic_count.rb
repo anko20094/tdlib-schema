@@ -1,5 +1,5 @@
 module TD::Types
-  # Number of Saved Messages topics has changed.
+  # The number of Saved Messages topics has changed.
   #
   # @attr topic_count [Integer] Approximate total number of Saved Messages topics.
   class Update::SavedMessagesTopicCount < Update

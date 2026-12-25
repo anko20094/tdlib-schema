@@ -1,7 +1,7 @@
 module TD::Types
   # Describes media previews of a bot.
   #
-  # @attr date [Integer] Point in time (Unix timestamp) when the preview was added or changed last time.
+  # @attr date [Integer] Point in time (Unix timestamp) when the preview was last added or changed.
   # @attr content [TD::Types::StoryContent] Content of the preview; may only be of the types storyContentPhoto,
   #   storyContentVideo, or storyContentUnsupported.
   class BotMediaPreview < Base

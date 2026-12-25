@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes a file added to file download list.
+  # Describes a file added to the file download list.
   #
   # @attr file_id [Integer] File identifier.
   # @attr message [TD::Types::Message] The message with the file.

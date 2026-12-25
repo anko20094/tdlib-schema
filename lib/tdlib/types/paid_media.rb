@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes a paid media.
+  # Describes paid media.
   class PaidMedia < Base
     %w[
       preview

@@ -1,5 +1,5 @@
 module TD::Types
-  # A forwarded messages.
+  # Forwarded messages.
   #
   # @attr total_count [Integer] Number of forwarded messages.
   class PushMessageContent::MessageForwards < PushMessageContent

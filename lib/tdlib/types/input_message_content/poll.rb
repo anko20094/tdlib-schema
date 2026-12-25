@@ -17,10 +17,10 @@ module TD::Types
   #   Non-anonymous polls can't be sent or forwarded to channels.
   # @attr allows_multiple_answers [Boolean] True, if multiple answer options can be chosen simultaneously.
   # @attr allows_revoting [Boolean] True, if the poll can be answered multiple times.
-  # @attr members_only [Boolean] True, if only the users that are members of the chat for more than a day will be able
-  #   to vote; for channel chats only.
-  # @attr country_codes [Array<TD::Types::String>, nil] The list of two-letter ISO 3166-1 alpha-2 codes of countries,
-  #   users from which will be able to vote; for channel chats only.
+  # @attr members_only [Boolean] True, if only the users who have been members of the chat for more than a day will be
+  #   able to vote; for channel chats only.
+  # @attr country_codes [Array<TD::Types::String>, nil] The list of two-letter ISO 3166-1 alpha-2 codes of countries
+  #   whose users will be able to vote; for channel chats only.
   #   If empty, then all users can participate in the poll.
   #   There can be up to getOption("poll_country_count_max") chosen countries.
   # @attr shuffle_options [Boolean] True, if poll options must be shown in a fixed random order.

@@ -1,5 +1,5 @@
 module TD::Types
-  # A token for Ubuntu Push Client service.
+  # A token for the Ubuntu Push Client service.
   #
   # @attr token [TD::Types::String, nil] Token; may be empty to deregister a device.
   class DeviceToken::UbuntuPush < DeviceToken

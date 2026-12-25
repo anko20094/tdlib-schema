@@ -6,8 +6,8 @@ module TD::Types
   # @attr explanation [TD::Types::FormattedText, nil] Text that is shown when the user chooses an incorrect answer or
   #   taps on the lamp icon; empty for a yet unanswered poll.
   # @attr explanation_media [TD::Types::PollMedia, nil] Media that is shown when the user chooses an incorrect answer
-  #   or taps on the lamp icon; may be null if none or the poll is unanswered yet.
-  #   If present, currently, can be only of the types pollMediaAnimation, pollMediaAudio, pollMediaDocument,
+  #   or taps on the lamp icon; may be null if none or the poll isn't answered yet.
+  #   If present, currently, can only be of the types pollMediaAnimation, pollMediaAudio, pollMediaDocument,
   #   pollMediaLocation, pollMediaPhoto, pollMediaVenue, or pollMediaVideo.
   class PollType::Quiz < PollType
     attribute :correct_option_ids, TD::Types::Array.of(TD::Types::Coercible::Integer).optional.default(nil)

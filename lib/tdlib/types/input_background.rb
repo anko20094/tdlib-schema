@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains information about background to set.
+  # Contains information about the background to set.
   class InputBackground < Base
     %w[
       local

@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains a list of options for creating of Telegram Premium giveaway or manual distribution of Telegram Premium
+  # Contains a list of options for creating a Telegram Premium giveaway or manual distribution of Telegram Premium
   #   among chat members.
   #
   # @attr options [Array<TD::Types::PremiumGiveawayPaymentOption>] The list of options.

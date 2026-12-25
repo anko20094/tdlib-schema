@@ -1,5 +1,5 @@
 module TD::Types
-  # The chat has illegal drugs related content.
+  # The chat has content related to illegal drugs.
   class ReportReason::IllegalDrugs < ReportReason
   end
 end

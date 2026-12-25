@@ -9,6 +9,8 @@ module TD::Types
       prepaid_upgrade
       offer
       craft
+      on_chain_resale
+      on_chain_offer
     ].each do |type|
       autoload TD::Types.camelize(type), "tdlib/types/upgraded_gift_origin/#{type}"
     end

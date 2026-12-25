@@ -1,5 +1,5 @@
 module TD::Types
-  # Contains a list of websites the current user is logged in with Telegram.
+  # Contains a list of websites the current user is logged in to with Telegram.
   #
   # @attr websites [Array<TD::Types::ConnectedWebsite>] List of connected websites.
   class ConnectedWebsites < Base

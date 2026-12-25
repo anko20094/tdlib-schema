@@ -1,5 +1,5 @@
 module TD::Types
-  # Withdrawal succeeded.
+  # The withdrawal succeeded.
   #
   # @attr date [Integer] Point in time (Unix timestamp) when the withdrawal was completed.
   # @attr url [TD::Types::String] The URL where the withdrawal transaction can be viewed.

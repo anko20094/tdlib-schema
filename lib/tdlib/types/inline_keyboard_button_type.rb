@@ -12,6 +12,7 @@ module TD::Types
       buy
       user
       copy_text
+      disabled
     ].each do |type|
       autoload TD::Types.camelize(type), "tdlib/types/inline_keyboard_button_type/#{type}"
     end

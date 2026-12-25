@@ -1,5 +1,5 @@
 module TD::Types
-  # The transaction is a withdrawal of earned Toncoins to Fragment.
+  # The transaction is a withdrawal of earned Grams to Fragment.
   #
   # @attr withdrawal_state [TD::Types::RevenueWithdrawalState, nil] State of the withdrawal; may be null for refunds
   #   from Fragment.

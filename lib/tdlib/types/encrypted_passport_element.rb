@@ -3,7 +3,8 @@ module TD::Types
   #
   # @attr type [TD::Types::PassportElementType] Type of Telegram Passport element.
   # @attr data [String] Encrypted JSON-encoded data about the user.
-  # @attr front_side [TD::Types::DatedFile] The front side of an identity document.
+  # @attr front_side [TD::Types::DatedFile, nil] The front side of an identity document; may be null if the element
+  #   isn't an identity document.
   # @attr reverse_side [TD::Types::DatedFile, nil] The reverse side of an identity document; may be null.
   # @attr selfie [TD::Types::DatedFile, nil] Selfie with the document; may be null.
   # @attr translation [Array<TD::Types::DatedFile>] List of files containing a certified English translation of the
@@ -14,7 +15,7 @@ module TD::Types
   class EncryptedPassportElement < Base
     attribute :type, TD::Types::PassportElementType
     attribute :data, TD::Types::Coercible::String
-    attribute :front_side, TD::Types::DatedFile
+    attribute :front_side, TD::Types::DatedFile.optional.default(nil)
     attribute :reverse_side, TD::Types::DatedFile.optional.default(nil)
     attribute :selfie, TD::Types::DatedFile.optional.default(nil)
     attribute :translation, TD::Types::Array.of(TD::Types::DatedFile)

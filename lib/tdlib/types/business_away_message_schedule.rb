@@ -1,5 +1,5 @@
 module TD::Types
-  # Describes conditions for sending of away messages by a Telegram Business account.
+  # Describes conditions for sending away messages by a Telegram Business account.
   class BusinessAwayMessageSchedule < Base
     %w[
       always

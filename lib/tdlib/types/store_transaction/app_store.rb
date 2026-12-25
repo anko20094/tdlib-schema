@@ -1,5 +1,5 @@
 module TD::Types
-  # A purchase through App Store.
+  # A purchase through the App Store.
   #
   # @attr receipt [String] App Store receipt.
   class StoreTransaction::AppStore < StoreTransaction

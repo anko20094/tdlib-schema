@@ -4,16 +4,16 @@ module TD::Types
   # @attr currency [TD::Types::String] ISO 4217 currency code.
   # @attr price_parts [Array<TD::Types::LabeledPricePart>] A list of objects used to calculate the total price of the
   #   product.
-  # @attr subscription_period [Integer] The number of seconds between consecutive Telegram Star debiting for
-  #   subscription invoices; 0 if the invoice doesn't create subscription.
+  # @attr subscription_period [Integer] The number of seconds between consecutive Telegram Star debits for subscription
+  #   invoices; 0 if the invoice doesn't create a subscription.
   # @attr max_tip_amount [Integer] The maximum allowed amount of tip in the smallest units of the currency.
   # @attr suggested_tip_amounts [Array<Integer>] Suggested amounts of tip in the smallest units of the currency.
   # @attr recurring_payment_terms_of_service_url [TD::Types::String] An HTTP URL with terms of service for recurring
   #   payments.
   #   If non-empty, the invoice payment will result in recurring payments and the user must accept the terms of service
-  #   before allowed to pay.
+  #   before being allowed to pay.
   # @attr terms_of_service_url [TD::Types::String] An HTTP URL with terms of service for non-recurring payments.
-  #   If non-empty, then the user must accept the terms of service before allowed to pay.
+  #   If non-empty, then the user must accept the terms of service before being allowed to pay.
   # @attr is_test [Boolean] True, if the payment is a test payment.
   # @attr need_name [Boolean] True, if the user's name is needed for payment.
   # @attr need_phone_number [Boolean] True, if the user's phone number is needed for payment.
